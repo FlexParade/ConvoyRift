@@ -569,6 +569,7 @@ async function boot(): Promise<void> {
             if (championId) {
               const cloth = createClothAccent(championId);
               root.add(cloth.group);
+              cloth.group.visible = loaded.source !== 'glb';
               v.cloth = cloth;
             }
           } else {
@@ -823,7 +824,8 @@ async function boot(): Promise<void> {
         if (v.animated) animator.setCrouch(c.id, c.alive && !!c.inBushId && c.stealthed);
         if (v.animated) animator.setSprinting(c.id, sprinting && c.alive);
         if (v.cloth) {
-          v.cloth.group.visible = v.root.visible && c.alive;
+          // GLB champions carry their own 3D cape; the flat procedural ribbon is only for fallback meshes.
+          v.cloth.group.visible = v.root.visible && c.alive && v.root.userData.modelSource !== 'glb';
           updateClothAccent(v.cloth, tNow, v.speed ?? 0, sprinting && c.alive, dt);
         }
       }

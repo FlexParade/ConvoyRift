@@ -188,8 +188,11 @@ def build_clip(arm, meshes, order, name, duration, pose_fn, loop):
 # Biped mobs (humanoid, reuses champion landmark fitting + skinning)
 # ---------------------------------------------------------------------------
 
+GAIT_STYLE = 'march'
+
 def biped_locomotion(t, H, run=False, heavy=False):
-    """Forward gait. Left leg forward at contact t=0.25; knee flexes while the foot swings forward."""
+    """Forward gait. Left leg forward at contact t=0.25; knee flexes while the foot swings forward.
+    GAIT_STYLE selects a distinct mob gait: march, stomp, hobble, boss."""
     ph = 2 * math.pi * t
     s = math.sin(ph)
     k = H / 1.9
@@ -197,7 +200,39 @@ def biped_locomotion(t, H, run=False, heavy=False):
         thigh, knee, arm_sw, bob, lean, elbow = 40, 66, 40, 0.06, 14, 60
     else:
         thigh, knee, arm_sw, bob, lean, elbow = 28, 46, 24, 0.035, 5, 18
-    if heavy:
+    style = GAIT_STYLE
+    sway_amp = 0.02
+    roll = 0.0
+    if style == 'march':
+        # snappy bouncy march: short quick steps, high knee, pronounced bounce
+        thigh *= 0.85
+        knee *= 1.15
+        bob = 0.055 if not run else 0.08
+    elif style == 'stomp':
+        # heavy stomping stride: larger vertical bob and torso sway
+        thigh *= 0.75
+        knee *= 0.6
+        arm_sw *= 0.6
+        bob = 0.11 if not run else 0.14
+        sway_amp = 0.055
+        roll = 7.0
+    elif style == 'hobble':
+        # hobbling / floating sway: little knee drive, big lateral sway
+        thigh *= 0.7
+        knee *= 0.45
+        bob = 0.03 if not run else 0.045
+        sway_amp = 0.07
+        roll = 9.0
+    elif style == 'boss':
+        # heavy boss gait: slow wide stomp, big bob, shoulder roll
+        thigh *= 0.8
+        knee *= 0.55
+        arm_sw *= 0.5
+        bob = 0.13 if not run else 0.16
+        sway_amp = 0.06
+        roll = 8.0
+        lean += 6
+    elif heavy:
         thigh *= 0.7
         knee *= 0.55
         arm_sw *= 0.7
@@ -215,10 +250,10 @@ def biped_locomotion(t, H, run=False, heavy=False):
         pose[side + 'UpperArm'] = [(X, deg(-arm))]
         pose[side + 'LowerArm'] = [(X, deg(-(elbow + 6 * max(0.0, -arm / max(arm_sw, 1e-6)))))]
     bob_z = -bob * k * 0.5 * (1.0 - math.cos(2 * ph))
-    sway = 0.02 * k * s
+    sway = sway_amp * k * s
     hip_tw = (7 if not run else 10) * s
     pose['hips_move'] = (sway, 0.0, bob_z)
-    pose['Hips'] = [(Z, deg(hip_tw)), (X, deg(lean * 0.25))]
+    pose['Hips'] = [(Z, deg(hip_tw)), (X, deg(lean * 0.25)), (Y, deg(roll * s))]
     pose['Spine'] = [(X, deg(lean * 0.35)), (Z, deg(-hip_tw * 0.45))]
     pose['Spine1'] = [(X, deg(lean * 0.25))]
     pose['Chest'] = [(X, deg(lean * 0.25)), (Z, deg(-hip_tw * 0.55))]
@@ -353,7 +388,15 @@ def rig_biped(name, meshes):
         method = 'geodesic-capsule-fallback'
         log(name, 'fallback unweighted', unweighted)
     H = lm['H']
-    heavy = name == 'forest_golem'
+    global GAIT_STYLE
+    GAIT_STYLE = {
+        'lane_minion': 'march',
+        'lane_elite': 'march',
+        'forest_golem': 'stomp',
+        'forest_shaman': 'hobble',
+        'apex_behemoth': 'boss',
+    }.get(name, 'march')
+    heavy = name in ('forest_golem', 'apex_behemoth')
     log(name, 'biped skinning', method, 'H %.3f' % H, 'legs', {k: round(v, 3) for k, v in lm['legs'].items()})
     specs = [
         ('Idle', 2.0, lambda t: biped_idle(t, H, heavy), True),
@@ -664,7 +707,8 @@ def quad_locomotion(t, run=False):
     bob_z = -bob * 0.5 * (1.0 - math.cos(2 * ph))
     pose['hips_move'] = (0.0, 0.0, bob_z)
     pose['Spine'] = [(Z, deg(3 * s))]
-    pose['Chest'] = [(X, deg(3 * math.cos(2 * ph)))]
+    pose['Chest'] = [(X, deg((7 if not run else 11) * math.cos(2 * ph)))]
+    pose['Spine'] = [(X, deg((5 if not run else 8) * math.cos(2 * ph + 0.6))), (Z, deg(3 * s))]
     pose['Neck'] = [(X, deg(-2 * math.cos(2 * ph)))]
     pose['Head'] = [(X, deg(2 * math.cos(2 * ph)))]
     pose['Tail1'] = [(Z, deg(10 * s))]

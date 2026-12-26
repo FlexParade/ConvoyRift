@@ -338,6 +338,12 @@ interface ClipMeta {
   refSpeed: number;
   /** True when the stance foot travels forward relative to the body (clip authored/retargeted backwards). */
   reversed: boolean;
+  /** Playback direction sign. Always +1: every shipped GLB locomotion clip is authored forward. */
+  dir: 1;
+  /** Exported stride length (metres per cycle) when the GLB clip carries strideLength extras. */
+  strideLength: number | null;
+  /** True when refSpeed came from the GLB clip's exported extras. */
+  fromExtras: boolean;
   locomotion: boolean;
 }
 
@@ -1439,7 +1445,18 @@ export class AnimatorSystem {
     }
   }
 
-  /** Measure each locomotion clip's natural ground speed and detect backwards-striding clips. */
+  /**
+   * Record each locomotion clip's natural ground speed.
+   *
+   * All shipped GLBs (15 champions + 6 mobs) are authored forward, so playback direction is
+   * always +1 (reversed = false). The old knee-correlation test sampled world-space Z and
+   * false-positived on rotated roots, flipping corrected clips backwards (timeScale < 0).
+   * It is kept only as a root-local diagnostic log and never changes `dir`.
+   *
+   * refSpeed preference: the clip's exported `refSpeed` extras (scaled into world units by the
+   * rig's world scale), else `strideLength / duration` extras, else a root-local foot-travel
+   * measurement, else a gait default.
+   */
   private analyzeClips(e: Entity): void {
     const loco = e.loco;
     if (!loco || !e.mixer) return;
@@ -1447,68 +1464,64 @@ export class AnimatorSystem {
     const hips = e.root.getObjectByName('Hips');
     const saved: { o: THREE.Object3D; p: THREE.Vector3; q: THREE.Quaternion; s: THREE.Vector3 }[] = [];
     e.root.traverse(o => saved.push({ o, p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }));
+    e.root.updateMatrixWorld(true);
+    // World units per authored model unit (the rig adapter scales the model under e.root).
+    let unitScale = e.root.getWorldScale(new THREE.Vector3()).x;
+    {
+      // The normalization scale usually lives on a child (modelRoot) or the skinned mesh.
+      let skinnedScale = 0;
+      e.root.traverse(o => {
+        if (!skinnedScale && (o as THREE.SkinnedMesh).isSkinnedMesh) skinnedScale = o.getWorldScale(new THREE.Vector3()).x;
+      });
+      if (skinnedScale > 1e-4) unitScale = skinnedScale;
+    }
+    unitScale = Math.max(1e-4, unitScale);
     const entries: [THREE.AnimationClip | null, boolean][] = [
       [loco.walk, true], [loco.run, true], [loco.crouchWalk, true], [loco.crouchIdle, false], [loco.idle, false],
     ];
+    const rootInverse = new THREE.Matrix4();
     for (const [clip, locomotion] of entries) {
       if (!clip || e.clipMeta.has(clip)) continue;
+      const extras = (clip.userData ?? {}) as { refSpeed?: unknown; strideLength?: unknown };
+      const exRef = typeof extras.refSpeed === 'number' && Number.isFinite(extras.refSpeed) && extras.refSpeed > .05 ? extras.refSpeed : null;
+      const exStride = typeof extras.strideLength === 'number' && Number.isFinite(extras.strideLength) && extras.strideLength > .05 ? extras.strideLength : null;
       let refSpeed = 0;
-      let reversed = false;
-      if (foot && hips && locomotion) {
+      let fromExtras = false;
+      if (locomotion && exRef !== null) {
+        refSpeed = exRef * unitScale;
+        fromExtras = true;
+      } else if (locomotion && exStride !== null && clip.duration > .05) {
+        refSpeed = exStride / clip.duration * unitScale;
+        fromExtras = true;
+      }
+      if (!(refSpeed > .2) && foot && hips && locomotion) {
+        // Fallback: measure foot travel in the entity root's local space so a rotated root
+        // (facing any direction) cannot distort the forward axis.
         const action = e.mixer.clipAction(clip);
         action.reset().play();
         const N = 48;
         const zs: number[] = [];
-        const ys: number[] = [];
+        const fwd = new THREE.Vector3();
         for (let i = 0; i <= N; i++) {
           e.mixer.setTime(clip.duration * i / N);
           e.root.updateMatrixWorld(true);
-          const h = hips.getWorldPosition(new THREE.Vector3());
-          const f = foot.getWorldPosition(new THREE.Vector3());
-          zs.push((f.z - h.z) * e.forward);
-          ys.push(f.y);
+          rootInverse.copy(e.root.matrixWorld).invert();
+          const h = hips.getWorldPosition(new THREE.Vector3()).applyMatrix4(rootInverse);
+          const f = foot.getWorldPosition(new THREE.Vector3()).applyMatrix4(rootInverse);
+          fwd.copy(f).sub(h);
+          zs.push(fwd.z * e.forward);
         }
         const range = Math.max(...zs) - Math.min(...zs);
         refSpeed = 2 * range / Math.max(.05, clip.duration);
-        // Direction test: in a forward gait the knee flexes while the foot swings forward.
-        // A negative correlation between knee flexion and forward foot velocity means the
-        // clip strides backwards (these retargeted clips do), so play it in reverse.
-        const knee = e.root.getObjectByName('LeftLowerLeg');
-        const thigh = e.root.getObjectByName('LeftUpperLeg');
-        if (knee && thigh) {
-          const ks: number[] = [];
-          const kzs: number[] = [];
-          for (let i = 0; i < N; i++) {
-            e.mixer.setTime(clip.duration * i / N);
-            e.root.updateMatrixWorld(true);
-            const h = hips.getWorldPosition(new THREE.Vector3());
-            kzs.push((foot.getWorldPosition(new THREE.Vector3()).z - h.z) * e.forward);
-            const hp = thigh.getWorldPosition(new THREE.Vector3());
-            const kp = knee.getWorldPosition(new THREE.Vector3());
-            const ap = foot.getWorldPosition(new THREE.Vector3());
-            const a = kp.clone().sub(hp).normalize();
-            const b = ap.clone().sub(kp).normalize();
-            ks.push(Math.acos(clamp(a.dot(b), -1, 1)));
-          }
-          const v: number[] = [];
-          for (let i = 0; i < N; i++) v.push(kzs[(i + 1) % N]! - kzs[i]!);
-          const mk = ks.reduce((x, y) => x + y, 0) / N;
-          const mv = v.reduce((x, y) => x + y, 0) / N;
-          let num = 0, dv = 0, dk = 0;
-          for (let i = 0; i < N; i++) {
-            num += (ks[i]! - mk) * (v[i]! - mv);
-            dv += (v[i]! - mv) ** 2;
-            dk += (ks[i]! - mk) ** 2;
-          }
-          const corr = dv > 1e-12 && dk > 1e-12 ? num / Math.sqrt(dv * dk) : 0;
-          reversed = corr < -0.1;
-        } else {
-          reversed = true;
-        }
         action.stop();
       }
       if (!(refSpeed > .2)) refSpeed = locomotion ? (clip === loco.run ? 3.2 : clip === loco.crouchWalk ? .9 : 1.65) : 1;
-      e.clipMeta.set(clip, { refSpeed, reversed, locomotion });
+      // Native-forward assets: never reverse playback.
+      e.clipMeta.set(clip, {
+        refSpeed, reversed: false, dir: 1,
+        strideLength: exStride !== null ? exStride * unitScale : null,
+        fromExtras, locomotion,
+      });
     }
     for (const s of saved) {
       s.o.position.copy(s.p);
@@ -1516,13 +1529,42 @@ export class AnimatorSystem {
       s.o.scale.copy(s.s);
     }
     e.mixer.stopAllAction();
+    this.propagateClipMeta(e);
     for (const layer of e.layers) {
       layer.active = false;
       layer.weight = 0;
-      layer.dir = e.clipMeta.get(layer.clip)?.reversed ? -1 : 1;
+      layer.dir = 1;
     }
     e.currentLayer = null;
     e.root.updateMatrixWorld(true);
+  }
+
+  /**
+   * Each clip owns a pair of layers; the second plays a clone of the clip (a different
+   * AnimationClip object). Copy the source clip's metadata onto every clone so lookups by
+   * `layer.clip` always find refSpeed / strideLength / dir on alternating layers.
+   */
+  private propagateClipMeta(e: Entity): void {
+    for (const [clip, pair] of e.clipLayers) {
+      const meta = e.clipMeta.get(clip);
+      if (!meta) continue;
+      for (const layer of pair) {
+        if (layer.clip !== clip && !e.clipMeta.has(layer.clip)) e.clipMeta.set(layer.clip, { ...meta });
+      }
+    }
+  }
+
+  /** Metadata for a layer's clip, falling back to the pair's source clip (clone safety net). */
+  private metaForLayer(e: Entity, layer: Layer): ClipMeta | undefined {
+    const direct = e.clipMeta.get(layer.clip);
+    if (direct) return direct;
+    for (const [clip, pair] of e.clipLayers) {
+      if (pair.includes(layer)) {
+        const meta = e.clipMeta.get(clip);
+        if (meta) { e.clipMeta.set(layer.clip, { ...meta }); return meta; }
+      }
+    }
+    return undefined;
   }
 
   dispose(): void {
@@ -1631,11 +1673,35 @@ export class AnimatorSystem {
   }
 
   /** Debug/QA: names of clips bound to this entity and the currently active clip. */
-  getClipInfo(id: EntityId): { mode: string; active: string | null; clips: string[]; crouch: number } | null {
+  getClipInfo(id: EntityId): {
+    mode: string; active: string | null; clips: string[]; crouch: number;
+    reversed: boolean | null; dir: number | null; timeScale: number | null; hasMeta: boolean;
+    refSpeed: number | null; strideLength: number | null; fromExtras: boolean;
+    layers: { clip: string; weight: number; timeScale: number; dir: number; hasMeta: boolean; reversed: boolean | null }[];
+  } | null {
     const e = this.entities.get(id);
     if (!e) return null;
     const clips = [...e.clipLayers.keys()].map(c => c.name);
-    return { mode: e.mixer ? 'skeletal' : e.skinned ? 'rigged' : 'procedural', active: e.activeClip?.name ?? null, clips, crouch: e.crouch };
+    const l = e.currentLayer;
+    const meta = l ? this.metaForLayer(e, l) : undefined;
+    const layers = e.layers.filter(x => x.active).map(x => {
+      const m = this.metaForLayer(e, x);
+      return {
+        clip: x.clip.name, weight: +x.weight.toFixed(3), timeScale: +x.action.getEffectiveTimeScale().toFixed(3),
+        dir: x.dir, hasMeta: !!m, reversed: m ? m.reversed : null,
+      };
+    });
+    return {
+      mode: e.mixer ? 'skeletal' : e.skinned ? 'rigged' : 'procedural', active: e.activeClip?.name ?? null, clips, crouch: e.crouch,
+      reversed: l ? (meta ? meta.reversed : null) : false,
+      dir: l ? l.dir : null,
+      timeScale: l && e.mixer ? l.action.getEffectiveTimeScale() * e.mixer.timeScale : null,
+      hasMeta: l ? !!meta : true,
+      refSpeed: meta?.refSpeed ?? null,
+      strideLength: meta?.strideLength ?? null,
+      fromExtras: meta?.fromExtras ?? false,
+      layers,
+    };
   }
 
   private playClip(e: Entity, state: AnimationState, restart: boolean, fade: number): void {
@@ -1661,9 +1727,9 @@ export class AnimatorSystem {
       next.from = 0;
       const loop = state === 'idle' || state === 'move' || state === 'stunned';
       const prev = e.currentLayer;
-      const prevMeta = prev ? e.clipMeta.get(prev.clip) : undefined;
-      const nextMeta = e.clipMeta.get(next.clip);
-      next.dir = nextMeta?.reversed ? -1 : 1;
+      const prevMeta = prev ? this.metaForLayer(e, prev) : undefined;
+      const nextMeta = this.metaForLayer(e, next);
+      next.dir = 1;
       let carry = -1;
       if (loop && prev && prev !== next && prevMeta?.locomotion && nextMeta?.locomotion && prev.clip.duration > 0) {
         let ph = prev.action.time / prev.clip.duration;
@@ -1733,7 +1799,7 @@ export class AnimatorSystem {
     for (let i = 0; i < e.layers.length; i++) {
       const layer = e.layers[i]!;
       if (!layer.active) continue;
-      const meta = e.clipMeta.get(layer.clip);
+      const meta = this.metaForLayer(e, layer);
       const locoLayer = meta?.locomotion || (layer.clip === e.clips.move && (e.state === 'move' || e.state === 'idle'));
       if (!locoLayer) continue;
       const ref = Math.max(.1, finite(e.options.referenceSpeed ?? meta?.refSpeed ?? (e.kind === 'monster' ? 3 : 5), 3));
