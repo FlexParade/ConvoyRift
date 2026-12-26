@@ -7,7 +7,7 @@ import type {
 } from './types';
 import { dist, otherTeam } from './types';
 import type { SalvageCrate, TargetEntity, World, WorldState } from './World';
-import { fountainOf, getMapConfig, type MapConfig } from './MapConfig';
+import { fountainOf, forestDenById, getMapConfig, isInLaneCorridor, isInsideForestLeash, type MapConfig } from './MapConfig';
 import { getChampionCatalog, getChampionDef, loadChampionData, setChampionData } from './ChampionCatalog';
 import {
   addXp, buyUpgrade, createChampion, issueAttack, issueAttackMove, issueMove, registerGrowth, respawnDelay, upgradeAbility,
@@ -196,6 +196,7 @@ export class MatchEngine implements World {
 
   private step(dt: number): void {
     this.time += dt;
+    beginMotionFrame(this);
     setChampionMatchTime(this.time);
     if (!this.disableBots) updateBots(this, this.brains, dt);
     for (const c of this.champions) {
@@ -207,6 +208,7 @@ export class MatchEngine implements World {
     updateProjectilesAndZones(this, dt);
     updateNexusVulnerability(this);
     checkVictory(this);
+    endMotionFrame(this, dt);
   }
 
   // ---------------------------------------------------------------- player controls
@@ -422,7 +424,17 @@ export class MatchEngine implements World {
       m.recentDamagers[sourceChamp.id] = this.time;
       m.lastHitBy = sourceChamp.id;
       // Monsters fight back against champions attacking them (aggro leash 10m design -> generous 14m)
-      if (dist(m.x, m.z, sourceChamp.x, sourceChamp.z) < 14 && sourceChamp.inBushId == null) { m.aggroTimer = 4; m.targetId = sourceChamp.id; m.returning = false; }
+      // Forest camps only fight back if the attacker is inside their forest leash (never chase into lanes).
+      const den = forestDenById(this.map, m.denId);
+      let attackerInForest = m.isLaneGuardian || !den || isInsideForestLeash(this.map, den, sourceChamp.x, sourceChamp.z);
+      if (m.isJungleBoss && den) {
+        // Boss pit can sit away from its den center; judge the attacker against the pit.
+        attackerInForest = Math.hypot(sourceChamp.x - m.homePos.x, sourceChamp.z - m.homePos.z) <= Math.max(den.leashRadius, 8)
+          && !isInLaneCorridor(this.map, sourceChamp.x, sourceChamp.z);
+      }
+      if (!m.isLaneGuardian && !m.returning && dist(m.x, m.z, sourceChamp.x, sourceChamp.z) < 14 && sourceChamp.inBushId == null && attackerInForest) {
+        m.aggroTimer = 4; m.targetId = sourceChamp.id;
+      }
     }
     if (kind === 'minion' && sourceChamp) (t as WorldState['minions'][number]).lastHitBy = sourceChamp.id;
 
@@ -582,6 +594,7 @@ const BANNER_EVENTS = new Set<GameEventType>([
 // Imported at bottom to keep the class body readable.
 import { updateChampion as championUpdate } from './ChampionController';
 import { updateBushStealth } from './BushSystem';
+import { beginMotionFrame, endMotionFrame } from './MotionTelemetry';
 
 export function createMatchEngine(config?: MatchEngineConfig): MatchEngine {
   return new MatchEngine(config);

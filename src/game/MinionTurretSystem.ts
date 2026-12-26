@@ -74,7 +74,13 @@ export function spawnWave(world: World, rt: MinionTurretRuntime): void {
       types.forEach((type, i) => {
         const s = MINION_STATS[type];
         const start = path[0];
-        const side = team === 'blue' ? 1 : -1;
+        // Crisp formation: rows trail behind the spawn point along the lane direction.
+        const nx = path[1] ?? start;
+        let fdx = nx.x - start.x, fdz = nx.z - start.z;
+        const fl = Math.hypot(fdx, fdz) || 1;
+        fdx /= fl; fdz /= fl;
+        const row = Math.floor(i / 3);
+        const col = (i % 3) - 1;
         const elite = type === 'siege' || type === 'cannon';
         const bounty = elite ? LANE_MOB_BOUNTIES.elite : LANE_MOB_BOUNTIES[type];
         const m: MinionState = {
@@ -83,10 +89,11 @@ export function spawnWave(world: World, rt: MinionTurretRuntime): void {
           modelKey: elite ? 'lane_elite' : type === 'caster' ? 'lane_minion_caster' : 'lane_minion',
           scale: elite ? LANE_ELITE_SCALE : 1,
           goldBounty: bounty.gold, xpBounty: bounty.xp,
-          x: start.x + ((i % 3) - 1) * 1.1 * side, z: start.z + (Math.floor(i / 3) - 0.5) * 1.2,
+          x: start.x - fdx * row * 1.8 + (-fdz) * col * 1.3, z: start.z - fdz * row * 1.8 + fdx * col * 1.3,
           rotation: 0, hp: s.hp * scale, maxHp: s.hp * scale, ad: s.ad * scale,
           attackRange: s.range, attackSpeed: s.as, moveSpeed: s.speed, attackCooldown: 0, targetId: null,
           waypointIndex: 1, alive: true, radius: s.radius, lastHitBy: null,
+          vx: 0, vz: 0, groundSpeed: 0, isMoving: false, facing: 0, turnRate: 0, animTimeScale: 1, isSprinting: false, isCrouching: false, mobType: elite ? 'lane_elite' : 'lane_minion', waveNumber: rt.waveCount, spawnedAt: world.time,
         };
         world.minions.push(m);
       });
@@ -114,7 +121,7 @@ function acquireMinionTarget(world: World, m: MinionState): TargetEntity | null 
     if (!canDamageStructure(world, e)) continue;
     const d = dist(m.x, m.z, e.x, e.z);
     if (d > aggro) continue;
-    if (world.entityKind(e) === 'convoy') continue; // convoys are hunted by forest monsters / champions, not lane minions
+    // Enemy convoys are valid lane-mob targets (priority below enemy minions).
     if (isBushHiddenChampion(world, e)) continue;
     const score = (priority[world.entityKind(e)] ?? 5) * 100 + d;
     if (score < bestScore) { bestScore = score; best = e; }

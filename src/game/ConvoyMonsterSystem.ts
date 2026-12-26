@@ -1,13 +1,16 @@
 /**
- * Signature mechanic: Armored Transport Trucks / Supply Convoys roll down the middle
- * highway while Forest Monsters emerge from the jungle dens, march to the middle lane
- * and hunt & wreck the trucks. Players can escort/defend, slay monsters, or destroy enemy trucks.
+ * Armored Transport Trucks / Supply Convoys roll down the middle highway.
+ * Forest monsters are strict jungle camps: they idle/patrol inside their forest leash,
+ * aggro only champions that enter the forest, and never leave the forest, never enter
+ * lanes, and never target or damage transport convoy trucks.
+ * Convoys are attacked only by enemy lane mobs and enemy champions.
  */
 import type { ConvoyState, ConvoyType, ForestMobArchetype, ForestMonsterState, MonsterType, TeamId, Vec2 } from './types';
 import { isBushHiddenChampion } from './MinionTurretSystem';
 import { dist, otherTeam } from './types';
 import type { TargetEntity, World } from './World';
-import { CONVOY_STATS, pointAlongPath } from './MapConfig';
+import type { ChampionState } from './types';
+import { CONVOY_STATS, clampToForest, distanceToNearestLane, forestDenById, isInsideForestLeash, type ForestDen } from './MapConfig';
 import { stepToward } from './ChampionController';
 
 export const FIRST_CONVOY_AT = 30;
@@ -59,6 +62,7 @@ export function spawnConvoys(world: World, rt: ConvoyMonsterRuntime): void {
       x: path[0].x, z: path[0].z, rotation: 0,
       hp, maxHp: hp, armor: stats.armor, mr: stats.armor, moveSpeed: stats.speed, baseMoveSpeed: stats.speed,
       waypointIndex: 1, alive: true, radius: 2.2, slowTimer: 0, attackCooldown: 0, escorts: [], wave,
+      vx: 0, vz: 0, groundSpeed: 0, isMoving: false, facing: 0, turnRate: 0, animTimeScale: 1, isSprinting: false, isCrouching: false,
     };
     world.convoys.push(c);
     world.emit('convoy_spawned', {
@@ -96,7 +100,9 @@ function spawnMonster(world: World, denId: string, archetype: ForestMobArchetype
     hp: s.hp * scale, maxHp: s.hp * scale, ad: s.ad * scale, attackRange: s.range, attackSpeed: s.as, moveSpeed: s.speed,
     attackCooldown: 0, targetId: null, trail: den.trail.map((p) => ({ ...p })), trailIndex: 1,
     state: 'marching', alive: true, radius: s.radius, aggroTimer: 0, lastHitBy: null, recentDamagers: {},
+    vx: 0, vz: 0, groundSpeed: 0, isMoving: false, facing: 0, turnRate: 0, animTimeScale: 1, isSprinting: false, isCrouching: false, mobType: archetype,
   };
+  clampToForest(world.map, den, m);
   world.monsters.push(m);
   world.emit('monster_spawned', { sourceId: m.id, team: 'neutral', x: m.x, z: m.z, color: '#a855f7', message: `${archetype.replace('_', ' ')} emerged from ${den.name}`, data: { type: m.type, archetype, modelKey: m.modelKey, scale: m.scale, den: den.id } });
   return m;
@@ -140,6 +146,7 @@ export function spawnLaneGuardians(world: World): void {
       hp: st.hp, maxHp: st.hp, ad: st.ad, attackRange: st.range, attackSpeed: 0.7, moveSpeed: 0,
       attackCooldown: 0, targetId: null, trail: [], trailIndex: 0,
       state: 'fighting', alive: true, radius: 1.6 * st.scale * 0.8, aggroTimer: 0, lastHitBy: null, recentDamagers: {},
+      vx: 0, vz: 0, groundSpeed: 0, isMoving: false, facing: 0, turnRate: 0, animTimeScale: 1, isSprinting: false, isCrouching: false, mobType: st.modelKey === 'forest_golem' ? 'forest_golem' : 'forest_stalker',
       isLaneGuardian: true, guardianTier: tier, guardianLane: g.lane, persistent: true,
     };
     world.monsters.push(m);
@@ -153,7 +160,7 @@ function updateLaneGuardian(world: World, m: ForestMonsterState): void {
   for (const e of world.allTargets()) {
     if (!world.isAlive(e)) continue;
     const k = world.entityKind(e);
-    if (k === 'turret' || k === 'nexus' || k === 'monster') continue;
+    if (k === 'turret' || k === 'nexus' || k === 'monster' || k === 'convoy') continue;
     const team = world.entityTeam(e);
     if (team === m.team) continue;
     if (k === 'champion' && isBushHiddenChampion(world, e)) continue;
@@ -184,18 +191,59 @@ function updateLaneGuardian(world: World, m: ForestMonsterState): void {
   }
 }
 
-function nearestConvoy(world: World, m: ForestMonsterState): ConvoyState | null {
-  let best: ConvoyState | null = null;
-  let bd = Infinity;
-  for (const c of world.convoys) {
-    if (!c.alive) continue;
+function denFor(world: World, m: ForestMonsterState): ForestDen {
+  const den = forestDenById(world.map, m.denId) ?? world.map.forestDens[0];
+  // The jungle boss lives in the boss pit, which can sit away from its den's center (3v3).
+  // Leash it around its own home so it is never dragged toward another camp.
+  if (m.isJungleBoss && Math.hypot(m.homePos.x - den.position.x, m.homePos.z - den.position.z) > 1) {
+    const laneDist = distanceToNearestLane(world.map, m.homePos.x, m.homePos.z);
+    const leash = Math.max(4, Math.min(den.radius * 0.8, laneDist - world.map.laneCorridorHalfWidth - 1.5));
+    return { ...den, position: { x: m.homePos.x, z: m.homePos.z }, leashRadius: leash, campRadius: Math.max(2.5, leash * 0.35) };
+  }
+  return den;
+}
+
+function beginLeash(m: ForestMonsterState): void {
+  m.targetId = null;
+  m.aggroTimer = 0;
+  m.returning = true;
+  m.state = 'marching';
+}
+
+/** Champion is a valid camp target only while inside this den's forest leash and not hidden in a bush. */
+function validCampTarget(world: World, m: ForestMonsterState, den: ForestDen, t: TargetEntity | null): t is ChampionState {
+  if (!t || !world.isAlive(t) || world.entityKind(t) !== 'champion') return false;
+  if (isBushHiddenChampion(world, t)) return false;
+  if (!isInsideForestLeash(world.map, den, t.x, t.z)) return false;
+  if (dist(m.homePos.x, m.homePos.z, t.x, t.z) > den.leashRadius) return false;
+  return true;
+}
+
+function acquireCampChampion(world: World, m: ForestMonsterState, den: ForestDen): ChampionState | null {
+  const aggroRange = Math.min(den.leashRadius, m.archetype === 'apex_behemoth' ? 11 : 8.5);
+  let best: ChampionState | null = null;
+  let bd = aggroRange;
+  for (const c of world.champions) {
+    if (!validCampTarget(world, m, den, c)) continue;
     const d = dist(m.x, m.z, c.x, c.z);
-    if (d < bd) { bd = d; best = c; }
+    if (d <= bd) { bd = d; best = c; }
   }
   return best;
 }
 
+interface MonsterAbilityState {
+  cd: number;
+  pending?: { kind: 'pounce' | 'slam' | 'shaman_pulse'; timer: number; tx: number; tz: number; targetId: string };
+}
+const monsterAbilityStates = new Map<string, MonsterAbilityState>();
+function getMonsterAbilityState(id: string): MonsterAbilityState {
+  let s = monsterAbilityStates.get(id);
+  if (!s) { s = { cd: 2.0 }; monsterAbilityStates.set(id, s); }
+  return s;
+}
+
 function updateMonsters(world: World, rt: ConvoyMonsterRuntime, dt: number): void {
+  void rt;
   for (const m of world.monsters) {
     if (!m.alive) continue;
     m.attackCooldown = Math.max(0, m.attackCooldown - dt);
@@ -204,116 +252,186 @@ function updateMonsters(world: World, rt: ConvoyMonsterRuntime, dt: number): voi
       updateLaneGuardian(world, m);
       continue;
     }
+    const den = denFor(world, m);
 
-    // Priority #2: champions attacking it (within leash) — only while aggro lasts.
-    let target: TargetEntity | null = null;
+    // Hard safety: a forest mob outside its forest is forced to leash.
+    if (!m.returning && (!isInsideForestLeash(world.map, den, m.x, m.z) || dist(m.x, m.z, m.homePos.x, m.homePos.z) > den.leashRadius + 0.01)) {
+      beginLeash(m);
+    }
+
     if (m.returning) {
-      // Leash back to the den, then resume normal behaviour.
       m.targetId = null;
       m.aggroTimer = 0;
       m.rotation = Math.atan2(m.homePos.x - m.x, m.homePos.z - m.z);
-      if (stepToward(m, m.homePos.x, m.homePos.z, m.moveSpeed * 1.3, dt) || dist(m.x, m.z, m.homePos.x, m.homePos.z) < 1.5) {
+      const arrived = stepToward(m, m.homePos.x, m.homePos.z, m.moveSpeed * 1.6, dt);
+      clampToForest(world.map, den, m);
+      // Reset regen while leashing; full HP on arrival.
+      m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.35 * dt);
+      if (arrived || dist(m.x, m.z, m.homePos.x, m.homePos.z) < 0.3) {
+        m.x = m.homePos.x; m.z = m.homePos.z;
         m.returning = false;
-        m.trailIndex = 1;
-        m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.25);
+        m.hp = m.maxHp;
+        m.state = 'emerging';
+        m.patrolAngle = (m.patrolAngle ?? 0) + 1.3;
       }
       continue;
     }
-    if (m.aggroTimer > 0 && m.targetId) {
+
+    // Maintain or acquire a champion target (only champions inside the forest).
+    let target: ChampionState | null = null;
+    if (m.targetId) {
       const t = world.findEntity(m.targetId);
-      if (t && world.isAlive(t) && world.entityKind(t) === 'champion' && dist(m.x, m.z, t.x, t.z) < 14 && !isBushHiddenChampion(world, t)) target = t;
-      else if (t && world.entityKind(t) === 'champion' && isBushHiddenChampion(world, t)) {
-        // Target slipped into a bush: drop aggro and leash home.
-        m.targetId = null;
-        m.aggroTimer = 0;
-        m.returning = true;
-        continue;
-      }
+      if (validCampTarget(world, m, den, t) && (m.aggroTimer > 0 || dist(m.x, m.z, t!.x, t!.z) < 12)) target = t as ChampionState;
+      else if (t && world.entityKind(t) === 'champion') { beginLeash(m); continue; }
+      else m.targetId = null;
     }
-    // Priority #1: nearest transport truck.
     if (!target) {
-      const c = nearestConvoy(world, m);
-      if (c) {
-        target = c;
-        if (m.state !== 'hunting' && !rt.huntingAnnounced.has(m.id)) {
-          rt.huntingAnnounced.add(m.id);
-          world.emit('monster_hunting_convoy', { sourceId: m.id, targetId: c.id, team: c.team, x: c.x, z: c.z, message: `Forest monsters are hunting the ${c.team} convoy!`, data: { monsterType: m.type } });
-        }
-        m.state = 'hunting';
-      }
-    } else {
-      m.state = 'fighting';
-    }
-    // Priority #3: lane minions near the highway.
-    if (!target && m.trailIndex >= m.trail.length) {
-      let bd = 12;
-      for (const mn of world.minions) {
-        if (!mn.alive) continue;
-        const d = dist(m.x, m.z, mn.x, mn.z);
-        if (d < bd) { bd = d; target = mn; }
-      }
+      target = acquireCampChampion(world, m, den);
+      if (target) m.aggroTimer = 4;
     }
 
     if (target) {
       m.targetId = target.id;
-      const reach = m.attackRange + m.radius + ((target as { radius?: number }).radius ?? 0.6);
+      m.state = 'fighting';
+      const reach = m.attackRange + m.radius + target.radius;
       const d = dist(m.x, m.z, target.x, target.z);
       m.rotation = Math.atan2(target.x - m.x, target.z - m.z);
+      // Distinct telegraphed forest mob abilities (all strictly leashed inside forest)
+      const abState = getMonsterAbilityState(m.id);
+      abState.cd = Math.max(0, abState.cd - dt);
+      if (abState.pending) {
+        abState.pending.timer -= dt;
+        if (abState.pending.timer <= 0) {
+          const pend = abState.pending;
+          abState.pending = undefined;
+          if (pend.kind === 'pounce') {
+            // Forest Stalker pounce lunge — clamped strictly inside forest leash!
+            const lx = pend.tx - m.x, lz = pend.tz - m.z;
+            const ld = Math.hypot(lx, lz);
+            if (ld > 0.2) {
+              const step = Math.min(ld, 4.2);
+              const nx = m.x + (lx / ld) * step, nz = m.z + (lz / ld) * step;
+              if (isInsideForestLeash(world.map, den, nx, nz)) { m.x = nx; m.z = nz; }
+              clampToForest(world.map, den, m);
+            }
+            for (const c of world.champions) {
+              if (!c.alive || dist(m.x, m.z, c.x, c.z) > 2.8) continue;
+              world.dealDamage(m.id, c.id, m.ad * 1.35, 'physical', 'pounce_bite');
+              world.applyStatus(c.id, 'slow', 1.1, 0.28, m.id);
+            }
+            world.emit('aoe_triggered', { sourceId: m.id, x: m.x, z: m.z, amount: 2.6, color: '#f97316', data: { style: 'pounce' } });
+          } else if (pend.kind === 'slam') {
+            // Forest Golem / Apex Behemoth telegraphed AoE ground slam + slow + knockback
+            const r = m.archetype === 'apex_behemoth' ? 5.2 : 4.2;
+            for (const c of world.champions) {
+              if (!c.alive) continue;
+              const cd = dist(pend.tx, pend.tz, c.x, c.z);
+              if (cd > r) continue;
+              world.dealDamage(m.id, c.id, m.ad * 1.45, 'physical', 'ground_slam');
+              world.applyStatus(c.id, 'slow', 1.5, 0.38, m.id);
+              if (cd > 0.1) {
+                const kx = (c.x - pend.tx) / cd, kz = (c.z - pend.tz) / cd;
+                c.x += kx * 2.0; c.z += kz * 2.0;
+              }
+            }
+            world.emit('aoe_triggered', { sourceId: m.id, x: pend.tx, z: pend.tz, amount: r, color: '#a855f7', data: { slam: true, style: 'slam' } });
+          } else if (pend.kind === 'shaman_pulse') {
+            // Forest Shaman heal/root nature pulse
+            const r = 4.0;
+            for (const ally of world.monsters) {
+              if (!ally.alive || ally.isLaneGuardian || dist(m.x, m.z, ally.x, ally.z) > 6.5) continue;
+              ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * 0.08);
+            }
+            for (const c of world.champions) {
+              if (!c.alive || dist(pend.tx, pend.tz, c.x, c.z) > r) continue;
+              world.dealDamage(m.id, c.id, m.ad * 0.85, 'magic', 'briar_root');
+              world.applyStatus(c.id, 'slow', 1.6, 0.5, m.id);
+            }
+            world.emit('aoe_triggered', { sourceId: m.id, x: pend.tx, z: pend.tz, amount: r, color: '#34d399', data: { style: 'shaman_pulse' } });
+          }
+        }
+        continue;
+      }
+
+      // Trigger telegraphed special ability when off cooldown
+      if (abState.cd <= 0) {
+        if (m.archetype === 'forest_stalker' && d >= 2.2 && d <= 7.0) {
+          abState.cd = 4.8;
+          abState.pending = { kind: 'pounce', timer: 0.4, tx: target.x, tz: target.z, targetId: target.id };
+          world.emit('aoe_triggered', { sourceId: m.id, x: target.x, z: target.z, amount: 2.6, color: '#fb923c', data: { telegraph: true, style: 'pounce', duration: 0.4 } });
+          continue;
+        } else if ((m.archetype === 'forest_golem' || m.archetype === 'apex_behemoth') && d <= reach + 1.5) {
+          abState.cd = 5.6;
+          const r = m.archetype === 'apex_behemoth' ? 5.2 : 4.2;
+          abState.pending = { kind: 'slam', timer: 0.65, tx: target.x, tz: target.z, targetId: target.id };
+          world.emit('aoe_triggered', { sourceId: m.id, x: target.x, z: target.z, amount: r, color: '#c084fc', data: { telegraph: true, style: 'slam', duration: 0.65 } });
+          continue;
+        } else if (m.archetype === 'forest_shaman' && d <= reach + 1.0) {
+          abState.cd = 5.2;
+          abState.pending = { kind: 'shaman_pulse', timer: 0.55, tx: target.x, tz: target.z, targetId: target.id };
+          world.emit('aoe_triggered', { sourceId: m.id, x: target.x, z: target.z, amount: 4.0, color: '#34d399', data: { telegraph: true, style: 'shaman_pulse', duration: 0.55 } });
+          continue;
+        }
+      }
+
       if (d <= reach) {
         if (m.attackCooldown <= 0) {
           m.attackCooldown = 1 / m.attackSpeed;
-          const isConvoy = world.entityKind(target) === 'convoy';
-          if (m.archetype === 'forest_shaman' && d > 0) {
-            const dd = d || 1;
-            world.projectiles.push({
-              id: world.uid('proj'), kind: 'projectile', ownerId: m.id, team: 'neutral', source: 'auto',
-              x: m.x, z: m.z, vx: (target.x - m.x) / dd, vz: (target.z - m.z) / dd, speed: 20, radius: 0.45,
-              damage: m.ad * (isConvoy ? 2.0 : 1), damageType: 'magic', traveled: 0, maxDistance: 30, targetId: target.id,
-              homing: true, pierce: false, hitIds: [], color: '#c084fc', alive: true, originX: m.x, originZ: m.z,
-            });
+          if (m.archetype === 'forest_shaman') {
+            // 3-bolt nature/arcane fan volley
+            const baseAng = Math.atan2(target.x - m.x, target.z - m.z);
+            for (const spread of [-0.18, 0, 0.18]) {
+              const ang = baseAng + spread;
+              world.projectiles.push({
+                id: world.uid('proj'), kind: 'projectile', ownerId: m.id, team: 'neutral', source: 'auto',
+                x: m.x, z: m.z, vx: Math.sin(ang), vz: Math.cos(ang), speed: 19, radius: 0.42,
+                damage: m.ad * (spread === 0 ? 0.65 : 0.45), damageType: 'magic', traveled: 0, maxDistance: 24,
+                targetId: spread === 0 ? target.id : null,
+                homing: spread === 0, pierce: false, hitIds: [], color: '#34d399', alive: true, originX: m.x, originZ: m.z,
+              });
+            }
           } else if (m.type === 'timber_golem' || m.type === 'apex_behemoth') {
-            // Ground slam AoE
-            for (const e of world.allTargets()) {
-              if (!world.isAlive(e) || world.entityKind(e) === 'monster') continue;
-              if (dist(target.x, target.z, e.x, e.z) > 4) continue;
-              const k = world.entityKind(e);
-              world.dealDamage(m.id, e.id, m.ad * (k === 'convoy' ? 2.0 : 1), 'physical', 'slam');
-              if (k === 'champion') {
-                const ch = e as { x: number; z: number };
-                const dd = dist(m.x, m.z, ch.x, ch.z) || 1;
-                ch.x += ((ch.x - m.x) / dd) * 1.5; ch.z += ((ch.z - m.z) / dd) * 1.5;
-              }
+            for (const c of world.champions) {
+              if (!c.alive || dist(target.x, target.z, c.x, c.z) > 3.6) continue;
+              world.dealDamage(m.id, c.id, m.ad, 'physical', 'slam');
             }
-            world.emit('aoe_triggered', { sourceId: m.id, x: target.x, z: target.z, amount: 4, color: '#a855f7', data: { slam: true } });
+            world.emit('aoe_triggered', { sourceId: m.id, x: target.x, z: target.z, amount: 3.4, color: '#a855f7', data: { slam: true } });
           } else {
-            world.dealDamage(m.id, target.id, m.ad * (isConvoy ? 2.0 : 1), 'physical', 'claw');
-            if (isConvoy) {
-              const cv = target as ConvoyState;
-              cv.slowTimer = 1.5; // shreds tires: 35% slow
-            }
+            // Forest stalker rapid rending bite
+            world.dealDamage(m.id, target.id, m.ad, 'physical', 'claw');
           }
         }
       } else {
+        // Chase only up to the forest boundary.
+        const px = m.x, pz = m.z;
         stepToward(m, target.x, target.z, m.moveSpeed, dt);
+        if (!isInsideForestLeash(world.map, den, m.x, m.z)) {
+          m.x = px; m.z = pz;
+        }
+        clampToForest(world.map, den, m);
       }
       continue;
     }
 
-    // March along the dirt trail to the middle highway, then patrol it.
+    // Idle patrol within the tight camp radius around homePos.
     m.targetId = null;
-    if (m.trailIndex < m.trail.length) {
-      m.state = 'marching';
-      const wp = m.trail[m.trailIndex];
-      m.rotation = Math.atan2(wp.x - m.x, wp.z - m.z);
-      if (stepToward(m, wp.x, wp.z, m.moveSpeed, dt)) m.trailIndex += 1;
-    } else {
-      // Patrol toward the highway center
-      const lane = world.map.lanes.find((l) => l.isHighway)!;
-      const mid = pointAlongPath(lane.waypoints, 0.5);
-      if (dist(m.x, m.z, mid.x, mid.z) > 3) stepToward(m, mid.x, mid.z, m.moveSpeed * 0.6, dt);
+    m.state = 'emerging';
+    m.patrolTimer = (m.patrolTimer ?? 0) - dt;
+    if (m.patrolTimer <= 0 || !m.patrolTarget) {
+      m.patrolTimer = 2.5 + ((m.id.charCodeAt(m.id.length - 1) % 5) * 0.4);
+      m.patrolAngle = (m.patrolAngle ?? 0) + 2.1;
+      const r = den.campRadius * 0.8;
+      m.patrolTarget = { x: m.homePos.x + Math.cos(m.patrolAngle) * r, z: m.homePos.z + Math.sin(m.patrolAngle) * r };
+      clampToForest(world.map, den, m.patrolTarget);
     }
+    if (dist(m.x, m.z, m.patrolTarget.x, m.patrolTarget.z) > 0.25) {
+      m.rotation = Math.atan2(m.patrolTarget.x - m.x, m.patrolTarget.z - m.z);
+      stepToward(m, m.patrolTarget.x, m.patrolTarget.z, m.moveSpeed * 0.45, dt);
+    }
+    clampToForest(world.map, den, m);
+    if (m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.05 * dt);
   }
-  world.monsters = world.monsters.filter((m) => m.alive && (m.persistent || world.time - ((m as unknown as { bornAt?: number }).bornAt ?? world.time) < 75));
+  world.monsters = world.monsters.filter((m) => m.alive && (m.persistent || m.isLaneGuardian || world.time - ((m as unknown as { bornAt?: number }).bornAt ?? world.time) < 240));
   for (const m of world.monsters) { const mm = m as unknown as { bornAt?: number }; if (mm.bornAt === undefined) mm.bornAt = world.time; }
 }
 

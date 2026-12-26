@@ -19,6 +19,10 @@ export interface StageModelStats {
   turrets: number;
   nexuses: number;
   fountains: number;
+  roadTiles: number;
+  convoyTiles: number;
+  intersections: number;
+  corners: number;
 }
 
 interface ExtractedMesh {
@@ -41,6 +45,21 @@ function extractMesh(root: THREE.Object3D): ExtractedMesh | null {
   geometry.computeBoundingBox();
   const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material).clone();
   return { geometry, material };
+}
+
+/** Normalize a modular road slab so bottom is at y=0, centered on X/Z, and fits target (W, H, D). */
+function normalizeRoadSlab(geo: THREE.BufferGeometry, targetW: number, targetH: number, targetD: number): void {
+  geo.computeBoundingBox();
+  const box = geo.boundingBox!;
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  geo.translate(-center.x, -box.min.y, -center.z);
+  const sx = size.x > 1e-5 ? targetW / size.x : 1;
+  const sy = size.y > 1e-5 ? targetH / size.y : 1;
+  const sz = size.z > 1e-5 ? targetD / size.z : 1;
+  geo.scale(sx, sy, sz);
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
 }
 
 /** Normalize geometry so bottom is at y=0, centered on X/Z, and height equals targetHeight. */
@@ -102,20 +121,24 @@ export interface StageModelsHandle {
  * jungle trees, ruin rocks and highway pylons. Safe to call after buildArena.
  */
 export async function applyStageModels(arena: ArenaHandle, models: MobaModelLoader, parent: THREE.Object3D): Promise<StageModelsHandle> {
-  const stats: StageModelStats = { loaded: [], missing: [], trees: 0, rocks: 0, pylons: 0, turrets: 0, nexuses: 0, fountains: 0 };
+  const stats: StageModelStats = { loaded: [], missing: [], trees: 0, rocks: 0, pylons: 0, turrets: 0, nexuses: 0, fountains: 0, roadTiles: 0, convoyTiles: 0, intersections: 0, corners: 0 };
   const group = new THREE.Group();
   group.name = 'StageModels';
   parent.add(group);
   const layout = arena.layout;
   const h = layout.halfSize;
 
-  const [turret, nexus, fountain, tree, rock, pylon] = await Promise.all([
+  const [turret, nexus, fountain, tree, rock, pylon, laneRoad, convoyHighway, roadIntersection, roadCorner] = await Promise.all([
     loadMesh(models, 'lane_turret', stats),
     loadMesh(models, 'base_nexus', stats),
     loadMesh(models, 'spawn_fountain', stats),
     loadMesh(models, 'jungle_tree', stats),
     loadMesh(models, 'jungle_ruin_rock', stats),
     loadMesh(models, 'highway_pylon', stats),
+    loadMesh(models, 'lane_road_tile', stats),
+    loadMesh(models, 'convoy_highway_tile', stats),
+    loadMesh(models, 'road_intersection_tile', stats),
+    loadMesh(models, 'road_corner_tile', stats),
   ]);
 
   const ringGeo = new THREE.RingGeometry(0.8, 1, 40);
@@ -335,6 +358,126 @@ export async function applyStageModels(arena: ArenaHandle, models: MobaModelLoad
     im.instanceMatrix.needsUpdate = true;
     group.add(im);
     stats.pylons = spots.length;
+  }
+
+
+  // ---- Meshy 3D Modular Roads (lanes, armored convoy highway, intersections, corners)
+  {
+    const tileLen = 4.0;
+    const laneMats: THREE.Matrix4[] = [];
+    const highwayMats: THREE.Matrix4[] = [];
+    const cornerMats: THREE.Matrix4[] = [];
+    const interMats: THREE.Matrix4[] = [];
+    const pos = new THREE.Vector3();
+    const scl = new THREE.Vector3();
+
+    const addInter = (x: number, z: number, w: number, rot = 0) => {
+      if (interMats.some((prev) => {
+        const px = prev.elements[12], pz = prev.elements[14];
+        return Math.hypot(px - x, pz - z) < w * 0.7;
+      })) return;
+      q.setFromAxisAngle(up, rot);
+      pos.set(x, 0.008, z);
+      scl.set(w / 4.0, 1, w / 4.0);
+      interMats.push(new THREE.Matrix4().compose(pos, q, scl));
+    };
+
+    for (const lane of lanes) {
+      const pts = lane.waypoints;
+      if (pts.length < 2) continue;
+      const isHwy = !!lane.isHighway;
+      const wScale = Math.max(1.2, lane.width / 4.0);
+      const yLift = isHwy ? 0.007 : 0.005;
+
+      // Base/junction plazas at start and end of each lane
+      addInter(pts[0].x, pts[0].z, lane.width * 1.15, Math.atan2(pts[1].x - pts[0].x, pts[1].z - pts[0].z));
+      const last = pts.length - 1;
+      addInter(pts[last].x, pts[last].z, lane.width * 1.15, Math.atan2(pts[last].x - pts[last - 1].x, pts[last].z - pts[last - 1].z));
+
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dx = b.x - a.x, dz = b.z - a.z;
+        const segLen = Math.hypot(dx, dz);
+        if (segLen < 0.5) continue;
+        const rot = Math.atan2(dx, dz);
+        const count = Math.max(1, Math.ceil(segLen / tileLen));
+        const step = segLen / count;
+        const zScale = (step + 0.12) / tileLen; // tiny overlap eliminates cracks between tiles
+        for (let k = 0; k < count; k++) {
+          const t = (k + 0.5) / count;
+          pos.set(a.x + dx * t, yLift, a.z + dz * t);
+          q.setFromAxisAngle(up, rot);
+          scl.set(wScale, 1, zScale);
+          const mat = new THREE.Matrix4().compose(pos, q, scl);
+          if (isHwy) highwayMats.push(mat);
+          else laneMats.push(mat);
+        }
+
+        // Corner tile at sharp interior waypoints
+        if (i < pts.length - 2) {
+          const c = pts[i + 2];
+          const dx2 = c.x - b.x, dz2 = c.z - b.z;
+          const l2 = Math.hypot(dx2, dz2);
+          if (l2 > 0.5) {
+            const dot = (dx * dx2 + dz * dz2) / (segLen * l2);
+            if (dot < 0.94) {
+              const bisRot = Math.atan2(dx / segLen + dx2 / l2, dz / segLen + dz2 / l2);
+              pos.set(b.x, 0.006, b.z);
+              q.setFromAxisAngle(up, bisRot);
+              scl.set(wScale * 1.05, 1, wScale * 1.05);
+              cornerMats.push(new THREE.Matrix4().compose(pos, q, scl));
+            }
+          }
+        }
+      }
+    }
+    // Center map plaza intersection
+    addInter(0, 0, 10.5, Math.PI / 4);
+
+    if (laneRoad && laneMats.length > 0) {
+      normalizeRoadSlab(laneRoad.geometry, 4.0, 0.09, 4.0);
+      const im = new THREE.InstancedMesh(laneRoad.geometry, laneRoad.material, laneMats.length);
+      im.name = 'MeshyLaneRoadTiles';
+      im.castShadow = false;
+      im.receiveShadow = true;
+      laneMats.forEach((mat, i) => im.setMatrixAt(i, mat));
+      im.instanceMatrix.needsUpdate = true;
+      group.add(im);
+      stats.roadTiles = laneMats.length;
+    }
+    if (convoyHighway && highwayMats.length > 0) {
+      normalizeRoadSlab(convoyHighway.geometry, 4.0, 0.11, 4.0);
+      const im = new THREE.InstancedMesh(convoyHighway.geometry, convoyHighway.material, highwayMats.length);
+      im.name = 'MeshyConvoyHighwayTiles';
+      im.castShadow = false;
+      im.receiveShadow = true;
+      highwayMats.forEach((mat, i) => im.setMatrixAt(i, mat));
+      im.instanceMatrix.needsUpdate = true;
+      group.add(im);
+      stats.convoyTiles = highwayMats.length;
+    }
+    if (roadIntersection && interMats.length > 0) {
+      normalizeRoadSlab(roadIntersection.geometry, 4.0, 0.10, 4.0);
+      const im = new THREE.InstancedMesh(roadIntersection.geometry, roadIntersection.material, interMats.length);
+      im.name = 'MeshyRoadIntersectionTiles';
+      im.castShadow = false;
+      im.receiveShadow = true;
+      interMats.forEach((mat, i) => im.setMatrixAt(i, mat));
+      im.instanceMatrix.needsUpdate = true;
+      group.add(im);
+      stats.intersections = interMats.length;
+    }
+    if (roadCorner && cornerMats.length > 0) {
+      normalizeRoadSlab(roadCorner.geometry, 4.0, 0.095, 4.0);
+      const im = new THREE.InstancedMesh(roadCorner.geometry, roadCorner.material, cornerMats.length);
+      im.name = 'MeshyRoadCornerTiles';
+      im.castShadow = false;
+      im.receiveShadow = true;
+      cornerMats.forEach((mat, i) => im.setMatrixAt(i, mat));
+      im.instanceMatrix.needsUpdate = true;
+      group.add(im);
+      stats.corners = cornerMats.length;
+    }
   }
 
   group.userData.stats = stats;

@@ -701,55 +701,70 @@ def deg(a):
 
 
 def locomotion_pose(t, run=False, crouch=False):
-    """t in [0,1). Left leg forward at t=0."""
+    """t in [0,1). Bold, unmistakable top-down MOBA locomotion. Left leg forward at t=0.25."""
     ph = 2 * math.pi * t
     s = math.sin(ph)
     c = math.cos(ph)
     pose = {}
     if run:
-        thigh, knee, arm_sw, bob, lean, elbow = 34, 62, 38, 0.035, 16, 70
+        thigh, knee, arm_sw, bob, lean, elbow = 38, 62, 38, 0.075, 15, 68
     elif crouch:
-        thigh, knee, arm_sw, bob, lean, elbow = 16, 22, 10, 0.018, 14, 55
+        thigh, knee, arm_sw, bob, lean, elbow = 28, 38, 26, 0.045, 18, 60
     else:
-        thigh, knee, arm_sw, bob, lean, elbow = 24, 42, 20, 0.022, 3, 14
+        thigh, knee, arm_sw, bob, lean, elbow = 30, 48, 30, 0.055, 7, 20
     base_thigh = 0
     base_knee = 0
     hip_drop = 0.0
     if crouch:
-        base_thigh = 38
-        base_knee = 62
-        hip_drop = -0.26
+        base_thigh = 34
+        base_knee = 54
+        hip_drop = -0.22
     for side, sg in (('Left', 1.0), ('Right', -1.0)):
         # forward swing is negative rotation about world X for downward limbs
-        sw = s * sg  # +1 => this leg forward
+        sw = s * sg  # +1 => this leg forward (contact), -1 => leg back (push-off)
         pose[side + 'UpperLeg'] = [(X, deg(-(base_thigh + thigh * sw)))]
-        # knee bends (shin back) most while the leg swings through, i.e. after toe off
-        swing_phase = math.sin(ph - math.pi * 0.5) * sg  # positive during swing
-        bend = base_knee + knee * max(0.0, swing_phase) ** 1.2
+        # knee bends most during swing-through (after push-off, passing under hips)
+        # FIX (backwards stride): the old term sin(ph - pi/2) * sg peaked while the leg
+        # swept from front to back (stance), so the knee bent on the backward sweep and
+        # AnimatorSystem's detector (corr(knee flexion, forward foot velocity) < -0.1)
+        # flagged every clip as reversed. The left leg (sg=+1) travels backward during
+        # ph in (pi/2, 3pi/2) and swings FORWARD during ph in (3pi/2, 5pi/2), whose
+        # middle ph = 0 / 2pi is where cos(ph) = +1. So the forward-swing phase is
+        # +cos(ph) * sg (right leg mirrored by sg = -1).
+        swing_phase = math.cos(ph) * sg  # positive while this foot swings forward
+        bend = base_knee + knee * (max(0.0, swing_phase) ** 1.1)
         if not crouch:
-            bend += (6 if not run else 10) * max(0.0, -sw)  # slight bend at push-off
+            bend += (10 if not run else 16) * max(0.0, -sw)
         pose[side + 'LowerLeg'] = [(X, deg(bend))]
-        # ankle: keep foot roughly level, toes up during swing
-        ankle = -(base_thigh + thigh * sw) * 0.0 + bend * 0.45 - (thigh * sw) * 0.35
+        # keep foot roughly level at contact, toe-up during swing
+        ankle = bend * 0.48 - (thigh * sw) * 0.35
         if crouch:
-            ankle = bend * 0.55 - base_thigh * 0.6
+            ankle = bend * 0.55 - base_thigh * 0.55
         pose[side + 'Foot'] = [(X, deg(-ankle))]
-        # arms counter-swing: left arm back when left leg forward
+        # symmetric counter-swing arms: forward when opposite leg is forward, back when same leg is forward
         arm = -arm_sw * sw
         pose[side + 'UpperArm'] = [(X, deg(-arm))]
-        pose[side + 'LowerArm'] = [(X, deg(-(elbow + (10 if run else 4) * max(0.0, -arm / max(arm_sw, 1e-6)))))]
-    # hips bob twice per cycle, lowest at passing? lowest when legs are spread (contact) -> -cos(2ph)
-    bob_z = -bob * 0.5 * (1 + math.cos(2 * ph))
-    sway = 0.018 * s if not run else 0.012 * s
+        # bend elbow more on forward swing, relax on back-swing for clear silhouette
+        fwd_factor = max(0.0, -sw)
+        back_factor = max(0.0, sw)
+        elb = elbow * (0.45 + 0.70 * fwd_factor) if not run else elbow * (0.70 + 0.40 * fwd_factor)
+        if crouch:
+            elb = elbow + 10 * fwd_factor
+        pose[side + 'LowerArm'] = [(X, deg(-max(8.0, elb - 6.0 * back_factor)))]
+    # FIXED hip bob: LOWEST at wide-stride contact (ph=pi/2, 3pi/2 => cos(2ph)=-1),
+    # HIGHEST at passing (ph=0, pi => cos(2ph)=+1). Keeps stance foot planted!
+    bob_z = -bob * 0.5 * (1.0 - math.cos(2 * ph))
+    sway = 0.028 * s if not run else 0.020 * s
+    hip_tw = (10 if not run else 14) * s
     pose['hips_move'] = (sway, 0.0, hip_drop + bob_z)
-    pose['Hips'] = [(Z, deg(6 * s if not run else 8 * s)), (X, deg(lean * 0.25))]
-    pose['Spine'] = [(X, deg(lean * 0.35)), (Z, deg(-3 * s))]
-    pose['Spine1'] = [(X, deg(lean * 0.25))]
-    pose['Chest'] = [(X, deg(lean * 0.25)), (Z, deg(-4 * s))]
-    pose['Head'] = [(X, deg(-lean * 0.6))]
+    pose['Hips'] = [(Z, deg(hip_tw)), (X, deg(lean * 0.25))]
+    pose['Spine'] = [(X, deg(lean * 0.35)), (Z, deg(-hip_tw * 0.45))]
+    pose['Spine1'] = [(X, deg(lean * 0.25)), (Z, deg(-hip_tw * 0.30))]
+    pose['Chest'] = [(X, deg(lean * 0.25)), (Z, deg(-hip_tw * 0.55))]
+    pose['Head'] = [(X, deg(-lean * 0.55)), (Z, deg(hip_tw * 0.25))]
     if crouch:
         for side in ('Left', 'Right'):
-            pose[side + 'UpperArm'] = pose[side + 'UpperArm'] + [(X, deg(-18))]
+            pose[side + 'UpperArm'] = pose[side + 'UpperArm'] + [(X, deg(-16))]
     return pose
 
 
@@ -852,10 +867,27 @@ def cast_pose(u):
     return pose
 
 
+def character_meshes(meshes):
+    """Only the real skinned character meshes. Blender's glTF importer creates a bone
+    custom-shape Icosphere (z -1..1, collection glTF_not_exported) when importing a
+    rigged GLB; counting it made evaluated_min_z() return about -1.0, and the old
+    abs(mz) < 0.35 guard then skipped grounding on every key (feet sank to -0.5 m)."""
+    out = []
+    for o in meshes:
+        if o.type != 'MESH':
+            continue
+        if any(c.name == 'glTF_not_exported' for c in o.users_collection):
+            continue
+        if not any(m.type == 'ARMATURE' for m in o.modifiers):
+            continue
+        out.append(o)
+    return out or [o for o in meshes if o.type == 'MESH']
+
+
 def evaluated_min_z(meshes):
     dg = bpy.context.evaluated_depsgraph_get()
     mz = 1e9
-    for o in meshes:
+    for o in character_meshes(meshes):
         ev = o.evaluated_get(dg)
         me = ev.to_mesh()
         mw = ev.matrix_world
@@ -867,33 +899,58 @@ def evaluated_min_z(meshes):
     return mz
 
 
+GROUND_EPS = 0.012  # target clearance of the lowest skinned vertex above z = 0
+
+
 def build_clip(arm, meshes, name, duration, pose_fn, samples, ground=True):
-    act = bpy.data.actions.new(name)
-    act.use_fake_user = True
     if arm.animation_data is None:
         arm.animation_data_create()
-    arm.animation_data.action = act
+    # Mute any existing NLA tracks so they never bleed into pose evaluation
+    for tr in arm.animation_data.nla_tracks:
+        tr.mute = True
+    arm.animation_data.action = None
+    act = bpy.data.actions.new(name)
+    act.use_fake_user = True
     frames = int(round(duration * FPS))
+    # Key EVERY frame: the exporter samples every frame anyway, and per-frame keys make
+    # the exported result identical to the grounded poses evaluated here.
     keys = []
-    for k in range(samples + 1):
-        t = k / samples
-        if name in LOOPING and k == samples:
+    for f in range(frames + 1):
+        t = f / frames if frames else 0.0
+        if name in LOOPING and f == frames:
             t = 0.0  # seamless loop: last key equals first
-        keys.append((int(round(k * frames / samples)), t))
+        keys.append((f, t))
+    recorded = []
     for frame, t in keys:
         pose = pose_fn(t)
         apply_pose(arm, pose)
         if ground:
             mz = evaluated_min_z(meshes)
             hm = pose.get('hips_move', (0.0, 0.0, 0.0))
-            # shift hips vertically so the lowest point sits on the ground
-            if abs(mz) > 0.002:
-                pose = dict(pose)
-                pose['hips_move'] = (hm[0], hm[1], hm[2] - mz)
+            pose = dict(pose)
+            # shift hips vertically so the lowest skinned point sits at z = GROUND_EPS
+            pose['hips_move'] = (hm[0], hm[1], hm[2] - mz + GROUND_EPS)
+            apply_pose(arm, pose)
+            for _ in range(3):
+                mz2 = evaluated_min_z(meshes)
+                if abs(mz2 - GROUND_EPS) < 0.0005:
+                    break
+                hm = pose['hips_move']
+                pose['hips_move'] = (hm[0], hm[1], hm[2] - mz2 + GROUND_EPS)
                 apply_pose(arm, pose)
+        recorded.append((frame, pose))
+    arm.animation_data.action = act
+    for frame, pose in recorded:
+        bpy.context.scene.frame_set(frame)
+        apply_pose(arm, pose)
         key_all(arm, frame)
-    smooth_action(act)
+    for fc in action_fcurves(act):
+        for kp in fc.keyframe_points:
+            kp.interpolation = 'LINEAR'
+        fc.update()
     arm.animation_data.action = None
+    for tr in arm.animation_data.nla_tracks:
+        tr.mute = False
     track = arm.animation_data.nla_tracks.new()
     track.name = name
     strip = track.strips.new(name, 0, act)
@@ -905,10 +962,10 @@ def author_animations(arm, meshes):
     bpy.context.scene.render.fps = FPS
     specs = [
         ('Idle', 2.0, lambda t: idle_pose(t, False), 16),
-        ('Walk', 0.9, lambda t: locomotion_pose(t, run=False, crouch=False), 18),
-        ('Run', 0.6, lambda t: locomotion_pose(t, run=True, crouch=False), 18),
+        ('Walk', 0.80, lambda t: locomotion_pose(t, run=False, crouch=False), 16),
+        ('Run', 0.54, lambda t: locomotion_pose(t, run=True, crouch=False), 16),
         ('CrouchIdle', 2.0, lambda t: idle_pose(t, True), 16),
-        ('CrouchWalk', 0.85, lambda t: locomotion_pose(t, run=False, crouch=True), 18),
+        ('CrouchWalk', 0.80, lambda t: locomotion_pose(t, run=False, crouch=True), 16),
         ('Attack', 0.55, attack_pose, 16),
         ('Cast', 0.65, cast_pose, 16),
     ]
@@ -926,7 +983,6 @@ def author_animations(arm, meshes):
 # ----------------------------------------------------------------------------
 
 def export_glb(path):
-    # make sure images are packed / loaded
     for img in bpy.data.images:
         if img.source == 'FILE' and not img.packed_file:
             try:
@@ -959,6 +1015,31 @@ def export_glb(path):
     bpy.ops.export_scene.gltf(**kwargs)
 
 
+def reanimate_existing(inp, out):
+    """Re-author the 7 locomotion/combat clips on an already-rigged 22-bone champion GLB."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=inp)
+    arms = [o for o in bpy.data.objects if o.type == 'ARMATURE']
+    meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+    if not arms or not meshes:
+        return process(inp, out)
+    arm = arms[0]
+    if not all(bn in arm.pose.bones for bn in BONES_ORDER):
+        return process(inp, out)
+    if arm.animation_data:
+        arm.animation_data.action = None
+        while len(arm.animation_data.nla_tracks) > 0:
+            arm.animation_data.nla_tracks.remove(arm.animation_data.nla_tracks[0])
+    for act in list(bpy.data.actions):
+        bpy.data.actions.remove(act)
+    reset_pose(arm)
+    author_animations(arm, meshes)
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    export_glb(out)
+    log('REANIMATED', out)
+    return 'reanimated'
+
+
 def process(inp, out):
     meshes = import_and_normalize(inp)
     P = world_points(meshes)
@@ -981,17 +1062,22 @@ def process(inp, out):
 
 def main():
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    reanim = False
+    if '--reanimate' in argv:
+        reanim = True
+        argv = [a for a in argv if a != '--reanimate']
+    fn = reanimate_existing if reanim else process
     if len(argv) >= 3 and argv[0] == '--batch':
         indir, outdir = argv[1], argv[2]
         only = set(argv[3:])
         for f in sorted(os.listdir(indir)):
             if f.endswith('.glb') and (not only or f in only or f[:-4] in only):
-                process(os.path.join(indir, f), os.path.join(outdir, f))
+                fn(os.path.join(indir, f), os.path.join(outdir, f))
     elif len(argv) >= 2:
-        process(argv[0], argv[1])
+        fn(argv[0], argv[1])
     else:
-        print('usage: blender --background --python blender-rig-champions.py -- <input.glb> <output.glb>')
-        print('       blender --background --python blender-rig-champions.py -- --batch <input_dir> <output_dir> [names...]')
+        print('usage: blender --background --python blender-rig-champions.py -- [--reanimate] <input.glb> <output.glb>')
+        print('       blender --background --python blender-rig-champions.py -- [--reanimate] --batch <input_dir> <output_dir> [names...]')
         sys.exit(2)
 
 

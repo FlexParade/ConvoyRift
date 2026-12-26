@@ -117,26 +117,25 @@ function tryCast(world: World, c: ChampionState, target: TargetEntity | null): v
 }
 
 function findObjective(world: World, c: ChampionState): { id: string; x: number; z: number } | null {
-  // 1. Forest monsters attacking a friendly convoy nearby
+  // 1. Defend friendly convoys threatened by enemy lane mobs or enemy champions.
   for (const cv of world.convoys) {
     if (!cv.alive || cv.team !== c.team) continue;
-    const threatened = world.monsters.some((m) => m.alive && dist(m.x, m.z, cv.x, cv.z) < 22) ||
-      world.champions.some((e) => e.alive && e.team !== c.team && e.visibleToEnemy !== false && dist(e.x, e.z, cv.x, cv.z) < 14);
-    if (threatened && dist(c.x, c.z, cv.x, cv.z) < 45) {
-      const m = world.monsters.filter((mm) => mm.alive && dist(mm.x, mm.z, cv.x, cv.z) < 22).sort((a, b) => dist(c.x, c.z, a.x, a.z) - dist(c.x, c.z, b.x, b.z))[0];
-      if (m) return { id: m.id, x: m.x, z: m.z };
-      const e = world.champions.find((en) => en.alive && en.team !== c.team && en.visibleToEnemy !== false && dist(en.x, en.z, cv.x, cv.z) < 14);
-      if (e) return { id: e.id, x: e.x, z: e.z };
-    }
+    if (dist(c.x, c.z, cv.x, cv.z) >= 45) continue;
+    const mob = world.minions
+      .filter((m) => m.alive && m.team !== c.team && dist(m.x, m.z, cv.x, cv.z) < 14)
+      .sort((a, b) => dist(c.x, c.z, a.x, a.z) - dist(c.x, c.z, b.x, b.z))[0];
+    if (mob) return { id: mob.id, x: mob.x, z: mob.z };
+    const e = world.champions.find((en) => en.alive && en.team !== c.team && en.visibleToEnemy !== false && dist(en.x, en.z, cv.x, cv.z) < 14);
+    if (e) return { id: e.id, x: e.x, z: e.z };
   }
   // 2. Exposed enemy truck nearby
   for (const cv of world.convoys) {
     if (!cv.alive || cv.team === c.team) continue;
     if (dist(c.x, c.z, cv.x, cv.z) < 28) return { id: cv.id, x: cv.x, z: cv.z };
   }
-  // 3. Nearby forest monsters on the highway (jungle farm)
+  // 3. Nearby forest camps (jungle farm) when healthy
   for (const m of world.monsters) {
-    if (m.alive && dist(c.x, c.z, m.x, m.z) < 14 && c.hp / c.maxHp > 0.5) return { id: m.id, x: m.x, z: m.z };
+    if (m.alive && !m.isLaneGuardian && dist(c.x, c.z, m.x, m.z) < 14 && c.hp / c.maxHp > 0.5) return { id: m.id, x: m.x, z: m.z };
   }
   return null;
 }

@@ -5,6 +5,9 @@ import {
 } from './ChampionSelect';
 import type { AbilityKey, ChampionDefinition, GameMode } from './ChampionSelect';
 import { Minimap } from './Minimap';
+import { abilityIconMarkup, actionIconMarkup, iconChampionId, isImageIcon } from './AbilityIcons';
+
+function iconChampionKey(id: string, name: string): string { return iconChampionId(id) ?? iconChampionId(name) ?? id; }
 import type { MinimapState, MinimapUnit } from './Minimap';
 import type { GameEvent } from '../game/types';
 import {
@@ -416,8 +419,9 @@ export class HudManager {
       this.prop(slot.sweep, '--sweep', (remaining > 0 ? clamp01(remaining / total) * 360 : 0).toFixed(1) + 'deg');
       this.setText(slot.timer, remaining > 0 ? (remaining >= 10 ? String(Math.ceil(remaining)) : remaining.toFixed(1)) : locked ? 'LOCK' : '');
       this.setText(slot.cost, String(cost));
-      if (a?.icon !== undefined) this.html(slot.icon, iconMarkup(a.icon));
-      else this.html(slot.icon, iconMarkup(def.icon));
+      // Illustrated artwork unless gameplay supplies a real image icon.
+      if (a?.icon !== undefined && isImageIcon(a.icon)) this.html(slot.icon, iconMarkup(a.icon));
+      else this.html(slot.icon, abilityIconMarkup(this.champion.id, key, this.champion.name) ?? iconMarkup(a?.icon ?? def.icon));
       for (let j = 0; j < slot.pips.length; j++) {
         const pip = slot.pips[j];
         this.toggle(pip, 'filled', j < rank);
@@ -694,10 +698,10 @@ export class HudManager {
       '<section class="cr-bottom"><div class="cr-recall-channel" data-ref="recall-channel" hidden><span>RECALLING</span><div><i data-ref="recall-progress"></i></div></div>' +
       '<div class="cr-bottom-main"><div class="cr-hud-portrait"><div data-ref="portrait"></div><span class="cr-level" data-ref="level" title="Champion level">1</span></div>' +
       '<div class="cr-bottom-center"><div class="cr-skills">' +
-      '<div class="cr-utility"><button type="button" class="cr-skill cr-small" data-ref="passive" data-action="passive" aria-label="Passive"><span data-ref="passive-icon">✧</span></button><small>PASSIVE</small></div>' +
+      '<div class="cr-utility"><button type="button" class="cr-skill cr-small" data-ref="passive" data-action="passive" aria-label="Passive"><span data-ref="passive-icon">✧</span><span class="cr-hotkey">P</span></button><small>PASSIVE</small></div>' +
       skills +
-      '<div class="cr-utility-pair"><div class="cr-utility"><button type="button" class="cr-skill cr-small" data-ref="attack" data-action="attack" aria-label="Basic attack" title="Basic attack · Right-click enemy / A attack-move"><span>⚔</span><span class="cr-cooldown" data-ref="attack-sweep"></span><span class="cr-hotkey">A</span></button><small>ATTACK</small></div>' +
-      '<div class="cr-utility"><button type="button" class="cr-skill cr-small" data-ref="recall" data-action="recall" aria-label="Recall" title="Recall to base (B)"><span>⌂</span><span class="cr-cooldown" data-ref="recall-sweep"></span><span class="cr-cooldown-text" data-ref="recall-timer"></span><span class="cr-hotkey">B</span></button><small>RECALL</small></div></div>' +
+      '<div class="cr-utility-pair"><div class="cr-utility"><button type="button" class="cr-skill cr-small" data-ref="attack" data-action="attack" aria-label="Basic attack" title="Basic attack · Right-click enemy / A attack-move"><span class="cr-skill-icon">' + actionIconMarkup('attack') + '</span><span class="cr-cooldown" data-ref="attack-sweep"></span><span class="cr-hotkey">A</span></button><small>ATTACK</small></div>' +
+      '<div class="cr-utility"><button type="button" class="cr-skill cr-small" data-ref="recall" data-action="recall" aria-label="Recall" title="Recall to base (B)"><span class="cr-skill-icon">' + actionIconMarkup('recall') + '</span><span class="cr-cooldown" data-ref="recall-sweep"></span><span class="cr-cooldown-text" data-ref="recall-timer"></span><span class="cr-hotkey">B</span></button><small>RECALL</small></div></div>' +
       '</div><div class="cr-resources">' +
       '<div class="cr-bar cr-hp"><div class="cr-bar-fill" data-ref="hp-fill"></div><div class="cr-shield" data-ref="shield"></div><span data-ref="hp-text"></span></div>' +
       '<div class="cr-bar cr-mana"><div class="cr-bar-fill" data-ref="mana-fill"></div><span data-ref="mana-text"></span></div>' +
@@ -705,14 +709,14 @@ export class HudManager {
       '<div class="cr-itembar" data-ref="itembar" aria-label="Items and potions">' +
       Array.from({ length: INVENTORY_SIZE }, (_, i) => '<button type="button" class="cr-item-slot" data-item-slot="' + i + '" aria-label="Item slot ' + (i + 1) + '"><span class="cr-item-icon"></span><b class="cr-item-count"></b><kbd>' + (i + 1) + '</kbd></button>').join('') +
       '<span class="cr-item-sep" aria-hidden="true"></span>' +
-      '<button type="button" class="cr-item-slot cr-potion-slot cr-potion-hp" data-potion-slot="0" aria-label="Health Potion (7)"><span class="cr-item-icon">&#9829;</span><b class="cr-item-count"></b><kbd>7</kbd></button>' +
-      '<button type="button" class="cr-item-slot cr-potion-slot cr-potion-mp" data-potion-slot="1" aria-label="Mana Potion (8)"><span class="cr-item-icon">&#10022;</span><b class="cr-item-count"></b><kbd>8</kbd></button>' +
+      '<button type="button" class="cr-item-slot cr-potion-slot cr-potion-hp" data-potion-slot="0" aria-label="Health Potion (7)"><span class="cr-item-icon">' + actionIconMarkup('health_potion') + '</span><b class="cr-item-count"></b><kbd>7</kbd></button>' +
+      '<button type="button" class="cr-item-slot cr-potion-slot cr-potion-mp" data-potion-slot="1" aria-label="Mana Potion (8)"><span class="cr-item-icon">' + actionIconMarkup('mana_potion') + '</span><b class="cr-item-count"></b><kbd>8</kbd></button>' +
       '</div>' +
       '<div class="cr-ramp" data-ref="ramp" hidden title="Ramp-Up Attack Speed stacks"><span class="cr-ramp-icon">⚡</span><b data-ref="ramp-count">x0</b><small>RAMP</small><i><em data-ref="ramp-fill"></em></i></div>' +
       '</div></div></div></section>' +
       '<div class="cr-stealth" data-ref="stealth" hidden><span>◉</span> STEALTHED <small>hidden in bush</small></div>' +
       '<section class="cr-player-stats"><div class="cr-gold"><span class="cr-coin">◆</span><b data-ref="gold">0</b><small>GOLD</small>' +
-      '<button type="button" class="cr-shop-button" data-ref="shop-button" data-action="shop" title="Item Shop (P)">SHOP <kbd>P</kbd></button></div>' +
+      '<button type="button" class="cr-shop-button" data-ref="shop-button" data-action="shop" title="Item Shop (P)"><span class="cr-shop-button-icon">' + actionIconMarkup('shop') + '</span>SHOP <kbd>P</kbd></button></div>' +
       '<div class="cr-stat-line"><span>K / D / A</span><b data-ref="kda">0 / 0 / 0</b></div><div class="cr-stat-line"><span>CS</span><b data-ref="cs">0</b></div></section>' +
       '<div class="cr-minimap-wrap" data-ref="minimap"></div></div><div class="cr-end" data-ref="end" hidden></div>';
   }
@@ -722,10 +726,11 @@ export class HudManager {
     this.element.style.setProperty('--accent', cssColor(c.color));
     this.ref('portrait').innerHTML = portraitMarkup(c);
     this.ref('portrait').title = c.name + ' — ' + c.title;
-    this.html(this.ref('passive-icon'), iconMarkup(c.passive.icon, '✧'));
+    this.html(this.ref('passive-icon'), (isImageIcon(c.passive.icon) ? iconMarkup(c.passive.icon) : null) ?? abilityIconMarkup(c.id, 'P', c.name) ?? iconMarkup(c.passive.icon, '✧'));
+    this.element.dataset.championId = iconChampionKey(c.id, c.name);
     this.ref('passive').title = c.passive.name + ': ' + c.passive.description;
     for (const s of this.slots) {
-      this.html(s.icon, iconMarkup(c.abilities[s.key].icon));
+      this.html(s.icon, (isImageIcon(c.abilities[s.key].icon) ? iconMarkup(c.abilities[s.key].icon) : null) ?? abilityIconMarkup(c.id, s.key, c.name) ?? iconMarkup(c.abilities[s.key].icon));
       s.tooltipSignature = '';
     }
   }

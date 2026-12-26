@@ -7,6 +7,8 @@
  * plus a compact TOUCH toggle so the mobile layout can be previewed on desktop.
  */
 
+import { abilityIconMarkup, actionIconMarkup, iconChampionId } from './AbilityIcons';
+
 export type TouchAbility = 'Q' | 'W' | 'E' | 'R';
 export type PotionKind = 'health' | 'mana';
 
@@ -65,6 +67,46 @@ export class TouchControls {
   private potionButtons!: Record<PotionKind, HTMLButtonElement>;
   private shopButton!: HTMLButtonElement;
   private matchActive = false;
+  private artChampion: string | null = null;
+  private artProbeAt = 0;
+  private hudEl: HTMLElement | null = null;
+  private championOverride: string | null = null;
+
+  /** Optional explicit champion for the ability artwork (otherwise read from the HUD's data-champion-id). */
+  setChampion(championId: string | null): void {
+    this.championOverride = championId;
+    this.artChampion = null;
+    this.artProbeAt = 0;
+    this.syncAbilityArt(true);
+  }
+
+  /**
+   * Keeps the Q/W/E/R touch buttons showing the local player's illustrated ability art.
+   * The HUD stamps data-champion-id whenever the player's champion changes or a match (re)starts.
+   */
+  private syncAbilityArt(force = false): void {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (!force && now - this.artProbeAt < 250) return;
+    this.artProbeAt = now;
+    let id = this.championOverride;
+    if (!id) {
+      if (!this.hudEl || !this.hudEl.isConnected) this.hudEl = document.querySelector<HTMLElement>('.cr-hud[data-champion-id]');
+      id = this.hudEl?.dataset.championId ?? null;
+    }
+    if (!id) {
+      // Fallback: the HUD portrait tooltip reads "Name — Title".
+      const title = document.querySelector<HTMLElement>('.cr-hud [data-ref="portrait"]')?.title ?? '';
+      id = title.split('—')[0].trim() || null;
+    }
+    const key = iconChampionId(id);
+    if (!key || key === this.artChampion) return;
+    this.artChampion = key;
+    for (const k of ABILITIES) {
+      const host = this.abilityButtons.get(k)!.root.querySelector<HTMLElement>('[data-touch-art]');
+      const markup = abilityIconMarkup(key, k);
+      if (host && markup) host.innerHTML = markup;
+    }
+  }
   private lastViewSig = '';
   private readonly listeners: Array<() => void> = [];
 
@@ -114,19 +156,20 @@ export class TouchControls {
     const ability = (k: TouchAbility, pad: string) =>
       '<div class="cr-tb-wrap cr-tb-' + k.toLowerCase() + '">' +
       '<button type="button" class="cr-tb cr-tb-ability" data-touch-ability="' + k + '" aria-label="Ability ' + k + '">' +
-      '<span class="cr-tb-letter">' + k + '</span><span class="cr-tb-sweep"></span><span class="cr-tb-cd"></span>' +
+      '<span class="cr-tb-art" data-touch-art="' + k + '"></span><span class="cr-tb-sweep"></span><span class="cr-tb-cd"></span>' +
+      '<span class="cr-tb-key">' + k + '</span>' +
       '<span class="cr-pad-badge" data-pad="' + k + '">' + pad + '</span></button>' +
       '<button type="button" class="cr-tb-plus" data-touch-upgrade="' + k + '" aria-label="Upgrade ' + k + '" hidden>+</button></div>';
     return '<div class="cr-touch-bar" role="toolbar" aria-label="Abilities and items">' +
-      '<button type="button" class="cr-tb cr-tb-util cr-tb-shop" data-touch-shop aria-label="Item shop"><span>🛒</span><small>SHOP</small><span class="cr-pad-badge" data-pad="shop">START</span></button>' +
+      '<button type="button" class="cr-tb cr-tb-util cr-tb-shop" data-touch-shop aria-label="Item shop"><span class="cr-tb-art">' + actionIconMarkup('shop') + '</span><small>SHOP</small><span class="cr-pad-badge" data-pad="shop">START</span></button>' +
       '<span class="cr-tb-items" aria-label="Item slots">' + Array.from({ length: 6 }, (_, i) => '<span class="cr-tb-item" data-touch-item="' + i + '"></span>').join('') + '</span>' +
-      '<button type="button" class="cr-tb cr-tb-potion cr-tb-hp-pot" data-touch-potion="health" aria-label="Use healing potion"><span>♥</span><b class="cr-tb-count">0</b></button>' +
-      '<button type="button" class="cr-tb cr-tb-potion cr-tb-mp-pot" data-touch-potion="mana" aria-label="Use mana potion"><span>✦</span><b class="cr-tb-count">0</b></button>' +
+      '<button type="button" class="cr-tb cr-tb-potion cr-tb-hp-pot" data-touch-potion="health" aria-label="Use healing potion"><span class="cr-tb-art">' + actionIconMarkup('health_potion') + '</span><b class="cr-tb-count">0</b></button>' +
+      '<button type="button" class="cr-tb cr-tb-potion cr-tb-mp-pot" data-touch-potion="mana" aria-label="Use mana potion"><span class="cr-tb-art">' + actionIconMarkup('mana_potion') + '</span><b class="cr-tb-count">0</b></button>' +
       '<span class="cr-tb-sep" aria-hidden="true"></span>' +
       ability('Q', 'LB') + ability('W', 'RB') + ability('E', 'LT') + ability('R', 'Y') +
       '<span class="cr-tb-sep" aria-hidden="true"></span>' +
-      '<button type="button" class="cr-tb cr-tb-attack" data-touch-attack aria-label="Auto attack"><span class="cr-tb-icon">⚔</span><small>ATTACK</small><span class="cr-pad-badge" data-pad="attack">A</span></button>' +
-      '<button type="button" class="cr-tb cr-tb-util cr-tb-recall" data-touch-recall aria-label="Recall to base"><span>⌂</span><small>BASE</small><span class="cr-pad-badge" data-pad="recall">X</span></button>' +
+      '<button type="button" class="cr-tb cr-tb-attack" data-touch-attack aria-label="Auto attack"><span class="cr-tb-art">' + actionIconMarkup('attack') + '</span><small>ATTACK</small><span class="cr-pad-badge" data-pad="attack">A</span></button>' +
+      '<button type="button" class="cr-tb cr-tb-util cr-tb-recall" data-touch-recall aria-label="Recall to base"><span class="cr-tb-art">' + actionIconMarkup('recall') + '</span><small>BASE</small><span class="cr-pad-badge" data-pad="recall">X</span></button>' +
       '</div>';
   }
 
@@ -163,6 +206,7 @@ export class TouchControls {
 
   private syncVisibility(): void {
     this.element.hidden = !(this.enabled && this.matchActive);
+    if (!this.element.hidden) this.syncAbilityArt(true);
   }
 
   private bindButtons(): void {
@@ -197,6 +241,7 @@ export class TouchControls {
   }
 
   update(view: TouchControlsView): void {
+    this.syncAbilityArt();
     if (this.element.hidden) return;
     const sig = JSON.stringify(view);
     if (sig === this.lastViewSig) return;

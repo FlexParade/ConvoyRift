@@ -664,3 +664,83 @@ body.cr-touch-active .cr-sprint { bottom: 100px; }
 .cr-boss-timer.is-active { border-color: #f0abfc; color: #fff; box-shadow: 0 0 18px rgba(240,171,252,.75); }
 .cr-boss-timer[hidden] { display: none !important; }
 @media (max-height: 480px) { .cr-boss-timer { top: calc(6px + env(safe-area-inset-top, 0px)); font-size: 10px; padding: 2px 9px; } }
+
+/* ===== AUD-10: illustrated ability icon artwork (desktop HUD + mobile touch bar) ===== */
+.cr-ability-art { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+
+/* Desktop skill slots: artwork fills the framed button, overlays + badges sit above it */
+.cr-hud .cr-skill [data-ref="passive-icon"] { position: absolute; inset: 0; z-index: 0; overflow: hidden; display: grid; place-items: center; }
+.cr-hud .cr-skill .cr-skill-icon { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.cr-hud .cr-skill > span:not(.cr-skill-icon):not(.cr-cooldown):not(.cr-cooldown-text):not(.cr-hotkey):not(.cr-skill-cost) { position: absolute; inset: 0; z-index: 0; overflow: hidden; display: grid; place-items: center; }
+.cr-hud .cr-skill .cr-cooldown { z-index: 2; }
+.cr-hud .cr-skill .cr-cooldown-text { z-index: 3; }
+.cr-hud .cr-skill .cr-hotkey {
+  z-index: 4; left: 1px; top: 1px; min-width: 14px; padding: 0 3px; border-radius: 2px 0 4px 0;
+  background: rgba(3, 7, 16, .82); border-right: 1px solid rgba(232, 201, 138, .55); border-bottom: 1px solid rgba(232, 201, 138, .55);
+  color: #f6e7bf; font-size: 10px; line-height: 13px; text-shadow: 0 1px 1px #000;
+}
+.cr-hud .cr-skill .cr-skill-cost { z-index: 4; }
+.cr-hud .cr-skill.cr-small .cr-hotkey { font-size: 9px; min-width: 11px; }
+.cr-hud .cr-utility [data-ref="passive"] .cr-hotkey { color: #c9f5ee; }
+.cr-slot.is-cooling .cr-skill-icon .cr-ability-art { filter: brightness(.8); }
+.cr-slot.is-no-mana .cr-skill-icon .cr-ability-art { filter: grayscale(.85) brightness(.55) sepia(.3) hue-rotate(180deg); }
+.cr-slot.is-locked .cr-skill-icon .cr-ability-art { filter: grayscale(1) brightness(.6); opacity: .45; }
+
+/* Desktop potion slots + shop button */
+.cr-hud .cr-potion-slot .cr-item-icon { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 3px; }
+.cr-hud .cr-potion-slot .cr-item-count, .cr-hud .cr-potion-slot kbd { z-index: 2; }
+.cr-hud .cr-potion-slot { position: relative; overflow: hidden; }
+.cr-hud .cr-shop-button { display: inline-flex; align-items: center; gap: 4px; }
+.cr-hud .cr-shop-button-icon { display: inline-block; width: 16px; height: 16px; border-radius: 2px; overflow: hidden; border: 1px solid rgba(232, 201, 138, .6); flex: none; }
+
+/* Mobile touch bar */
+.cr-tb .cr-tb-art { position: absolute; inset: 0; z-index: 0; border-radius: 50%; overflow: hidden; display: block; pointer-events: none; }
+.cr-tb .cr-tb-sweep { z-index: 2; }
+.cr-tb .cr-tb-cd { z-index: 3; }
+.cr-tb .cr-tb-key {
+  position: absolute; left: -3px; top: -3px; z-index: 4; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 9px;
+  background: rgba(3, 7, 16, .88); border: 1px solid rgba(232, 201, 138, .85); color: #fff4d6;
+  font: 800 10px/15px "Segoe UI", sans-serif; text-align: center; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.6);
+}
+.cr-tb-r .cr-tb-key { border-color: #f0d79a; color: #ffe9b0; }
+.cr-tb.is-cooling .cr-tb-art { filter: brightness(.75); }
+.cr-tb.is-no-mana .cr-tb-art { filter: grayscale(.7) brightness(.6) sepia(.25) hue-rotate(180deg); }
+.cr-tb.is-locked .cr-tb-art { opacity: .7; }
+.cr-tb-util .cr-tb-art, .cr-tb-potion .cr-tb-art { margin: 0; }
+.cr-tb-util small, .cr-tb-attack small { z-index: 3; padding: 0 4px; border-radius: 3px; background: rgba(3, 7, 16, .62); }
+.cr-tb-attack small { bottom: 5px; }
+.cr-tb-potion .cr-tb-count { z-index: 4; }
+.cr-tb .cr-pad-badge { z-index: 5; }
+.cr-tb-shop .cr-tb-art img { object-position: 50% 45%; }
+
+
+/* Responsive narrow-portrait touch bar (iPhone 390x844): zero horizontal clipping */
+.cr-touch-bar { box-sizing: border-box; }
+@media (max-width: 560px) {
+  .cr-touch-bar {
+    width: calc(100vw - 12px);
+    max-width: calc(100vw - 12px);
+    flex-wrap: wrap;
+    row-gap: 5px;
+    column-gap: 5px;
+    padding: 5px 6px;
+    justify-content: center;
+    align-items: center;
+  }
+  .cr-touch-bar .cr-tb-sep { display: none; }
+  .cr-touch-bar .cr-tb-wrap,
+  .cr-touch-bar .cr-tb-ability { width: 46px; height: 46px; }
+  .cr-touch-bar .cr-tb-letter { font-size: 18px; }
+  .cr-touch-bar .cr-tb-attack { width: 52px; height: 52px; }
+  .cr-touch-bar .cr-tb-attack .cr-tb-icon { font-size: 22px; margin-top: -4px; }
+  .cr-touch-bar .cr-tb-attack small { bottom: 5px; font-size: 7px; }
+  .cr-touch-bar .cr-tb-util { width: 38px; height: 38px; margin-bottom: 0; }
+  .cr-touch-bar .cr-tb-util span { font-size: 14px; margin-top: -4px; }
+  .cr-touch-bar .cr-tb-util small { bottom: 3px; font-size: 6px; }
+  .cr-touch-bar .cr-tb-potion { width: 36px; height: 36px; margin-bottom: 0; }
+  .cr-touch-bar .cr-tb-potion span { font-size: 15px; }
+  .cr-touch-bar .cr-tb-items { gap: 3px; }
+  .cr-touch-bar .cr-tb-item { width: 20px; height: 20px; }
+  .cr-touch-bar .cr-tb-plus { top: -11px; width: 20px; height: 20px; font-size: 14px; line-height: 16px; }
+  body.cr-touch-active .cr-sprint { bottom: 138px; }
+}

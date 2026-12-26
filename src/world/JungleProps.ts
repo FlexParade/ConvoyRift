@@ -1270,7 +1270,7 @@ export function createJungleMonsterMesh(kind: JungleMonsterKind, options: Jungle
     update: (dt: number) => {
       t += dt;
       if (usingGlb) {
-        parts.root.position.y = Math.sin(t * 1.5) * 0.05;
+        // Skeletal AnimationMixer drives GLB locomotion/idle — no double-bob overlay.
         return;
       }
       // Idle bob + breathe.

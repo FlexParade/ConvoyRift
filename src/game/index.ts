@@ -13,3 +13,4 @@ export * from './ItemSystem';
 export * from './BushSystem';
 export { SHOP_ITEMS, SHOP_ITEM_BY_ID, getItemById, INVENTORY_SIZE } from '../data/items';
 export type { ShopItem, ItemCategory, ItemStats, RampPassive, ConsumableEffect } from '../data/items';
+export * from './MotionTelemetry';

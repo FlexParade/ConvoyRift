@@ -378,8 +378,13 @@ async function boot(): Promise<void> {
         if (at) vfx.spawnHitSpark({ x: at.x, y: 1, z: at.z }, color);
         break;
       }
-      case 'aoe_triggered': {
-        if (at) vfx.spawnAoERing(at, Number(e.data?.radius ?? 3), color, 0.7);
+      case 'aoe_triggered':
+        if (e.sourceId && visuals.get(e.sourceId)?.animated) {
+          const isTele = !!(e.data as { telegraph?: boolean } | undefined)?.telegraph;
+          if (isTele) animator.triggerCast(e.sourceId, 'Q');
+          else animator.triggerAttack(e.sourceId);
+        } {
+        if (at) vfx.spawnAoERing(at, Number(e.data?.radius ?? e.amount ?? 3), color, Number(e.data?.duration ?? 0.7));
         break;
       }
       case 'level_up': {
@@ -551,13 +556,11 @@ async function boot(): Promise<void> {
           const rig = normalizeAndAdaptRig(loaded.root, {
             category,
             modelId,
+            targetHeight: kind === 'champion' ? 1.9 : isElite ? 1.55 : 1.3,
             animations: loaded.animations,
             sourceForward: '+z',
             forwardAxis: '+z',
           });
-          if (kind === 'minion' && mobScale !== 1) {
-            rig.root.scale.multiplyScalar(mobScale);
-          }
           v.rig = rig;
           root.add(rig.root);
           if (kind === 'champion') {
@@ -568,6 +571,9 @@ async function boot(): Promise<void> {
               root.add(cloth.group);
               v.cloth = cloth;
             }
+          } else {
+            animator.registerMonster(id, rig.root, String(root.userData.modelKey ?? (isElite ? 'lane_elite' : 'lane_minion')));
+            v.animated = true;
           }
         } else {
           root.add(loaded.root);
@@ -586,37 +592,66 @@ async function boot(): Promise<void> {
     return v;
   }
 
-  function ensureVisual(id: string, kind: UnitKind, team: Team, extra?: { championId?: string; monsterType?: string; modelKey?: string; archetype?: string; scale?: number; convoyType?: 'supply' | 'tanker' | 'siege' }): UnitVisual {
+  function monsterTargetHeight(key: string, isJungleBoss?: boolean, isLaneGuardian?: boolean): number {
+    if (isJungleBoss || key === 'apex_behemoth') return 4.2;
+    if (isLaneGuardian) return key === 'lane_elite' ? 2.35 : 2.65;
+    if (key === 'forest_stalker') return 1.45; // quadruped (~2.5m long): slightly bigger than 1.9m champion, not giant
+    if (key === 'forest_shaman') return 2.25;  // ~1.18x champion height
+    if (key === 'forest_golem') return 2.4;    // ~1.26x champion height
+    return 2.25;
+  }
+
+  function ensureVisual(id: string, kind: UnitKind, team: Team, extra?: { championId?: string; monsterType?: string; modelKey?: string; archetype?: string; scale?: number; isJungleBoss?: boolean; isLaneGuardian?: boolean; convoyType?: 'supply' | 'tanker' | 'siege' }): UnitVisual {
     let v = visuals.get(id);
     if (v) return v;
     if (kind === 'monster') {
       const mv = createVisual(id, kind, 'neutral');
       v = mv;
       const monsterKind = (extra?.monsterType ?? 'wolf') as Parameters<typeof createJungleMonster>[0];
-      const mobScale = extra?.scale && extra.scale > 0 ? extra.scale : 1;
-      // Procedural fallback shows immediately; registered monsters swap in their Meshy GLB
-      // resolved by gameplay modelKey / archetype (legacy type names are the last resort).
+      const resolvedHint = String(extra?.modelKey ?? extra?.archetype ?? monsterKind);
+      const targetH = monsterTargetHeight(resolvedHint, extra?.isJungleBoss, extra?.isLaneGuardian);
+      // Procedural fallback shows immediately, sized to targetH; rigged Meshy GLB swaps in with skeletal AnimationMixer.
       const rig = createJungleMonsterMesh(monsterKind);
-      rig.group.scale.multiplyScalar(mobScale);
-      mv.root.userData.modelKey = extra?.modelKey ?? extra?.archetype ?? monsterKind;
+      const fallbackScale = rig.height > 1e-4 ? targetH / rig.height : 1;
+      rig.group.scale.setScalar(fallbackScale);
+      mv.root.userData.modelKey = resolvedHint;
       mv.root.userData.archetype = extra?.archetype ?? null;
-      mv.root.userData.scale = mobScale;
+      mv.root.userData.targetHeight = targetH;
       mv.root.userData.modelSource = 'fallback';
       void firstRegisteredModel([extra?.modelKey, extra?.archetype, monsterKind]).then(async (key) => {
         if (!key || visuals.get(id) !== mv) return;
         const loaded = await models.load(key, { kind: 'jungle', team: 'neutral' });
         if (visuals.get(id) === mv && loaded.source === 'glb') {
-          rig.applyGlb(loaded.root);
+          const finalH = monsterTargetHeight(key, extra?.isJungleBoss, extra?.isLaneGuardian);
+          const adapted = normalizeAndAdaptRig(loaded.root, {
+            category: 'monster',
+            modelId: key,
+            targetHeight: finalH,
+            animations: loaded.animations,
+            sourceForward: '+z',
+            forwardAxis: '+z',
+          });
+          rig.group.visible = false;
+          rig.group.removeFromParent();
+          rig.dispose();
+          mv.monster = null;
+          mv.rig = adapted;
+          mv.root.add(adapted.root);
+          animator.unregisterEntity(id);
+          animator.registerMonster(id, adapted.root, key);
+          mv.animated = true;
           mv.root.userData.modelUrl = loaded.url;
           mv.root.userData.modelSource = 'glb';
           mv.root.userData.resolvedModelKey = key;
+          mv.root.userData.targetHeight = finalH;
+          if (mv.hpBar) mv.hpBar.position.y = finalH + 0.65;
         }
       });
       v.monster = rig;
       v.root.add(rig.group);
-      animator.registerMonster(id, rig.group, extra?.monsterType);
+      animator.registerMonster(id, rig.group, extra?.modelKey ?? extra?.monsterType);
       v.animated = true;
-      const { bar, fill } = makeHpBar(2.0 * Math.max(1, mobScale * 0.8), rig.height * mobScale + 0.6, 'neutral');
+      const { bar, fill } = makeHpBar(extra?.isJungleBoss ? 2.8 : 2.0, targetH + 0.65, 'neutral');
       v.hpBar = bar;
       v.hpFill = fill;
       v.root.add(bar);
@@ -675,11 +710,32 @@ async function boot(): Promise<void> {
     v.speed = speed > 40 ? 0 : speed;
     v.lastX = x;
     v.lastZ = z;
-    v.root.position.set(x, 0, z);
-    if (rotation !== null && !v.animated) v.root.rotation.y = rotation;
+    const tNow = performance.now() * 0.001;
+    let yOff = 0;
+    if (v.kind === 'convoy' && alive && speed > 0.1) {
+      // Subtle chassis suspension bounce + road roll while moving along the 3D highway
+      yOff = Math.abs(Math.sin(tNow * 8.5 + (v.root.id % 7))) * 0.032;
+      v.root.rotation.z = Math.sin(tNow * 6.2 + (v.root.id % 5)) * 0.018;
+      v.root.rotation.x = Math.cos(tNow * 8.5) * 0.012;
+      if (Math.random() < dt * 7) {
+        const backX = x - Math.sin(v.root.rotation.y) * 2.4;
+        const backZ = z - Math.cos(v.root.rotation.y) * 2.4;
+        vfx.spawnHitSpark({ x: backX, y: 0.35, z: backZ }, 0x94a3b8);
+      }
+    } else if (v.kind === 'convoy') {
+      v.root.rotation.z *= Math.exp(-8 * dt);
+      v.root.rotation.x *= Math.exp(-8 * dt);
+    }
+    v.root.position.set(x, yOff, z);
+    if (rotation !== null) {
+      // Smooth shortest-arc facing interpolation (no instant snap on click/turn)
+      const cur = v.root.rotation.y;
+      const diff = Math.atan2(Math.sin(rotation - cur), Math.cos(rotation - cur));
+      const alpha = dt > 0 ? 1 - Math.exp(-14 * dt) : 1;
+      v.root.rotation.y = Math.abs(diff) > 2.95 ? rotation : cur + diff * alpha;
+    }
     if (v.animated) {
-      if (rotation !== null) v.root.rotation.y = rotation;
-      animator.setVelocity(v.id, dt > 0 ? dx / dt : 0, dt > 0 ? dz / dt : 0, rotation ?? undefined);
+      animator.setVelocity(v.id, dt > 0 ? dx / dt : 0, dt > 0 ? dz / dt : 0, v.root.rotation.y);
       if (alive && !v.alive) animator.triggerRespawn(v.id);
       if (!alive && v.alive && v.kind !== 'convoy') animator.triggerDeath(v.id);
     }
@@ -707,11 +763,13 @@ async function boot(): Promise<void> {
       const v = ensureVisual(c.id, 'champion', c.team, { championId: c.championId });
       seen.add(c.id);
       placeVisual(v, c.x, c.z, c.rotation, c.alive, c.hp, c.maxHp, dt);
+      if (v.animated) animator.syncLocomotion(c.id, c);
     }
     for (const m of match.minions) {
       const v = ensureVisual(m.id, 'minion', m.team, { modelKey: m.modelKey, archetype: m.archetype, scale: m.scale });
       seen.add(m.id);
       placeVisual(v, m.x, m.z, m.rotation, m.alive, m.hp, m.maxHp, dt);
+      if (v.animated) animator.syncLocomotion(m.id, m);
     }
     for (const c of match.convoys) {
       const v = ensureVisual(c.id, 'convoy', c.team, { convoyType: c.type });
@@ -720,7 +778,7 @@ async function boot(): Promise<void> {
       placeVisual(v, c.x, c.z, c.rotation, c.alive, c.hp, c.maxHp, dt);
     }
     for (const m of match.monsters) {
-      const v = ensureVisual(m.id, 'monster', (m.team === 'blue' || m.team === 'red') ? m.team : 'neutral', { monsterType: m.type, modelKey: m.modelKey, archetype: m.archetype, scale: m.scale });
+      const v = ensureVisual(m.id, 'monster', (m.team === 'blue' || m.team === 'red') ? m.team : 'neutral', { monsterType: m.type, modelKey: m.modelKey, archetype: m.archetype, scale: m.scale, isJungleBoss: m.isJungleBoss, isLaneGuardian: m.isLaneGuardian });
       if ((m.isLaneGuardian || m.isJungleBoss) && !v.root.userData.bossRing) {
         v.root.userData.bossRing = true;
         const col = m.isJungleBoss ? 0xc084fc : m.team === 'blue' ? 0x2f7dff : 0xe23b3b;
@@ -731,6 +789,7 @@ async function boot(): Promise<void> {
       }
       seen.add(m.id);
       placeVisual(v, m.x, m.z, m.rotation, m.alive, m.hp, m.maxHp, dt);
+      if (v.animated) animator.syncLocomotion(m.id, m);
     }
     for (const t of match.turrets) {
       seen.add(t.id);

@@ -34,6 +34,12 @@ export interface ForestDen {
   /** Dirt trail from the den out to the middle highway. */
   trail: Vec2[];
   radius: number;
+  /** Max distance from the den center a forest mob may roam (strict leash). */
+  leashRadius: number;
+  /** Tight idle/patrol radius around the camp center. */
+  campRadius: number;
+  /** Distance from the den center to the nearest lane corridor centerline. */
+  laneDistance: number;
 }
 
 export interface LaneGuardianSpawn {
@@ -74,6 +80,67 @@ export interface MapConfig {
   bossPit: Vec2;
   /** 3 lane guardian bosses per lane per side. */
   laneGuardians: LaneGuardianSpawn[];
+  /** Half-width of a lane corridor (road) that forest mobs may never enter. */
+  laneCorridorHalfWidth: number;
+}
+
+
+/** Half-width of lane roads / mid highways that forest mobs must never enter. */
+export const LANE_CORRIDOR_HALF_WIDTH = 7;
+
+function distToSegment(px: number, pz: number, a: Vec2, b: Vec2): number {
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const l2 = dx * dx + dz * dz;
+  let t = l2 > 0 ? ((px - a.x) * dx + (pz - a.z) * dz) / l2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (a.x + dx * t), pz - (a.z + dz * t));
+}
+
+/** Distance from a point to the nearest lane centerline. */
+export function distanceToNearestLane(map: MapConfig, x: number, z: number): number {
+  let best = Infinity;
+  for (const lane of map.lanes) {
+    for (let i = 0; i < lane.waypoints.length - 1; i++) {
+      best = Math.min(best, distToSegment(x, z, lane.waypoints[i], lane.waypoints[i + 1]));
+    }
+  }
+  return best;
+}
+
+/** True if the point lies on any lane road / mid highway corridor. */
+export function isInLaneCorridor(map: MapConfig, x: number, z: number): boolean {
+  return distanceToNearestLane(map, x, z) < (map.laneCorridorHalfWidth ?? LANE_CORRIDOR_HALF_WIDTH);
+}
+
+export function forestDenById(map: MapConfig, denId: string): ForestDen | undefined {
+  return map.forestDens.find((d) => d.id === denId);
+}
+
+/**
+ * Safe forest check: inside the den leash circle AND outside every lane corridor.
+ */
+export function isInsideForestLeash(map: MapConfig, den: ForestDen, x: number, z: number): boolean {
+  if (Math.hypot(x - den.position.x, z - den.position.z) > den.leashRadius + 1e-6) return false;
+  return !isInLaneCorridor(map, x, z);
+}
+
+/** Clamp a position back inside the den leash and out of lane corridors. */
+export function clampToForest(map: MapConfig, den: ForestDen, p: { x: number; z: number }): void {
+  const cx = den.position.x, cz = den.position.z;
+  const d = Math.hypot(p.x - cx, p.z - cz);
+  if (d > den.leashRadius) {
+    p.x = cx + ((p.x - cx) / d) * den.leashRadius;
+    p.z = cz + ((p.z - cz) / d) * den.leashRadius;
+  }
+  if (isInLaneCorridor(map, p.x, p.z)) {
+    // Pull straight back toward the camp center until clear of the road.
+    for (let i = 1; i <= 20; i++) {
+      const t = i / 20;
+      const x = p.x + (cx - p.x) * t, z = p.z + (cz - p.z) * t;
+      if (!isInLaneCorridor(map, x, z)) { p.x = x; p.z = z; break; }
+      if (i === 20) { p.x = cx; p.z = cz; }
+    }
+  }
 }
 
 export const MODE_TEAM_SIZE: Record<GameMode, number> = { '2v2': 2, '3v3': 3, '5v5': 5 };
@@ -159,7 +226,7 @@ export function getMapConfig(mode: GameMode): MapConfig {
   const dens: ForestDen[] = [];
   const midPointFor = (laneId: LaneId, t: number) => pointAlongPath(lanes.find((l) => l.id === laneId)!.waypoints, t);
   const addDen = (id: string, name: string, pos: Vec2, laneId: LaneId, t: number) => {
-    dens.push({ id, name, position: pos, trail: [pos, midPointFor(laneId, t)], radius: h * 0.16 });
+    dens.push({ id, name, position: pos, trail: [pos, midPointFor(laneId, t)], radius: h * 0.16, leashRadius: h * 0.12, campRadius: h * 0.04, laneDistance: 0 });
   };
   if (mode === '2v2') {
     addDen('north-woods', 'North Woods', v(-h * 0.42, -h * 0.42), 'mid', 0.5);
@@ -206,6 +273,15 @@ export function getMapConfig(mode: GameMode): MapConfig {
     addBush('bush-forest-' + den.id + '-a', den.position.x + k, den.position.z - k * 0.4, 'forest', den.radius * 0.32);
     if (mode === '5v5' || i % 2 === 0) addBush('bush-forest-' + den.id + '-b', den.position.x - k * 0.8, den.position.z + k * 0.6, 'forest', den.radius * 0.3);
   });
+
+  // Strict forest leash: never reaches a lane corridor.
+  for (const den of dens) {
+    let best = Infinity;
+    for (const lane of lanes) for (let i = 0; i < lane.waypoints.length - 1; i++) best = Math.min(best, distToSegment(den.position.x, den.position.z, lane.waypoints[i], lane.waypoints[i + 1]));
+    den.laneDistance = best;
+    den.leashRadius = Math.max(4, Math.min(den.radius * 0.8, best - LANE_CORRIDOR_HALF_WIDTH - 1.5));
+    den.campRadius = Math.max(2.5, den.leashRadius * 0.35);
+  }
 
   const convoyRoutes: ConvoyRoute[] = middleLanes.map((lane) => ({
     lane,
@@ -259,6 +335,7 @@ export function getMapConfig(mode: GameMode): MapConfig {
     bushes,
     bossPit,
     laneGuardians,
+    laneCorridorHalfWidth: LANE_CORRIDOR_HALF_WIDTH,
   };
 }
 

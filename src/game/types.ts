@@ -254,6 +254,22 @@ export interface ChampionState {
   /** Dedicated potion slots: [0] Health Potion, [1] Mana Potion. Never mixed into the 6 item slots. */
   potionSlots: InventorySlot[];
   // --- Stealth bushes ---
+  // --- Motion / animation telemetry ---
+  /** Actual X velocity this tick (m/s). */
+  vx: number;
+  /** Actual Z velocity this tick (m/s). */
+  vz: number;
+  /** Actual ground speed this tick (m/s); 0 when stopped/arrived. */
+  groundSpeed: number;
+  isMoving: boolean;
+  /** Smoothly interpolated yaw (radians), synced with rotation. */
+  facing: number;
+  /** Angular velocity this tick (rad/s). */
+  turnRate: number;
+  /** Suggested AnimationMixer timeScale: isMoving ? clamp(groundSpeed / refWalkSpeed, 0.35, 2.2) : 1. */
+  animTimeScale: number;
+  isSprinting: boolean;
+  isCrouching: boolean;
   inBushId: string | null;
   stealthed: boolean;
   visibleToEnemy: boolean;
@@ -287,6 +303,25 @@ export interface MinionState {
   /** Model lookup key for assets/models/manifest.json (safe fallback if missing). */
   modelKey: string;
   scale: number;
+  // --- Motion / animation telemetry ---
+  /** Actual X velocity this tick (m/s). */
+  vx: number;
+  /** Actual Z velocity this tick (m/s). */
+  vz: number;
+  /** Actual ground speed this tick (m/s); 0 when stopped/arrived. */
+  groundSpeed: number;
+  isMoving: boolean;
+  /** Smoothly interpolated yaw (radians), synced with rotation. */
+  facing: number;
+  /** Angular velocity this tick (rad/s). */
+  turnRate: number;
+  /** Suggested AnimationMixer timeScale: isMoving ? clamp(groundSpeed / refWalkSpeed, 0.35, 2.2) : 1. */
+  animTimeScale: number;
+  isSprinting: boolean;
+  isCrouching: boolean;
+  mobType: LaneMobArchetype;
+  waveNumber: number;
+  spawnedAt: number;
   goldBounty: number;
   xpBounty: number;
 }
@@ -353,6 +388,22 @@ export interface ConvoyState {
   mr?: number;
   /** Champions that damaged nearby monsters / escorted near the truck. */
   escorts: string[];
+  // --- Motion / animation telemetry ---
+  /** Actual X velocity this tick (m/s). */
+  vx: number;
+  /** Actual Z velocity this tick (m/s). */
+  vz: number;
+  /** Actual ground speed this tick (m/s); 0 when stopped/arrived. */
+  groundSpeed: number;
+  isMoving: boolean;
+  /** Smoothly interpolated yaw (radians), synced with rotation. */
+  facing: number;
+  /** Angular velocity this tick (rad/s). */
+  turnRate: number;
+  /** Suggested AnimationMixer timeScale: isMoving ? clamp(groundSpeed / refWalkSpeed, 0.35, 2.2) : 1. */
+  animTimeScale: number;
+  isSprinting: boolean;
+  isCrouching: boolean;
   wave: number;
 }
 
@@ -405,6 +456,26 @@ export interface ForestMonsterState {
   attackStyle: 'melee' | 'ranged';
   /** True while leashing back to the den after dropping aggro. */
   returning: boolean;
+  patrolAngle?: number;
+  patrolTimer?: number;
+  // --- Motion / animation telemetry ---
+  /** Actual X velocity this tick (m/s). */
+  vx: number;
+  /** Actual Z velocity this tick (m/s). */
+  vz: number;
+  /** Actual ground speed this tick (m/s); 0 when stopped/arrived. */
+  groundSpeed: number;
+  isMoving: boolean;
+  /** Smoothly interpolated yaw (radians), synced with rotation. */
+  facing: number;
+  /** Angular velocity this tick (rad/s). */
+  turnRate: number;
+  /** Suggested AnimationMixer timeScale: isMoving ? clamp(groundSpeed / refWalkSpeed, 0.35, 2.2) : 1. */
+  animTimeScale: number;
+  isSprinting: boolean;
+  isCrouching: boolean;
+  mobType: ForestMobArchetype;
+  patrolTarget?: Vec2 | null;
 }
 
 export interface ProjectileState {

@@ -7,6 +7,12 @@ export type AnimationState =
   | 'cast_q' | 'cast_w' | 'cast_e' | 'cast_r'
   | 'dash' | 'stunned' | 'death';
 export type AbilitySlot = 'Q' | 'W' | 'E' | 'R';
+/** Case/alias spellings accepted by setState in addition to AnimationState. */
+export type LocomotionStateAlias =
+  | 'Idle' | 'Walk' | 'walk' | 'Run' | 'run' | 'Sprint' | 'sprint' | 'Move'
+  | 'CrouchIdle' | 'crouchIdle' | 'crouch_idle' | 'CrouchWalk' | 'crouchWalk' | 'crouch_walk' | 'Crouch' | 'crouch'
+  | 'Attack' | 'Cast' | 'cast' | 'CastQ' | 'CastW' | 'CastE' | 'CastR' | 'Dash' | 'Stunned' | 'Death'
+  | 'Q' | 'W' | 'E' | 'R' | (string & {});
 export type Archetype = 'fighter' | 'bruiser' | 'assassin' | 'tank' | 'marksman' | 'mage' | 'support';
 export type AttackStyle =
   | 'cleave' | 'slash' | 'thrust' | 'bow' | 'gun' | 'staff'
@@ -68,7 +74,44 @@ export const MONSTER_MOTION_PROFILES: Readonly<Record<string, MotionProfile>> = 
   briarstalker: champion('briarstalker', 'Briar Stalker', 'assassin', 'Claws', 'slash', .78, .43, 1.05, .30, 1.35, .12, .6, ['projectile', 'slam', 'raise', 'ultimate'], -1),
   timbergolem: champion('timbergolem', 'Timber Golem', 'tank', 'Tree Fists', 'hammer', 1.15, .50, 1.45, .20, .85, .19, .4, ['projectile', 'slam', 'raise', 'ultimate'], 1),
   apexriftbehemoth: champion('apexriftbehemoth', 'Apex Rift Behemoth', 'tank', 'Fists', 'hammer', 1.30, .52, 1.65, .24, .75, .23, .35, ['projectile', 'slam', 'raise', 'ultimate'], -1),
+  laneminion: champion('laneminion', 'Lane Minion', 'fighter', 'Blade', 'slash', .62, .30, .9, .10, 1.9, .09, .8, ['projectile', 'slam', 'raise', 'ultimate'], 1),
+  laneelite: champion('laneelite', 'Lane Elite', 'bruiser', 'Siege Weapon', 'hammer', .9, .42, 1.3, .12, 1.4, .12, .6, ['slam', 'projectile', 'raise', 'ultimate'], -1),
+  foreststalker: champion('foreststalker', 'Forest Stalker', 'assassin', 'Claws', 'slash', .78, .43, 1.05, .30, 1.35, .12, .6, ['projectile', 'slam', 'raise', 'ultimate'], -1),
+  forestgolem: champion('forestgolem', 'Forest Golem', 'tank', 'Tree Fists', 'hammer', 1.15, .50, 1.45, .20, .85, .19, .4, ['projectile', 'slam', 'raise', 'ultimate'], 1),
+  forestshaman: champion('forestshaman', 'Forest Shaman', 'mage', 'Ritual Staff', 'staff', .95, .45, 1.0, .12, 1.2, .10, .7, ['raise', 'projectile', 'slam', 'ultimate'], 1),
 };
+
+const MOB_GAIT_KEYS: readonly (readonly [string, GaitStyle])[] = [
+  ['laneelite', 'lane_elite'], ['laneminion', 'lane_minion'], ['foreststalker', 'forest_stalker'],
+  ['forestgolem', 'forest_golem'], ['forestshaman', 'forest_shaman'], ['briarstalker', 'forest_stalker'],
+  ['timbergolem', 'forest_golem'], ['apexriftbehemoth', 'forest_golem'], ['apexbehemoth', 'forest_golem'],
+];
+
+function gaitTuning(style: GaitStyle): GaitTuning {
+  switch (style) {
+    case 'tank': return { style, strideLength: 1.55, kneeLift: .8, armSwing: .7, lean: .7, bounce: .8, sway: 1.35, twist: .8, stance: 1.4, hover: 0 };
+    case 'bruiser': return { style, strideLength: 1.7, kneeLift: 1.0, armSwing: 1.0, lean: 1.0, bounce: 1.1, sway: 1.1, twist: 1.0, stance: 1.15, hover: 0 };
+    case 'assassin': return { style, strideLength: 1.9, kneeLift: 1.25, armSwing: .8, lean: 1.45, bounce: .8, sway: .7, twist: 1.1, stance: .75, hover: 0 };
+    case 'marksman': return { style, strideLength: 1.75, kneeLift: 1.0, armSwing: .45, lean: .8, bounce: .8, sway: .8, twist: .45, stance: .95, hover: 0 };
+    case 'mage': return { style, strideLength: 1.8, kneeLift: .7, armSwing: .6, lean: .8, bounce: .6, sway: .8, twist: .7, stance: .9, hover: 1 };
+    case 'support': return { style, strideLength: 1.65, kneeLift: .9, armSwing: .8, lean: .8, bounce: .85, sway: .95, twist: .85, stance: 1, hover: .25 };
+    case 'lane_minion': return { style, strideLength: 1.05, kneeLift: 1.1, armSwing: 1.25, lean: .6, bounce: 1.35, sway: .9, twist: 1.2, stance: .9, hover: 0 };
+    case 'lane_elite': return { style, strideLength: 1.3, kneeLift: .9, armSwing: .9, lean: .7, bounce: 1.1, sway: 1.4, twist: 1.1, stance: 1.3, hover: 0 };
+    case 'forest_stalker': return { style, strideLength: 1.5, kneeLift: 1.3, armSwing: .7, lean: 1.6, bounce: .9, sway: .9, twist: 1.2, stance: .8, hover: 0 };
+    case 'forest_golem': return { style, strideLength: 1.9, kneeLift: .7, armSwing: .8, lean: .8, bounce: 1.6, sway: 1.8, twist: .8, stance: 1.6, hover: 0 };
+    case 'forest_shaman': return { style, strideLength: 1.4, kneeLift: .6, armSwing: .9, lean: .6, bounce: 1.2, sway: 1.3, twist: .9, stance: 1, hover: 1 };
+    case 'monster': return { style, strideLength: 1.5, kneeLift: 1, armSwing: .9, lean: 1, bounce: 1.2, sway: 1.2, twist: 1, stance: 1.1, hover: 0 };
+    default: return { style: 'fighter', strideLength: 1.75, kneeLift: 1, armSwing: 1, lean: 1, bounce: 1, sway: 1, twist: 1, stance: 1, hover: 0 };
+  }
+}
+
+export const GAIT_TUNINGS: Readonly<Record<GaitStyle, GaitTuning>> = {
+  tank: gaitTuning('tank'), bruiser: gaitTuning('bruiser'), fighter: gaitTuning('fighter'), assassin: gaitTuning('assassin'),
+  marksman: gaitTuning('marksman'), mage: gaitTuning('mage'), support: gaitTuning('support'),
+  lane_minion: gaitTuning('lane_minion'), lane_elite: gaitTuning('lane_elite'), forest_stalker: gaitTuning('forest_stalker'),
+  forest_golem: gaitTuning('forest_golem'), forest_shaman: gaitTuning('forest_shaman'), monster: gaitTuning('monster'),
+};
+
 
 const TRUCK_PROFILE = champion('truck', 'Transport Truck', 'tank', 'None', 'thrust', .5, .2, 1, 0, 1, 0, 1, ['projectile', 'slam', 'raise', 'ultimate'], 1);
 
@@ -186,6 +229,54 @@ export interface SetStateOptions {
   direction?: DirectionInput;
 }
 
+/**
+ * Per-tick motion telemetry (matches the gameplay snapshot fields exposed by src/game).
+ * Every field is optional; missing fields fall back to the values supplied through
+ * setVelocity / setCrouch / setSprinting, or to displacement measured from the root.
+ */
+export interface LocomotionSnapshot {
+  /** Actual horizontal ground speed this tick (m/s). */
+  groundSpeed?: number;
+  /** Stat move speed (m/s). Only used as a fallback when groundSpeed and vx/vz are absent and isMoving is true. */
+  moveSpeed?: number;
+  vx?: number;
+  vz?: number;
+  /** Angular velocity (rad/s), used for turn banking. */
+  turnRate?: number;
+  isMoving?: boolean;
+  isSprinting?: boolean;
+  isCrouching?: boolean;
+  /** Facing yaw in radians (gameplay convention, same as setVelocity's yaw). */
+  facing?: number;
+  rotation?: number;
+  yaw?: number;
+  /** Mob archetype / model key, e.g. 'lane_minion', 'forest_golem'. */
+  mobType?: string;
+  archetype?: string;
+  modelKey?: string;
+  /** Suggested mixer time scale from gameplay; accepted but the animator derives its own from measured clip stride speed. */
+  animTimeScale?: number;
+}
+
+/** Readable gait families tuned per champion class and mob archetype. */
+export type GaitStyle =
+  | 'tank' | 'bruiser' | 'fighter' | 'assassin' | 'marksman' | 'mage' | 'support'
+  | 'lane_minion' | 'lane_elite' | 'forest_stalker' | 'forest_golem' | 'forest_shaman' | 'monster';
+
+export interface GaitTuning {
+  readonly style: GaitStyle;
+  /** Ground distance (m) covered by one full stride cycle (two steps) at walk speed, for a 2.4 m champion. */
+  readonly strideLength: number;
+  readonly kneeLift: number;
+  readonly armSwing: number;
+  readonly lean: number;
+  readonly bounce: number;
+  readonly sway: number;
+  readonly twist: number;
+  readonly stance: number;
+  readonly hover: number;
+}
+
 type Part =
   | 'none' | 'hips' | 'spine' | 'chest' | 'head'
   | 'armL' | 'armR' | 'forearmL' | 'forearmR' | 'handL' | 'handR'
@@ -242,12 +333,22 @@ function findNamedClip(clips: readonly THREE.AnimationClip[], names: readonly st
   return null;
 }
 
+interface ClipMeta {
+  /** Ground speed (m/s) at which the clip's stance foot stays planted when played at timeScale 1. */
+  refSpeed: number;
+  /** True when the stance foot travels forward relative to the body (clip authored/retargeted backwards). */
+  reversed: boolean;
+  locomotion: boolean;
+}
+
 interface Layer {
   action: THREE.AnimationAction;
   clip: THREE.AnimationClip;
   weight: number;
   from: number;
   active: boolean;
+  /** Playback direction sign: -1 when the authored locomotion clip strides backwards. */
+  dir: number;
 }
 
 type FlashMaterial = THREE.Material & {
@@ -355,6 +456,19 @@ interface Entity {
   ground: number;
   debris: Debris[];
   seed: number;
+  // --- Locomotion fluidity ---
+  gait: GaitTuning;
+  gaitStyle: GaitStyle;
+  known: Set<THREE.Object3D>;
+  nodeCount: number;
+  clipMeta: Map<THREE.AnimationClip, ClipMeta>;
+  hasLegs: boolean;
+  moveBlend: number;
+  runBlend: number;
+  weaponLag: number;
+  weaponLagV: number;
+  prevArm: number;
+  snapshotTurn: number | null;
 }
 
 const STATES: readonly AnimationState[] = [
@@ -390,7 +504,66 @@ function canonicalState(state: string): AnimationState {
   if (s === 'stun') return 'stunned';
   if (s === 'q' || s === 'w' || s === 'e' || s === 'r') return ('cast_' + s) as AnimationState;
   if (s === 'cast') return 'cast_q';
+  if (s === 'crouch_walk' || s === 'crouchwalk' || s === 'stealth_walk' || s === 'stealthwalk') return 'move';
+  if (s === 'crouch_idle' || s === 'crouchidle' || s === 'crouch' || s === 'stealth_idle' || s === 'stealthidle') return 'idle';
   return (STATES as readonly string[]).includes(s) ? s as AnimationState : 'idle';
+}
+
+function crouchAlias(state: string): boolean | null {
+  const s = String(state).toLowerCase().replace(/[\s-]/g, '_');
+  if (s === 'crouch_walk' || s === 'crouchwalk' || s === 'stealth_walk' || s === 'stealthwalk') return true;
+  if (s === 'crouch_idle' || s === 'crouchidle' || s === 'crouch' || s === 'stealth_idle' || s === 'stealthidle') return true;
+  return null;
+}
+
+function runAlias(state: string): boolean | null {
+  const s = String(state).toLowerCase().replace(/[\s-]/g, '_');
+  if (s === 'run' || s === 'sprint') return true;
+  if (s === 'walk' || s === 'walking') return false;
+  return null;
+}
+
+const LEG_OUT_L = { thigh: 0, knee: 0 };
+const LEG_OUT_R = { thigh: 0, knee: 0 };
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/**
+ * 4-phase leg curve. u in cycles: 0 = contact (heel strike), ~0.15 = down (weight acceptance),
+ * ~0.35 = mid-stance, ~0.62 = up (toe-off), ~0.8 = passing (swing knee flexion, foot clearance).
+ * Returns thigh swing (forward +) and knee flexion (>= 0).
+ */
+const LEG_KEYS: readonly (readonly [number, number, number])[] = [
+  [0.00, 0.46, 0.08],
+  [0.14, 0.22, 0.42],
+  [0.34, -0.06, 0.14],
+  [0.52, -0.34, 0.22],
+  [0.63, -0.46, 0.62],
+  [0.80, 0.02, 1.00],
+  [0.92, 0.36, 0.40],
+  [1.00, 0.46, 0.08],
+];
+
+function legCurve(u: number, out: { thigh: number; knee: number }): void {
+  let x = u - Math.floor(u);
+  if (!Number.isFinite(x)) x = 0;
+  for (let i = 1; i < LEG_KEYS.length; i++) {
+    const b = LEG_KEYS[i]!;
+    if (x <= b[0]) {
+      const a = LEG_KEYS[i - 1]!;
+      const t = smooth((x - a[0]) / Math.max(1e-6, b[0] - a[0]));
+      out.thigh = lerp(a[1], b[1], t);
+      out.knee = lerp(a[2], b[2], t);
+      return;
+    }
+  }
+  out.thigh = LEG_KEYS[0]![1];
+  out.knee = LEG_KEYS[0]![2];
+}
+
+/** Pelvis vertical curve: low at down (weight acceptance), high at passing. */
+function pelvisBob(u: number): number {
+  // Two dips per stride (one per step). Lowest shortly after each contact.
+  return -Math.cos((u - 0.16) * TAU * 2);
 }
 
 function tokens(name: string): string[] {
@@ -712,7 +885,7 @@ export class AnimatorSystem {
         const pair: Layer[] = [];
         for (let i = 0; i < 2; i++) {
           const c = i === 0 ? clip : clip.clone();
-          const layer: Layer = { action: mixer.clipAction(c), clip: c, weight: 0, from: 0, active: false };
+          const layer: Layer = { action: mixer.clipAction(c), clip: c, weight: 0, from: 0, active: false, dir: 1 };
           pair.push(layer);
           layers.push(layer);
         }
@@ -724,7 +897,7 @@ export class AnimatorSystem {
           const pair: Layer[] = [];
           for (let i = 0; i < 2; i++) {
             const c = i === 0 ? clip : clip.clone();
-            const layer: Layer = { action: mixer.clipAction(c), clip: c, weight: 0, from: 0, active: false };
+            const layer: Layer = { action: mixer.clipAction(c), clip: c, weight: 0, from: 0, active: false, dir: 1 };
             pair.push(layer);
             layers.push(layer);
           }
@@ -758,7 +931,13 @@ export class AnimatorSystem {
       dashX: 0, dashZ: 1,
       meshes, materials: [], materialsReady: false,
       exploded: false, explosionTime: 0, ground: 0, debris: [], seed: seed || 1,
+      gait: GAIT_TUNINGS.fighter, gaitStyle: 'fighter', known: new Set(nodes.map(n => n.obj)), nodeCount: nodes.length,
+      clipMeta: new Map(), hasLegs: false, moveBlend: 0, runBlend: 0,
+      weaponLag: 0, weaponLagV: 0, prevArm: 0, snapshotTurn: null,
     };
+    entity.hasLegs = nodes.some(n => n.part === 'thighL' || n.part === 'thighR');
+    this.assignGait(entity);
+    if (mixer) this.analyzeClips(entity);
     this.entities.set(id, entity);
     this.list.push(entity);
     this.playClip(entity, 'idle', false, .12);
@@ -807,9 +986,13 @@ export class AnimatorSystem {
     return true;
   }
 
-  setState(id: EntityId, state: AnimationState, opts: SetStateOptions = {}): boolean {
+  setState(id: EntityId, state: AnimationState | LocomotionStateAlias, opts: SetStateOptions = {}): boolean {
     const e = this.entities.get(id);
     if (!e) return false;
+    const crouch = crouchAlias(state);
+    if (crouch !== null) e.crouchTarget = crouch ? 1 : 0;
+    const run = runAlias(state);
+    if (run !== null) e.sprinting = run;
     const next = canonicalState(state);
     if (isDead(e)) return next === 'death';
     if (e.state === 'stunned' && next !== 'stunned' && next !== 'death' && !opts.force) {
@@ -1046,6 +1229,302 @@ export class AnimatorSystem {
     return this.entities.has(id);
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // Locomotion fluidity helpers
+  // ---------------------------------------------------------------------------------------------
+
+  /** Ergonomic bridge for gameplay motion telemetry. Safe to call every tick; unknown ids are ignored. */
+  syncLocomotion(id: EntityId, snapshot: LocomotionSnapshot | null | undefined): boolean {
+    const e = this.entities.get(id);
+    if (!e || !snapshot) return false;
+    const vx = snapshot.vx;
+    const vz = snapshot.vz;
+    const hasVec = typeof vx === 'number' && typeof vz === 'number' && Number.isFinite(vx) && Number.isFinite(vz);
+    let speed: number | null = null;
+    if (typeof snapshot.groundSpeed === 'number' && Number.isFinite(snapshot.groundSpeed)) speed = Math.max(0, snapshot.groundSpeed);
+    else if (hasVec) speed = Math.hypot(vx!, vz!);
+    else if (typeof snapshot.moveSpeed === 'number' && Number.isFinite(snapshot.moveSpeed) && snapshot.isMoving) speed = Math.max(0, snapshot.moveSpeed);
+    if (snapshot.isMoving === false) speed = 0;
+    if (speed !== null && speed > 40) speed = 0; // teleport guard
+    if (hasVec && (speed === null || speed > 1e-4)) {
+      e.vx = finite(vx!);
+      e.vz = finite(vz!);
+      if (speed !== null) {
+        const mag = Math.hypot(e.vx, e.vz);
+        if (mag > 1e-4) { e.vx *= speed / mag; e.vz *= speed / mag; }
+      }
+    } else if (speed !== null) {
+      // No direction supplied: project the speed along the current facing.
+      const yaw = e.yaw;
+      e.vx = Math.sin(yaw) * speed * e.forward;
+      e.vz = Math.cos(yaw) * speed * e.forward;
+    }
+    if (speed !== null || hasVec) e.hasVelocity = true;
+    const yaw = snapshot.facing ?? snapshot.rotation ?? snapshot.yaw;
+    if (typeof yaw === 'number' && Number.isFinite(yaw)) {
+      e.hasExplicitYaw = true;
+      this.pendingYaw(e, yaw);
+    }
+    if (typeof snapshot.turnRate === 'number' && Number.isFinite(snapshot.turnRate)) e.snapshotTurn = clamp(snapshot.turnRate, -12, 12);
+    if (typeof snapshot.isSprinting === 'boolean') e.sprinting = snapshot.isSprinting;
+    if (typeof snapshot.isCrouching === 'boolean') e.crouchTarget = snapshot.isCrouching ? 1 : 0;
+    const mob = snapshot.mobType ?? snapshot.archetype ?? snapshot.modelKey;
+    if (typeof mob === 'string' && mob && e.kind !== 'truck') this.applyMobType(e, mob);
+    if (!isDead(e) && e.options.autoLocomotion !== false && (e.state === 'idle' || e.state === 'move')) {
+      const moving = snapshot.isMoving ?? (Math.hypot(e.vx, e.vz) > .05);
+      const next: AnimationState = moving ? 'move' : 'idle';
+      if (next !== e.state) this.changeState(e, next, {});
+    }
+    return true;
+  }
+
+  /** Current gait family for QA/debug. */
+  getGaitStyle(id: EntityId): GaitStyle | null {
+    return this.entities.get(id)?.gaitStyle ?? null;
+  }
+
+  /** Stride phase in cycles (0..1). Advances with ground distance, so it is locked to travel. */
+  getStridePhase(id: EntityId): number {
+    const e = this.entities.get(id);
+    if (!e) return 0;
+    return e.phase - Math.floor(e.phase);
+  }
+
+  private applyMobType(e: Entity, mob: string): void {
+    const key = normalize(mob);
+    for (const [needle, style] of MOB_GAIT_KEYS) {
+      if (key.includes(needle)) {
+        if (e.gaitStyle !== style) {
+          e.gaitStyle = style;
+          e.gait = GAIT_TUNINGS[style];
+          const profileKey = style === 'lane_minion' ? 'laneminion' : style === 'lane_elite' ? 'laneelite'
+            : style === 'forest_stalker' ? 'foreststalker' : style === 'forest_golem' ? 'forestgolem'
+            : style === 'forest_shaman' ? 'forestshaman' : null;
+          if (profileKey && MONSTER_MOTION_PROFILES[profileKey]) e.profile = MONSTER_MOTION_PROFILES[profileKey]!;
+        }
+        return;
+      }
+    }
+  }
+
+  private assignGait(e: Entity): void {
+    let style: GaitStyle;
+    if (e.kind === 'monster' || e.kind === 'champion') {
+      const names: string[] = [String(e.options.monsterType ?? ''), e.root.name, String(e.id)];
+      let parent: THREE.Object3D | null = e.root;
+      for (let i = 0; parent && i < 4; i++, parent = parent.parent) {
+        const ud = parent.userData ?? {};
+        for (const k of ['modelKey', 'archetype', 'resolvedModelKey', 'monsterKind']) {
+          if (typeof ud[k] === 'string') names.push(ud[k] as string);
+        }
+        if (parent.name) names.push(parent.name);
+      }
+      const key = normalize(names.join(' '));
+      let mob: GaitStyle | null = null;
+      for (const [needle, st] of MOB_GAIT_KEYS) {
+        if (key.includes(needle)) { mob = st; break; }
+      }
+      if (mob) {
+        style = mob;
+        const profileKey = mob === 'lane_minion' ? 'laneminion' : mob === 'lane_elite' ? 'laneelite'
+          : mob === 'forest_stalker' ? 'foreststalker' : mob === 'forest_golem' ? 'forestgolem'
+          : mob === 'forest_shaman' ? 'forestshaman' : null;
+        if (profileKey && MONSTER_MOTION_PROFILES[profileKey] && e.kind === 'monster') e.profile = MONSTER_MOTION_PROFILES[profileKey]!;
+      } else if (e.kind === 'monster') style = 'monster';
+      else style = e.profile.archetype;
+    } else style = 'tank';
+    e.gaitStyle = style;
+    e.gait = GAIT_TUNINGS[style];
+  }
+
+  /** Adopt nodes added after registration (e.g. forest-mob / convoy GLBs swapped in asynchronously). */
+
+  private strideLengthFor(e: Entity): number {
+    const base = e.gait.strideLength * clamp(e.height / 2.4, .45, 2.2);
+    const run = 1 + .18 * e.runBlend;
+    const crouch = 1 - .38 * e.crouch;
+    return Math.max(.25, base * run * crouch);
+  }
+
+  private adoptLateNodes(e: Entity): void {
+    let count = 0;
+    e.root.traverse(() => { count++; });
+    if (count === e.nodeCount) return;
+    e.nodeCount = count;
+    this.restoreLayers(e);
+    const rootInverse = e.root.getWorldQuaternion(new THREE.Quaternion()).invert();
+    const visual = e.options.visual;
+    const fresh: NodeState[] = [];
+    e.root.traverse(obj => {
+      if (obj === e.root || e.known.has(obj)) return;
+      e.known.add(obj);
+      if ((obj as THREE.SkinnedMesh).isSkinnedMesh) e.skinned = true;
+      let underSwap = false;
+      let top: THREE.Object3D = obj;
+      for (let p: THREE.Object3D | null = obj; p && p !== e.root; p = p.parent) {
+        if (p.name === 'GlbSwap') underSwap = true;
+        top = p;
+      }
+      const isVisual = visual ? obj === visual : underSwap || (obj.parent === e.root && top === obj);
+      const rest = rootInverse.clone().multiply(obj.getWorldQuaternion(new THREE.Quaternion())).normalize();
+      const node: NodeState = {
+        obj, part: classify(obj, e.kind === 'truck'),
+        originalPosition: obj.position.clone(), originalQuaternion: obj.quaternion.clone(),
+        originalScale: obj.scale.clone(), originalVisible: obj.visible,
+        basePosition: obj.position.clone(), baseQuaternion: obj.quaternion.clone(), baseScale: obj.scale.clone(),
+        outPosition: obj.position.clone(), outQuaternion: obj.quaternion.clone(), outScale: obj.scale.clone(),
+        applied: false, rest, restInverse: rest.clone().invert(), visual: isVisual,
+      };
+      fresh.push(node);
+    });
+    if (fresh.length === 0) return;
+    // A swapped-in GLB replaces the procedural fallback: stop driving hidden fallback visuals.
+    const swapVisible = fresh.some(n => n.visual && n.obj.visible);
+    if (swapVisible) {
+      for (const n of e.visualNodes) {
+        let hidden = !n.obj.visible;
+        for (let p = n.obj.parent; !hidden && p && p !== e.root.parent; p = p.parent) if (!p.visible) hidden = true;
+        if (hidden) n.visual = false;
+      }
+    }
+    for (const n of fresh) e.nodes.push(n);
+    e.visualNodes = e.nodes.filter(n => n.visual);
+    e.hasLegs = e.nodes.some(n => n.part === 'thighL' || n.part === 'thighR');
+    if (e.kind !== 'truck') this.assignGait(e);
+    // Clips stored on late nodes.
+    if (!e.mixer) {
+      let source: readonly THREE.AnimationClip[] = [];
+      for (const n of fresh) {
+        if (n.obj.animations.length > 0) { source = n.obj.animations; break; }
+        const ud = n.obj.userData ?? {};
+        if (Array.isArray(ud.animations) && ud.animations.length > 0) { source = ud.animations as THREE.AnimationClip[]; break; }
+      }
+      if (source.length > 0) {
+        const usable = source.filter(c => c && Array.isArray(c.tracks) && c.duration > 0 && Number.isFinite(c.duration));
+        if (usable.length > 0) {
+          e.mixer = new THREE.AnimationMixer(e.root);
+          for (const st of STATES) e.clips[st] = matchClip(usable, st, e.options.clipMap?.[st]);
+          const found: LocomotionClips = {
+            idle: findNamedClip(usable, ['idle']),
+            walk: findNamedClip(usable, ['walk']),
+            run: findNamedClip(usable, ['run', 'sprint']),
+            crouchIdle: findNamedClip(usable, ['crouchidle', 'crouch_idle', 'stealthidle']),
+            crouchWalk: findNamedClip(usable, ['crouchwalk', 'crouch_walk', 'stealthwalk']),
+            attack: findNamedClip(usable, ['attack']),
+            cast: findNamedClip(usable, ['cast']),
+          };
+          if (found.walk || found.run || found.crouchIdle || found.crouchWalk || found.idle) e.loco = found;
+          if (found.walk) e.clips.move = found.walk;
+          if (found.idle) e.clips.idle = found.idle;
+          if (found.attack) e.clips.attack = found.attack;
+          if (found.cast) for (const st of ['cast_q', 'cast_w', 'cast_e', 'cast_r'] as AnimationState[]) e.clips[st] = found.cast;
+          const addPair = (clip: THREE.AnimationClip | null) => {
+            if (!clip || e.clipLayers.has(clip) || !e.mixer) return;
+            const pair: Layer[] = [];
+            for (let i = 0; i < 2; i++) {
+              const c = i === 0 ? clip : clip.clone();
+              const layer: Layer = { action: e.mixer.clipAction(c), clip: c, weight: 0, from: 0, active: false, dir: 1 };
+              pair.push(layer);
+              e.layers.push(layer);
+            }
+            e.clipLayers.set(clip, pair);
+          };
+          for (const st of STATES) addPair(e.clips[st]);
+          if (e.loco) for (const clip of Object.values(e.loco)) addPair(clip);
+          this.analyzeClips(e);
+          this.playClip(e, e.state, true, .12);
+        }
+      }
+    }
+  }
+
+  /** Measure each locomotion clip's natural ground speed and detect backwards-striding clips. */
+  private analyzeClips(e: Entity): void {
+    const loco = e.loco;
+    if (!loco || !e.mixer) return;
+    const foot = e.root.getObjectByName('LeftFoot');
+    const hips = e.root.getObjectByName('Hips');
+    const saved: { o: THREE.Object3D; p: THREE.Vector3; q: THREE.Quaternion; s: THREE.Vector3 }[] = [];
+    e.root.traverse(o => saved.push({ o, p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }));
+    const entries: [THREE.AnimationClip | null, boolean][] = [
+      [loco.walk, true], [loco.run, true], [loco.crouchWalk, true], [loco.crouchIdle, false], [loco.idle, false],
+    ];
+    for (const [clip, locomotion] of entries) {
+      if (!clip || e.clipMeta.has(clip)) continue;
+      let refSpeed = 0;
+      let reversed = false;
+      if (foot && hips && locomotion) {
+        const action = e.mixer.clipAction(clip);
+        action.reset().play();
+        const N = 48;
+        const zs: number[] = [];
+        const ys: number[] = [];
+        for (let i = 0; i <= N; i++) {
+          e.mixer.setTime(clip.duration * i / N);
+          e.root.updateMatrixWorld(true);
+          const h = hips.getWorldPosition(new THREE.Vector3());
+          const f = foot.getWorldPosition(new THREE.Vector3());
+          zs.push((f.z - h.z) * e.forward);
+          ys.push(f.y);
+        }
+        const range = Math.max(...zs) - Math.min(...zs);
+        refSpeed = 2 * range / Math.max(.05, clip.duration);
+        // Direction test: in a forward gait the knee flexes while the foot swings forward.
+        // A negative correlation between knee flexion and forward foot velocity means the
+        // clip strides backwards (these retargeted clips do), so play it in reverse.
+        const knee = e.root.getObjectByName('LeftLowerLeg');
+        const thigh = e.root.getObjectByName('LeftUpperLeg');
+        if (knee && thigh) {
+          const ks: number[] = [];
+          const kzs: number[] = [];
+          for (let i = 0; i < N; i++) {
+            e.mixer.setTime(clip.duration * i / N);
+            e.root.updateMatrixWorld(true);
+            const h = hips.getWorldPosition(new THREE.Vector3());
+            kzs.push((foot.getWorldPosition(new THREE.Vector3()).z - h.z) * e.forward);
+            const hp = thigh.getWorldPosition(new THREE.Vector3());
+            const kp = knee.getWorldPosition(new THREE.Vector3());
+            const ap = foot.getWorldPosition(new THREE.Vector3());
+            const a = kp.clone().sub(hp).normalize();
+            const b = ap.clone().sub(kp).normalize();
+            ks.push(Math.acos(clamp(a.dot(b), -1, 1)));
+          }
+          const v: number[] = [];
+          for (let i = 0; i < N; i++) v.push(kzs[(i + 1) % N]! - kzs[i]!);
+          const mk = ks.reduce((x, y) => x + y, 0) / N;
+          const mv = v.reduce((x, y) => x + y, 0) / N;
+          let num = 0, dv = 0, dk = 0;
+          for (let i = 0; i < N; i++) {
+            num += (ks[i]! - mk) * (v[i]! - mv);
+            dv += (v[i]! - mv) ** 2;
+            dk += (ks[i]! - mk) ** 2;
+          }
+          const corr = dv > 1e-12 && dk > 1e-12 ? num / Math.sqrt(dv * dk) : 0;
+          reversed = corr < -0.1;
+        } else {
+          reversed = true;
+        }
+        action.stop();
+      }
+      if (!(refSpeed > .2)) refSpeed = locomotion ? (clip === loco.run ? 3.2 : clip === loco.crouchWalk ? .9 : 1.65) : 1;
+      e.clipMeta.set(clip, { refSpeed, reversed, locomotion });
+    }
+    for (const s of saved) {
+      s.o.position.copy(s.p);
+      s.o.quaternion.copy(s.q);
+      s.o.scale.copy(s.s);
+    }
+    e.mixer.stopAllAction();
+    for (const layer of e.layers) {
+      layer.active = false;
+      layer.weight = 0;
+      layer.dir = e.clipMeta.get(layer.clip)?.reversed ? -1 : 1;
+    }
+    e.currentLayer = null;
+    e.root.updateMatrixWorld(true);
+  }
+
   dispose(): void {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const e = this.list[i];
@@ -1118,7 +1597,8 @@ export class AnimatorSystem {
     const moving = speed > .05;
     const crouched = e.crouchTarget > 0.5 || e.crouch > 0.5;
     const ref = Math.max(.1, finite(e.options.referenceSpeed ?? 2.8, 2.8));
-    const running = e.sprinting || speed > ref * 1.35;
+    // Normal travel uses Walk; Run is reserved for the opening sprint / haste (or extreme speed).
+    const running = e.sprinting || speed > Math.max(ref * 2.6, 9.5);
     if (state === 'attack') return L.attack ?? e.clips.attack;
     if (state === 'cast_q' || state === 'cast_w' || state === 'cast_e' || state === 'cast_r') return L.cast ?? e.clips[state];
     if (state === 'idle' || state === 'move' || state === 'stunned') {
@@ -1179,15 +1659,27 @@ export class AnimatorSystem {
     if (next) {
       const action = next.action;
       next.from = 0;
-      action.reset();
       const loop = state === 'idle' || state === 'move' || state === 'stunned';
+      const prev = e.currentLayer;
+      const prevMeta = prev ? e.clipMeta.get(prev.clip) : undefined;
+      const nextMeta = e.clipMeta.get(next.clip);
+      next.dir = nextMeta?.reversed ? -1 : 1;
+      let carry = -1;
+      if (loop && prev && prev !== next && prevMeta?.locomotion && nextMeta?.locomotion && prev.clip.duration > 0) {
+        let ph = prev.action.time / prev.clip.duration;
+        if (prev.dir < 0) ph = 1 - ph;
+        ph = ph - Math.floor(ph);
+        carry = next.dir < 0 ? 1 - ph : ph;
+      }
+      action.reset();
+      if (carry >= 0) action.time = carry * next.clip.duration;
       action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
       action.clampWhenFinished = !loop;
       action.enabled = true;
       action.paused = false;
       let timeScale = 1;
       if (!loop && e.duration > 0) timeScale = next.clip.duration / e.duration * e.speedMultiplier;
-      action.setEffectiveTimeScale(timeScale);
+      action.setEffectiveTimeScale(timeScale * next.dir);
       action.setEffectiveWeight(0);
       action.play();
       next.active = true;
@@ -1235,17 +1727,24 @@ export class AnimatorSystem {
     }
     e.clipWeight = clamp(total, 0, 1);
     this.syncLocomotionClip(e);
-    if (e.currentLayer && e.state === 'move') {
-      const speed = Math.hypot(e.vx, e.vz);
-      const ref = Math.max(.1, finite(e.options.referenceSpeed ?? (e.kind === 'monster' ? 3 : e.loco ? 2.8 : 5), e.loco ? 2.8 : 5));
-      e.currentLayer.action.setEffectiveTimeScale(
-        (speed > .05 ? clamp(speed / ref, .5, 1.8) : 1) * e.speedMultiplier,
-      );
+    // Ground-speed sync: every active locomotion layer plays at groundSpeed / clip natural speed,
+    // so stance feet stay planted at walk, sprint, crouch-walk and haste speeds.
+    const speed = Math.hypot(e.vx, e.vz);
+    for (let i = 0; i < e.layers.length; i++) {
+      const layer = e.layers[i]!;
+      if (!layer.active) continue;
+      const meta = e.clipMeta.get(layer.clip);
+      const locoLayer = meta?.locomotion || (layer.clip === e.clips.move && (e.state === 'move' || e.state === 'idle'));
+      if (!locoLayer) continue;
+      const ref = Math.max(.1, finite(e.options.referenceSpeed ?? meta?.refSpeed ?? (e.kind === 'monster' ? 3 : 5), 3));
+      const scale = speed > .05 ? clamp(speed / ref, .35, 3.2) : (meta?.locomotion ? .35 : 1);
+      layer.action.setEffectiveTimeScale(scale * e.speedMultiplier * layer.dir);
     }
     e.mixer.update(dt);
   }
 
   private updateEntity(e: Entity, dt: number): void {
+    this.adoptLateNodes(e);
     this.restoreLayers(e);
     e.clock += dt;
 
@@ -1262,7 +1761,8 @@ export class AnimatorSystem {
     }
     const yawDelta = wrapAngle(yaw - e.yaw);
     e.yaw = yaw;
-    const turnRate = clamp(yawDelta / dt, -12, 12);
+    const turnRate = e.snapshotTurn !== null ? e.snapshotTurn : clamp(yawDelta / dt, -12, 12);
+    e.snapshotTurn = null;
     e.turn += (turnRate - e.turn) * (1 - Math.exp(-12 * dt));
 
     if (!e.hasVelocity) {
@@ -1290,10 +1790,19 @@ export class AnimatorSystem {
     const moveAmount = e.state === 'death' || e.state === 'stunned' ? 0 :
       locomotion ? (speed > .05 ? clamp(speed / ref, 0, 1.6) : e.state === 'move' ? 1 : 0) : 0;
 
-    if (moveAmount > 0 && e.kind !== 'truck') {
+    // Smooth locomotion blends (no snapping when starting, stopping, sprinting or crouching).
+    const wantMove = e.kind === 'truck' || e.state === 'death' ? 0 : clamp(speed / 0.6, 0, 1) * (e.state === 'stunned' ? 0 : 1);
+    const locoActive = e.state === 'move' || e.state === 'idle' || isAction(e.state);
+    e.moveBlend += ((locoActive ? wantMove : 0) - e.moveBlend) * (1 - Math.exp(-dt / 0.07));
+    const runWanted = (e.sprinting || speed > 3.7) && e.crouch < 0.5 ? 1 : 0;
+    e.runBlend += (runWanted - e.runBlend) * (1 - Math.exp(-dt / 0.09));
+
+    if (e.kind !== 'truck' && (speed > .02 || e.moveBlend > .01)) {
       const previousPhase = e.phase;
-      const frequency = e.profile.stride * (.65 + .35 * Math.min(moveAmount, 1.6));
-      e.phase += dt * frequency;
+      // Phase locked to ground distance: one stride cycle per strideLength metres travelled.
+      const strideLen = this.strideLengthFor(e);
+      if (speed > .02) e.phase += (speed / strideLen) * dt;
+      else e.phase += dt * 0.0;
       const before = Math.floor(previousPhase * 2);
       const after = Math.floor(e.phase * 2);
       if (after !== before) {
@@ -1316,7 +1825,7 @@ export class AnimatorSystem {
       if (this.entities.get(e.id) !== e || e.exploded) return;
     }
 
-    this.computePose(e, moveAmount);
+    this.computePose(e, Math.max(moveAmount > 0 ? e.moveBlend * Math.max(moveAmount, 0.35) : 0, 0));
     e.crouch += (e.crouchTarget - e.crouch) * Math.min(1, dt * 8);
     if (e.crouch > 0.001 && e.state !== 'death' && !(e.loco && (e.loco.crouchIdle || e.loco.crouchWalk))) {
       const k = e.crouch;
@@ -1368,6 +1877,16 @@ export class AnimatorSystem {
     e.hitPitch = clamp(finite(e.hitPitch), -.65, .65);
     e.hitRoll = clamp(finite(e.hitRoll), -.65, .65);
     e.hitX = clamp(finite(e.hitX), -.5, .5);
+
+    // Weapon follow-through: damped spring lagging the arm swing.
+    {
+      const arm = e.pose[C.ArmR]!;
+      const drive = clamp((arm - e.prevArm) / Math.max(dt, 1e-4), -8, 8);
+      e.prevArm = arm;
+      const k = 90, c = 12;
+      e.weaponLagV += (-k * e.weaponLag - c * e.weaponLagV - drive * 1.6) * dt;
+      e.weaponLag = clamp(finite(e.weaponLag + e.weaponLagV * dt), -.35, .35);
+    }
 
     this.updateClips(e, dt);
     this.applyPose(e, dt);
@@ -1438,33 +1957,92 @@ export class AnimatorSystem {
     t[C.Head] = Math.sin(time * .9) * .025;
 
     if (move > 0) {
-      const phase = e.phase * TAU;
-      const stride = Math.sin(phase);
-      const amount = Math.min(move, 1.4);
-      t[C.Pitch] = t[C.Pitch]! + p.lean * amount;
-      t[C.Roll] = t[C.Roll]! - bank;
-      if (monster) {
-        const foot = Math.pow(Math.abs(Math.cos(phase)), 6);
-        t[C.Y] = t[C.Y]! + (Math.abs(stride) * p.bounce - foot * .055) * e.size * amount;
-        t[C.Roll] = t[C.Roll]! + stride * .13 * amount;
+      const g = e.gait;
+      const u = e.phase;
+      const run = e.runBlend * (1 - e.crouch);
+      const crouch = e.crouch;
+      const amount = Math.min(move, 1.4) * (1 - crouch * .25);
+      const amp = (1 + .35 * run) * amount;
+      legCurve(u, LEG_OUT_L);
+      legCurve(u + .5, LEG_OUT_R);
+      const stride = Math.sin(u * TAU); // + when left leg forward
+      t[C.LegL] = LEG_OUT_L.thigh * 1.25 * amp * (crouch > 0 ? .8 : 1);
+      t[C.LegR] = LEG_OUT_R.thigh * 1.25 * amp * (crouch > 0 ? .8 : 1);
+      t[C.KneeL] = -LEG_OUT_L.knee * g.kneeLift * amp * (1 + .35 * run);
+      t[C.KneeR] = -LEG_OUT_R.knee * g.kneeLift * amp * (1 + .35 * run);
+
+      // Opposite arm swing: elbow bent on the forward swing, relaxed on the backswing.
+      const armAmp = .62 * g.armSwing * amp * (1 + .3 * run);
+      const armL = -LEG_OUT_L.thigh * armAmp * 1.6;
+      const armR = -LEG_OUT_R.thigh * armAmp * 1.6;
+      t[C.ArmL] = t[C.ArmL]! + armL;
+      t[C.ArmR] = t[C.ArmR]! + armR;
+      t[C.ForeL] = t[C.ForeL]! + (.25 + .45 * Math.max(0, armL) + .15 * run) * amount;
+      t[C.ForeR] = t[C.ForeR]! + (.25 + .45 * Math.max(0, armR) + .15 * run) * amount;
+
+      // Pelvis: drop at weight acceptance, rise at passing; lateral sway toward the stance leg; yaw.
+      const bob = pelvisBob(u);
+      t[C.X] = stride * .035 * g.sway * e.size * amount;
+      t[C.Yaw] = stride * .07 * g.twist * amount;
+      t[C.Roll] = t[C.Roll]! - bank + stride * .03 * g.sway * amount;
+      t[C.SpineYaw] = -stride * .11 * g.twist * amount;
+      t[C.SpineRoll] = -stride * .035 * g.sway * amount;
+      t[C.Head] = t[C.Head]! - stride * .02 * amount;
+      t[C.Pitch] = t[C.Pitch]! + p.lean * g.lean * amount * (1 + .55 * run);
+
+      const style = g.style;
+      if (style === 'forest_golem') {
+        const stomp = Math.pow(Math.max(0, -bob), 3);
+        t[C.Y] = t[C.Y]! + (bob * .05 - stomp * .06) * e.size * amount * g.bounce;
+        t[C.SY] = t[C.SY]! - stomp * .07 * amount;
+        t[C.SX] = t[C.SX]! + stomp * .045 * amount;
+        t[C.SZ] = t[C.SZ]! + stomp * .045 * amount;
+        t[C.Roll] = t[C.Roll]! + stride * .12 * amount;
         t[C.SpineRoll] = -stride * .10 * amount;
-        t[C.SpineYaw] = stride * .16 * amount;
-        t[C.SY] = t[C.SY]! - foot * .075 * amount;
-        t[C.SX] = t[C.SX]! + foot * .045 * amount;
-        t[C.SZ] = t[C.SZ]! + foot * .045 * amount;
+      } else if (style === 'forest_shaman' || (g.hover >= 1 && style === 'mage')) {
+        // Hover / ritual bob: smooth vertical wave, banking into velocity, minimal foot-plant bob.
+        t[C.Y] = Math.sin(time * 2.3) * .06 * e.size + bob * .012 * e.size * amount;
+        t[C.Pitch] = t[C.Pitch]! + .08 * amount;
+        t[C.Roll] = t[C.Roll]! + Math.sin(time * 1.6) * .04 + stride * .04 * amount;
+        t[C.LegL] = t[C.LegL]! * .35;
+        t[C.LegR] = t[C.LegR]! * .35;
+        t[C.KneeL] = t[C.KneeL]! * .4;
+        t[C.KneeR] = t[C.KneeR]! * .4;
+      } else if (style === 'forest_stalker') {
+        t[C.Y] = t[C.Y]! + bob * .035 * e.size * amount;
+        t[C.SpinePitch] = t[C.SpinePitch]! + .22 * amount;
+        t[C.Pitch] = t[C.Pitch]! + .10 * amount;
+        t[C.Roll] = t[C.Roll]! + stride * .07 * amount;
+      } else if (style === 'lane_minion' || style === 'lane_elite') {
+        t[C.Y] = t[C.Y]! + bob * .04 * e.size * amount * g.bounce;
+        t[C.Roll] = t[C.Roll]! + stride * .05 * g.sway * amount;
+        t[C.SpineYaw] = -stride * .14 * amount;
+      } else if (monster) {
+        const foot = Math.pow(Math.max(0, -bob), 3);
+        t[C.Y] = t[C.Y]! + (bob * .04 - foot * .04) * e.size * amount;
+        t[C.Roll] = t[C.Roll]! + stride * .10 * amount;
       } else {
-        t[C.Y] = t[C.Y]! + Math.abs(stride) * p.bounce * e.size * amount;
-        t[C.Roll] = t[C.Roll]! + stride * .035 * amount;
-        t[C.SpineYaw] = stride * .12 * amount;
+        t[C.Y] = t[C.Y]! + bob * p.bounce * .55 * e.size * amount * g.bounce * (1 - crouch * .6);
+        if (style === 'marksman') {
+          // Stabilized upper body / aiming arms over an athletic stride.
+          t[C.SpineYaw] = t[C.SpineYaw]! * .4;
+          t[C.ArmL] = t[C.ArmL]! - armL * .55;
+          t[C.ArmR] = t[C.ArmR]! - armR * .55;
+        } else if (style === 'assassin') {
+          t[C.SpinePitch] = t[C.SpinePitch]! + .10 * amount;
+        } else if (style === 'tank') {
+          t[C.Roll] = t[C.Roll]! + stride * .035 * amount;
+          t[C.SpineRoll] = t[C.SpineRoll]! + stride * .04 * amount;
+        }
       }
-      t[C.LegL] = stride * .72 * amount;
-      t[C.LegR] = -stride * .72 * amount;
-      t[C.KneeL] = -Math.max(0, -stride) * .85 * amount;
-      t[C.KneeR] = -Math.max(0, stride) * .85 * amount;
-      t[C.ArmL] = t[C.ArmL]! - stride * .65 * amount;
-      t[C.ArmR] = t[C.ArmR]! + stride * .65 * amount;
-      t[C.ForeL] = t[C.ForeL]! + .45 * amount;
-      t[C.ForeR] = t[C.ForeR]! + .45 * amount;
+      // Run: deeper forward lean already scaled; crouch walk keeps pelvis low (crouch overlay handles height).
+      if (crouch > 0) {
+        t[C.KneeL] = t[C.KneeL]! - .2 * crouch;
+        t[C.KneeR] = t[C.KneeR]! - .2 * crouch;
+      }
+    } else {
+      // Idle weight shift.
+      t[C.X] = Math.sin(time * .7 + (e.seed % 7)) * .012 * e.size;
     }
 
     if (e.state === 'stunned') {
@@ -1781,9 +2359,18 @@ export class AnimatorSystem {
     // Authored clips retain their motion; procedural accents sit on top.
     const limb = e.loco && cw > 0.01 ? 0 : 1 - cw * .78;
     const deathClip = e.state === 'death' && e.clips.death !== null;
-    const body = deathClip ? 1 - cw : 1;
+    const body = deathClip ? 1 - cw : (e.loco && cw > 0.01 ? 0.08 : 1);
 
     let pitch = p[C.Pitch]! * body + e.hitPitch;
+    if (e.loco && cw > 0.01 && e.state !== 'death') {
+      // Authored clips carry the stride; add only camera-readable class accents.
+      const mv = e.moveBlend;
+      const g = e.gait;
+      pitch += (g.style === 'assassin' ? .07 : g.style === 'forest_stalker' ? .08 : .02) * mv + .06 * e.runBlend * mv;
+      if (g.hover >= 1) {
+        pitch += .03 * mv;
+      }
+    }
     let yaw = p[C.Yaw]! * body;
     let roll = p[C.Roll]! * body + e.hitRoll;
     if (e.state === 'death' && !deathClip) {
@@ -1820,8 +2407,16 @@ export class AnimatorSystem {
       this.capture(n);
       if (e.kind !== 'truck') {
         switch (n.part) {
-          case 'hips':
+          case 'hips': {
+            // Pelvis yaw / roll in the bone's own rest frame; lateral sway along model X.
+            const hipK = e.loco && cw > 0.01 ? .35 : 1;
+            this.rotatePart(n, 0, p[C.Yaw]! * f * .6 * hipK, p[C.Roll]! * .45 * hipK);
+            if (Math.abs(p[C.X]!) > 1e-5) {
+              this.v.set(p[C.X]! * hipK, 0, 0).applyQuaternion(n.restInverse);
+              n.obj.position.add(this.v);
+            }
             break;
+          }
           case 'spine':
           case 'chest': {
             const k = n.part === 'chest' ? .4 : .6;
@@ -1847,7 +2442,7 @@ export class AnimatorSystem {
           case 'weaponL': {
             const mirror = n.part === 'weaponL' ? -1 : 1;
             const k = .35 + .65 * limb;
-            this.rotatePart(n, p[C.WeaponX]! * f * k, p[C.WeaponY]! * f * k * mirror, p[C.WeaponZ]! * k * mirror);
+            this.rotatePart(n, (p[C.WeaponX]! + e.weaponLag) * f * k, p[C.WeaponY]! * f * k * mirror, p[C.WeaponZ]! * k * mirror);
             break;
           }
           case 'thighL':

@@ -35,6 +35,7 @@ export function createChampion(
     inventory: [], potionSlots: emptyPotionSlots(), itemBonuses: emptyItemBonuses(), computedStats: null as unknown as ChampionState['computedStats'],
     rampAttackSpeedStacks: 0, timeSinceAttack: 99, activePotionEffects: [],
     inBushId: null, stealthed: false, visibleToEnemy: true, stealthRevealTimer: 0,
+    vx: 0, vz: 0, groundSpeed: 0, isMoving: false, facing: 0, turnRate: 0, animTimeScale: 1, isSprinting: false, isCrouching: false,
   };
   refreshComputedStats(c);
   return c;
@@ -146,7 +147,7 @@ export function clampToBounds(world: World, p: { x: number; z: number }): void {
 /** Step an entity toward a point; returns true when arrived. */
 export function stepToward(c: { x: number; z: number }, tx: number, tz: number, speed: number, dt: number): boolean {
   const d = dist(c.x, c.z, tx, tz);
-  if (d < 0.05) return true;
+  if (d < 0.12) { c.x = tx; c.z = tz; return true; }
   const step = speed * dt;
   if (step >= d) { c.x = tx; c.z = tz; return true; }
   c.x += ((tx - c.x) / d) * step;
