@@ -754,10 +754,11 @@ export class HudManager {
       }
       const fill = row.children[1].firstElementChild as HTMLElement;
       const value = row.children[2] as HTMLElement;
+      const pct = max > 0 ? Math.round(clamp01(hp / max) * 100) : 0;
       this.style(fill, 'width', (max > 0 ? clamp01(hp / max) * 100 : 0).toFixed(1) + '%');
-      this.setText(value, count ? Math.ceil(hp) + ' / ' + Math.ceil(max) : '—');
+      this.setText(value, count ? count + ' · ' + pct + '%' : '0');
     }
-    this.text('convoy-timer', state.nextConvoyIn !== undefined ? 'Next ' + formatTime(state.nextConvoyIn) : '');
+    this.text('convoy-timer', 'Stationed');
     this.text('monster-timer', state.nextMonsterIn !== undefined ? 'Forest wave ' + formatTime(state.nextMonsterIn) : 'Forest siege');
     this.text('escorted', 'Escorted ' + (state.convoysEscorted ?? state.player?.convoysEscorted ?? 0));
   }

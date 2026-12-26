@@ -12,6 +12,7 @@ import type { TargetEntity, World } from './World';
 import type { ChampionState } from './types';
 import { CONVOY_STATS, clampToForest, distanceToNearestLane, forestDenById, isInsideForestLeash, type ForestDen } from './MapConfig';
 import { stepToward } from './ChampionController';
+import { CONVOY_HALF_LENGTH_HEAVY, CONVOY_HALF_LENGTH_STD, CONVOY_HALF_WIDTH_HEAVY, CONVOY_HALF_WIDTH_STD } from './SolidCollision';
 
 export const FIRST_CONVOY_AT = 30;
 export const CONVOY_INTERVAL = 60;
@@ -40,37 +41,130 @@ export function createConvoyMonsterRuntime(): ConvoyMonsterRuntime {
   };
 }
 
+// @ts-ignore legacy helper kept for reference
 function routeFor(world: World, lane: string, team: TeamId): Vec2[] {
   const r = world.map.convoyRoutes.find((x) => x.lane === lane) ?? world.map.convoyRoutes[0];
   return team === 'blue' ? r.waypoints : [...r.waypoints].reverse();
 }
 
-export function spawnConvoys(world: World, rt: ConvoyMonsterRuntime): void {
-  rt.convoyWave += 1;
-  const wave = rt.convoyWave;
-  const type: ConvoyType = wave % 3 === 0 ? 'siege' : wave % 3 === 2 ? 'tanker' : 'supply';
-  const routes = world.map.convoyRoutes;
-  // 5v5 alternates Upper-Mid / Lower-Mid highways.
-  const route = routes[(wave - 1) % routes.length];
-  for (const team of ['blue', 'red'] as TeamId[]) {
-    const path = routeFor(world, route.lane, team);
+/** Close self-defense radius around each stationed convoy (m, center-to-center). */
+export const CONVOY_DEFENSE_RADIUS = 8.8;
+/** Roof gunman fire interval (seconds). */
+export const CONVOY_GUNNER_COOLDOWN = 2.3;
+/** Slow, unmistakable homing plasma projectile speed (m/s). */
+export const CONVOY_HOMING_SPEED = 10.0;
+/** Base damage of the convoy roof gunman homing shot (armor-mitigated). */
+export const CONVOY_HOMING_DAMAGE = 125;
+
+/** Compute down-lane forward tangent at a lane crystal turret (pointing toward enemy side). */
+function laneDirectionAtTurret(world: World, turret: { team: TeamId; lane: string; x: number; z: number }): { dx: number; dz: number } {
+  const lane = world.map.lanes.find((l) => l.id === turret.lane);
+  if (!lane || lane.waypoints.length < 2) {
+    const dir = turret.team === 'blue' ? { dx: 1, dz: -1 } : { dx: -1, dz: 1 };
+    const len = Math.hypot(dir.dx, dir.dz) || 1;
+    return { dx: dir.dx / len, dz: dir.dz / len };
+  }
+  const pts = turret.team === 'blue' ? lane.waypoints : [...lane.waypoints].reverse();
+  let bestIdx = 0;
+  let bestD = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const sdx = b.x - a.x, sdz = b.z - a.z;
+    const l2 = sdx * sdx + sdz * sdz || 1;
+    const t = Math.max(0, Math.min(1, ((turret.x - a.x) * sdx + (turret.z - a.z) * sdz) / l2));
+    const d = Math.hypot(turret.x - (a.x + sdx * t), turret.z - (a.z + sdz * t));
+    if (d < bestD) { bestD = d; bestIdx = i; }
+  }
+  const a = pts[bestIdx], b = pts[bestIdx + 1];
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const len = Math.hypot(dx, dz) || 1;
+  return { dx: dx / len, dz: dz / len };
+}
+
+/**
+ * Station armored convoys permanently beside both teams' lane crystals in every lane
+ * (Blue & Red across 2v2 / 3v3 / 5v5). Positioned cleanly outside the turret crystal's
+ * solid collision radius, facing down-lane toward oncoming enemies.
+ */
+export function spawnStationedConvoys(world: World): void {
+  world.convoys = [];
+  const bound = world.map.halfSize - 6.5;
+  for (const turret of world.turrets) {
+    if (!turret.alive) continue;
+    const fwd = laneDirectionAtTurret(world, turret);
+    // Perpendicular side vector to park cleanly beside the lane crystal turret
+    const px = -fwd.dz;
+    const pz = fwd.dx;
+    const offset = 5.4;
+    let cx = turret.x + px * offset;
+    let cz = turret.z + pz * offset;
+    // If out of map bounds or too close to own nexus, flip to the opposite side of the crystal
+    const ownNexus = world.nexuses.find((n) => n.team === turret.team);
+    const flipNeeded =
+      Math.abs(cx) > bound ||
+      Math.abs(cz) > bound ||
+      (ownNexus ? dist(cx, cz, ownNexus.x, ownNexus.z) < 8.5 : false);
+    if (flipNeeded) {
+      cx = turret.x - px * offset;
+      cz = turret.z - pz * offset;
+    }
+    cx = Math.max(-bound, Math.min(bound, cx));
+    cz = Math.max(-bound, Math.min(bound, cz));
+
+    const type: ConvoyType = turret.tier === 'outer' ? 'supply' : 'siege';
     const stats = CONVOY_STATS[type];
-    // Armored convoys get tougher as the match goes on (up to +35% at 10 minutes).
-    const hp = Math.round(stats.hp * (1 + Math.min(0.35, world.time / 1800)));
+    const rot = Math.atan2(fwd.dx, fwd.dz);
+    const halfLength = type === 'siege' ? CONVOY_HALF_LENGTH_HEAVY : CONVOY_HALF_LENGTH_STD;
+    const halfWidth = type === 'siege' ? CONVOY_HALF_WIDTH_HEAVY : CONVOY_HALF_WIDTH_STD;
     const c: ConvoyState = {
-      id: world.uid('convoy'), kind: 'convoy', type, team, lane: route.lane,
-      x: path[0].x, z: path[0].z, rotation: 0,
-      hp, maxHp: hp, armor: stats.armor, mr: stats.armor, moveSpeed: stats.speed, baseMoveSpeed: stats.speed,
-      waypointIndex: 1, alive: true, radius: 2.2, slowTimer: 0, attackCooldown: 0, escorts: [], wave,
-      vx: 0, vz: 0, groundSpeed: 0, isMoving: false, facing: 0, turnRate: 0, animTimeScale: 1, isSprinting: false, isCrouching: false,
+      id: `convoy-${turret.id}`,
+      kind: 'convoy',
+      type,
+      team: turret.team,
+      lane: turret.lane,
+      x: cx,
+      z: cz,
+      rotation: rot,
+      hp: stats.hp,
+      maxHp: stats.hp,
+      armor: stats.armor,
+      mr: stats.armor,
+      moveSpeed: 0,
+      baseMoveSpeed: 0,
+      waypointIndex: 0,
+      alive: true,
+      radius: 2.35,
+      slowTimer: 0,
+      attackCooldown: 0,
+      escorts: [],
+      wave: 0,
+      vx: 0,
+      vz: 0,
+      groundSpeed: 0,
+      isMoving: false,
+      facing: rot,
+      turnRate: 0,
+      animTimeScale: 1,
+      isSprinting: false,
+      isCrouching: false,
+      stationed: true,
+      turretId: turret.id,
+      alert: false,
+      gunnerExtend: 0,
+      gunnerYaw: rot,
+      gunnerTargetId: null,
+      gunnerCooldown: 0,
+      gunnerRecoil: 0,
+      halfLength,
+      halfWidth,
     };
     world.convoys.push(c);
-    world.emit('convoy_spawned', {
-      sourceId: c.id, team, x: c.x, z: c.z, color: '#f59e0b',
-      message: `${team === 'blue' ? 'Blue' : 'Red'} ${stats.name} deployed on ${route.lane}`,
-      data: { type, lane: route.lane, wave },
-    });
   }
+}
+
+/** Legacy export kept as a no-op; convoys are now permanently stationed at lane crystals. */
+export function spawnConvoys(_world: World, _rt: ConvoyMonsterRuntime): void {
+  // Stationed lane-crystal convoys replace base-spawning convoy marches.
 }
 
 interface ForestMobSpec {
@@ -435,6 +529,7 @@ function updateMonsters(world: World, rt: ConvoyMonsterRuntime, dt: number): voi
   for (const m of world.monsters) { const mm = m as unknown as { bornAt?: number }; if (mm.bornAt === undefined) mm.bornAt = world.time; }
 }
 
+// @ts-ignore legacy helper kept for reference
 function deliverConvoy(world: World, c: ConvoyState): void {
   c.alive = false;
   world.convoysDelivered[c.team] += 1;
@@ -483,40 +578,87 @@ function updateConvoys(world: World, dt: number): void {
     if (!c.alive) continue;
     c.slowTimer = Math.max(0, c.slowTimer - dt);
     c.attackCooldown = Math.max(0, c.attackCooldown - dt);
-    c.moveSpeed = c.slowTimer > 0 ? c.baseMoveSpeed * 0.65 : c.baseMoveSpeed;
-    // Track escorts
-    for (const ch of world.champions) if (ch.alive && ch.team === c.team && dist(ch.x, ch.z, c.x, c.z) < 12 && !c.escorts.includes(ch.id)) c.escorts.push(ch.id);
+    c.gunnerCooldown = Math.max(0, c.gunnerCooldown - dt);
+    c.gunnerRecoil = Math.max(0, c.gunnerRecoil - dt * 4.5);
 
-    // Siege convoy fires suppressing bolts at enemy minions/monsters.
-    if (c.type === 'siege' && c.attackCooldown <= 0) {
-      let best: TargetEntity | null = null;
-      let bd = 9;
-      for (const e of [...world.minions, ...world.monsters] as TargetEntity[]) {
-        if (!world.isAlive(e) || world.entityTeam(e) === c.team) continue;
-        const d = dist(c.x, c.z, e.x, e.z);
-        if (d < bd) { bd = d; best = e; }
-      }
-      if (best) {
-        c.attackCooldown = 1.2;
-        world.dealDamage(c.id, best.id, 45, 'physical', 'convoy_bolt');
+    // Find nearest enemy champion or enemy lane mob inside close self-defense range.
+    // Forest mobs NEVER attack convoys and stationed convoys NEVER target forest mobs.
+    let target: TargetEntity | null = null;
+    let bestChampDist = CONVOY_DEFENSE_RADIUS;
+    for (const ch of world.champions) {
+      if (!ch.alive || ch.team === c.team) continue;
+      if (isBushHiddenChampion(world, ch)) continue;
+      const d = dist(c.x, c.z, ch.x, ch.z);
+      if (d <= bestChampDist) { bestChampDist = d; target = ch; }
+    }
+    if (!target) {
+      let bestMinionDist = CONVOY_DEFENSE_RADIUS;
+      for (const m of world.minions) {
+        if (!m.alive || m.team === c.team) continue;
+        const d = dist(c.x, c.z, m.x, m.z);
+        if (d <= bestMinionDist) { bestMinionDist = d; target = m; }
       }
     }
 
-    const path = routeFor(world, c.lane, c.team);
-    if (c.waypointIndex < path.length) {
-      const wp = path[c.waypointIndex];
-      c.rotation = Math.atan2(wp.x - c.x, wp.z - c.z);
-      if (stepToward(c, wp.x, wp.z, c.moveSpeed, dt)) c.waypointIndex += 1;
-    }
-    // Delivery at the enemy front line (just before the enemy outer turret), per design.
-    if (c.alive && c.waypointIndex >= path.length - 1) {
-      const end = path[path.length - 1];
-      const prev = path[path.length - 2];
-      const segLen = dist(prev.x, prev.z, end.x, end.z) || 1;
-      void segLen;
-      const enemyOuter = world.map.turrets.find((t) => t.team !== c.team && t.lane === c.lane && t.tier === 'outer');
-      const frontLine = enemyOuter ? dist(enemyOuter.position.x, enemyOuter.position.z, end.x, end.z) + 4 : 20;
-      if (dist(c.x, c.z, end.x, end.z) <= frontLine || c.waypointIndex >= path.length) deliverConvoy(world, c);
+    if (target) {
+      c.alert = true;
+      c.gunnerTargetId = target.id;
+      // Smoothly pop roof gunman out of hatch (0 -> 1 in ~0.36s)
+      c.gunnerExtend = Math.min(1, c.gunnerExtend + dt * 2.8);
+      // Smoothly rotate roof gunman toward target
+      const desiredYaw = Math.atan2(target.x - c.x, target.z - c.z);
+      const yawDiff = Math.atan2(Math.sin(desiredYaw - c.gunnerYaw), Math.cos(desiredYaw - c.gunnerYaw));
+      c.gunnerYaw += yawDiff * Math.min(1, dt * 10);
+
+      // Fire slow, powerful homing attack once gunman is raised and off cooldown
+      if (c.gunnerExtend >= 0.85 && c.gunnerCooldown <= 0) {
+        c.gunnerCooldown = CONVOY_GUNNER_COOLDOWN;
+        c.gunnerRecoil = 1.0;
+        const d = dist(c.x, c.z, target.x, target.z) || 1;
+        const dmg = Math.round(CONVOY_HOMING_DAMAGE + Math.min(55, world.time * 0.14));
+        const col = c.team === 'blue' ? '#38bdf8' : '#fb7185';
+        world.projectiles.push({
+          id: world.uid('proj'),
+          kind: 'projectile',
+          ownerId: c.id,
+          team: c.team,
+          source: 'convoy',
+          x: c.x + Math.sin(c.gunnerYaw) * 0.9,
+          z: c.z + Math.cos(c.gunnerYaw) * 0.9,
+          vx: (target.x - c.x) / d,
+          vz: (target.z - c.z) / d,
+          speed: CONVOY_HOMING_SPEED,
+          radius: 0.55,
+          damage: dmg,
+          damageType: 'physical',
+          traveled: 0,
+          maxDistance: 28,
+          targetId: target.id,
+          homing: true,
+          pierce: false,
+          hitIds: [],
+          color: col,
+          alive: true,
+          originX: c.x,
+          originZ: c.z,
+        });
+        world.emit('auto_attack', {
+          sourceId: c.id,
+          targetId: target.id,
+          team: c.team,
+          x: c.x,
+          z: c.z,
+          color: col,
+          data: { convoyGunner: true },
+        });
+      }
+    } else {
+      // Idle: no enemy within close range -> smoothly duck gunman back down and close hatch
+      c.alert = false;
+      c.gunnerTargetId = null;
+      c.gunnerExtend = Math.max(0, c.gunnerExtend - dt * 2.2);
+      const restDiff = Math.atan2(Math.sin(c.rotation - c.gunnerYaw), Math.cos(c.rotation - c.gunnerYaw));
+      c.gunnerYaw += restDiff * Math.min(1, dt * 4);
     }
   }
   world.convoys = world.convoys.filter((c) => c.alive);
@@ -577,10 +719,7 @@ export function onMonsterSlain(world: World, m: ForestMonsterState, killerId: st
 }
 
 export function updateConvoyMonsterSystem(world: World, rt: ConvoyMonsterRuntime, dt: number): void {
-  if (world.time >= rt.nextConvoyAt) {
-    spawnConvoys(world, rt);
-    rt.nextConvoyAt += CONVOY_INTERVAL;
-  }
+  // Convoys are permanently stationed at lane crystals (no base-spawning convoy marches).
   if (rt.pendingMonsterSpawnAt === null && world.time >= rt.nextMonsterWarnAt - MONSTER_WARNING_LEAD) {
     rt.pendingMonsterSpawnAt = rt.nextMonsterWarnAt;
     world.emit('monster_warning', { team: 'neutral', message: 'Forest monsters are stirring in the woods...', color: '#a855f7' });

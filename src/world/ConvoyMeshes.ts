@@ -45,6 +45,8 @@ export interface ConvoyVehicleRig {
   setTeam(team: ConvoyTeam): void;
   /** Animate wheels (speed in m/s), smoke, sparks, flames, beacons. */
   update(dt: number, speed?: number): void;
+  /** Animate roof hatch + pop-out gunman (extend 0..1, localYaw rad, recoil 0..1, alert). */
+  setGunner(extend: number, localYaw: number, recoil: number, alert: boolean): void;
   /** Optional GLB swap-in for the intact body (Meshy drop-in). */
   applyGlb(scene: THREE.Object3D): void;
   dispose(): void;
@@ -606,6 +608,102 @@ export function createConvoyVehicle(options: ConvoyVehicleOptions = {}): ConvoyV
     applyState(state);
   };
 
+  // ---- Pop-out roof hatch & armored gunman (mounted on chassis roof, visible over both procedural & GLB hulls)
+  const gunnerMount = new THREE.Group();
+  gunnerMount.name = 'ConvoyRoofGunnerMount';
+  gunnerMount.position.set(0, built.dims.height - 0.15, 0.35);
+  chassis.add(gunnerMount);
+
+  const hatchRing = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.68, 0.74, 0.16, 16),
+    mats.armor,
+  );
+  hatchRing.castShadow = true;
+  gunnerMount.add(hatchRing);
+
+  const hatchPivot = new THREE.Group();
+  hatchPivot.name = 'ConvoyRoofHatchPivot';
+  hatchPivot.position.set(0, 0.08, -0.62);
+  const hatchLid = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.09, 16), mats.team);
+  hatchLid.position.set(0, 0.04, 0.62);
+  hatchLid.castShadow = true;
+  hatchPivot.add(hatchLid);
+  gunnerMount.add(hatchPivot);
+
+  const gunnerYawGroup = new THREE.Group();
+  gunnerYawGroup.name = 'ConvoyRoofGunnerYaw';
+  gunnerMount.add(gunnerYawGroup);
+
+  const gunnerBody = new THREE.Group();
+  gunnerBody.name = 'ConvoyRoofGunner';
+  gunnerBody.visible = false;
+  gunnerYawGroup.add(gunnerBody);
+
+  // Armored torso + shoulder pauldrons
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.68, 0.42), mats.armor);
+  torso.position.set(0, 0.34, 0);
+  torso.castShadow = true;
+  gunnerBody.add(torso);
+
+  const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.38, 0.46), mats.team);
+  chestPlate.position.set(0, 0.42, 0.01);
+  gunnerBody.add(chestPlate);
+
+  for (const sx of [-0.38, 0.38]) {
+    const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.36), mats.team);
+    pauldron.position.set(sx, 0.56, 0);
+    gunnerBody.add(pauldron);
+  }
+
+  // Helmet + glowing visor
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), mats.armor);
+  helmet.position.set(0, 0.88, 0.02);
+  helmet.castShadow = true;
+  gunnerBody.add(helmet);
+
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.11, 0.16), mats.teamGlow);
+  visor.position.set(0, 0.89, 0.18);
+  gunnerBody.add(visor);
+
+  // Twin-barrel heavy homing plasma rifle (recoils along -Z on fire)
+  const weaponGroup = new THREE.Group();
+  weaponGroup.name = 'ConvoyGunnerRifle';
+  weaponGroup.position.set(0.24, 0.52, 0.38);
+  const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.78), mats.dark);
+  receiver.position.set(0, 0, 0.2);
+  weaponGroup.add(receiver);
+
+  for (const bx of [-0.055, 0.055]) {
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.044, 0.92, 10), mats.rim);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.set(bx, 0.02, 0.78);
+    weaponGroup.add(barrel);
+  }
+  const muzzleGlow = new THREE.Mesh(
+    new THREE.SphereGeometry(0.24, 10, 10),
+    new THREE.MeshBasicMaterial({ color: CONVOY_TEAM_COLORS[team].glow, transparent: true, opacity: 0.9 }),
+  );
+  muzzleGlow.position.set(0, 0.02, 1.3);
+  muzzleGlow.visible = false;
+  weaponGroup.add(muzzleGlow);
+  gunnerBody.add(weaponGroup);
+
+  const setGunner = (extend: number, localYaw: number, recoil: number, alert: boolean): void => {
+    const e = Math.max(0, Math.min(1, state === 'destroyed' ? 0 : extend));
+    hatchPivot.rotation.x = -e * 1.85; // lid swings open ~106 deg
+    gunnerBody.visible = e > 0.03;
+    gunnerBody.position.y = -0.85 + e * 0.92;
+    gunnerYawGroup.rotation.y = localYaw;
+    weaponGroup.position.z = 0.38 - Math.max(0, Math.min(1, recoil)) * 0.26;
+    muzzleGlow.visible = recoil > 0.45 && e > 0.5;
+    if (muzzleGlow.visible) {
+      muzzleGlow.scale.setScalar(0.6 + recoil * 1.1);
+    }
+    if (state !== 'destroyed') {
+      mats.beacon.emissiveIntensity = alert ? 2.8 + Math.sin(time * 12) * 0.8 : 1.3 + Math.sin(time * 3) * 0.3;
+    }
+  };
+
   applyState(options.state ?? 'intact');
 
   const rig: ConvoyVehicleRig = {
@@ -623,6 +721,7 @@ export function createConvoyVehicle(options: ConvoyVehicleOptions = {}): ConvoyV
       if (s !== state) applyState(s);
     },
     setTeam: applyTeam,
+    setGunner,
     update: (dt, speed = 0) => {
       time += dt;
       if (state !== 'destroyed') {
@@ -666,6 +765,10 @@ export function createConvoyVehicle(options: ConvoyVehicleOptions = {}): ConvoyV
       }
       chassis.add(wrapper);
       glbRoot = wrapper;
+      const glbBox = new THREE.Box3().setFromObject(wrapper);
+      if (Number.isFinite(glbBox.max.y) && glbBox.max.y > 0.8) {
+        gunnerMount.position.y = glbBox.max.y - 0.12;
+      }
     },
     dispose: () => {
       group.traverse((o) => {

@@ -7,7 +7,8 @@ import type {
 } from './types';
 import { dist, otherTeam } from './types';
 import type { SalvageCrate, TargetEntity, World, WorldState } from './World';
-import { fountainOf, forestDenById, getMapConfig, isInLaneCorridor, isInsideForestLeash, type MapConfig } from './MapConfig';
+import { championSpawnPoint, forestDenById, getMapConfig, isInLaneCorridor, isInsideForestLeash, type MapConfig } from './MapConfig';
+import { clampTargetOutsideObstacles, resolveAllSolidCollisions } from './SolidCollision';
 import { getChampionCatalog, getChampionDef, loadChampionData, setChampionData } from './ChampionCatalog';
 import {
   addXp, buyUpgrade, createChampion, issueAttack, issueAttackMove, issueMove, registerGrowth, respawnDelay, upgradeAbility,
@@ -17,7 +18,7 @@ import {
 import { castAbility, updateProjectilesAndZones } from './AbilitySystem';
 import { checkVictory, createMinionTurretRuntime, updateNexusVulnerability, isTurretProtected, spawnStructures, updateMinionTurretSystem, type MinionTurretRuntime } from './MinionTurretSystem';
 import {
-  createConvoyMonsterRuntime, spawnLaneGuardians, onConvoyDestroyed, onMonsterSlain, updateConvoyMonsterSystem, type ConvoyMonsterRuntime,
+  createConvoyMonsterRuntime, spawnLaneGuardians, spawnStationedConvoys, onConvoyDestroyed, onMonsterSlain, updateConvoyMonsterSystem, type ConvoyMonsterRuntime,
 } from './ConvoyMonsterSystem';
 import { assignLanes, createBrains, updateBots, type BotBrain } from './BotAI';
 import { buyItem, refreshComputedStats, useConsumable, usePotion, type BuyResult, type UseResult } from './ItemSystem';
@@ -162,18 +163,20 @@ export class MatchEngine implements World {
     }
 
     for (const team of ['blue', 'red'] as TeamId[]) {
-      const f = fountainOf(this.map, team);
       teams[team].forEach((cid, i) => {
         const isPlayer = team === this.playerTeam && i === 0;
         const def = getChampionDef(cid);
         const lane = laneAssign[i];
-        const off = (i - (size - 1) / 2) * 1.8;
-        const c = createChampion(`${team}-${i}`, def, team, isPlayer, lane, { x: f.x + off, z: f.z - off });
+        const sp = championSpawnPoint(this.map, team, i, size);
+        const c = createChampion(`${team}-${i}`, def, team, isPlayer, lane, sp);
+        c.rotation = Math.atan2(-sp.x, -sp.z);
+        c.facing = c.rotation;
         this.champions.push(c);
         if (isPlayer) this.playerId = c.id;
       });
     }
     spawnStructures(this);
+    spawnStationedConvoys(this);
     spawnLaneGuardians(this);
     this.brains = createBrains(this);
     this.started = true;
@@ -206,6 +209,7 @@ export class MatchEngine implements World {
     updateMinionTurretSystem(this, this.minionRt, dt);
     updateConvoyMonsterSystem(this, this.convoyRt, dt);
     updateProjectilesAndZones(this, dt);
+    resolveAllSolidCollisions(this);
     updateNexusVulnerability(this);
     checkVictory(this);
     endMotionFrame(this, dt);
@@ -218,7 +222,9 @@ export class MatchEngine implements World {
 
   issueMove(x: number, z: number): void {
     const p = this.getPlayer();
-    if (p) issueMove(p, x, z);
+    if (!p) return;
+    const dst = clampTargetOutsideObstacles(this, x, z, p.radius);
+    issueMove(p, dst.x, dst.z);
   }
 
   issueAttack(targetId: string): void {
@@ -232,7 +238,9 @@ export class MatchEngine implements World {
 
   issueAttackMove(x: number, z: number): void {
     const p = this.getPlayer();
-    if (p) issueAttackMove(p, x, z);
+    if (!p) return;
+    const dst = clampTargetOutsideObstacles(this, x, z, p.radius);
+    issueAttackMove(p, dst.x, dst.z);
   }
 
   castAbility(slot: AbilitySlot, targetX: number, targetZ: number, targetId?: string): { ok: boolean; reason?: string } {
@@ -320,7 +328,7 @@ export class MatchEngine implements World {
       winner: this.winner,
       result: this.winner ? (this.winner === this.playerTeam ? 'victory' : 'defeat') : null,
       alerts: this.alerts.slice(-12),
-      nextConvoyIn: Math.max(0, this.convoyRt.nextConvoyAt - this.time),
+      nextConvoyIn: 0,
       nextJungleBossIn: Math.max(0, this.convoyRt.nextBehemothAt - this.time),
     };
   }

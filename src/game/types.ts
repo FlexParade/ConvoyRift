@@ -405,6 +405,27 @@ export interface ConvoyState {
   isSprinting: boolean;
   isCrouching: boolean;
   wave: number;
+  // --- Stationed lane-crystal defense & pop-out roof gunman ---
+  /** True when permanently stationed beside a lane crystal turret. */
+  stationed: boolean;
+  /** Associated lane crystal turret id when stationed. */
+  turretId: string | null;
+  /** True while an enemy champion or lane mob is inside close self-defense range. */
+  alert: boolean;
+  /** Roof gunman pop-out extension (0 = stowed/idle, 1 = fully raised). */
+  gunnerExtend: number;
+  /** World-space yaw angle (radians) the roof gunman is aiming toward. */
+  gunnerYaw: number;
+  /** Current enemy target id tracked by the roof gunman. */
+  gunnerTargetId: string | null;
+  /** Remaining seconds before the roof gunman can fire again. */
+  gunnerCooldown: number;
+  /** Visual kickback recoil (0..1) decaying after each shot. */
+  gunnerRecoil: number;
+  /** Solid OBB half-length along forward (+Z) axis (m). */
+  halfLength: number;
+  /** Solid OBB half-width along lateral (+X) axis (m). */
+  halfWidth: number;
 }
 
 /** Legacy visual type kept for existing renderer fallbacks. */

@@ -21,7 +21,7 @@ import { normalizeAndAdaptRig, type AdaptedRig, type RigCategory } from './anima
 import { AnimatorSystem } from './animation/AnimatorSystem';
 import { createClothAccent, updateClothAccent, type ClothAccent } from './animation/ClothWind';
 // Gameplay pod (src/game) and map/world pod (src/world)
-import { MatchEngine, fountainOf, getChampionDef, type GameEvent, type GameMode, type ChampionState } from './game';
+import { MatchEngine, fountainOf, getChampionDef, getGroundHeight, type GameEvent, type GameMode, type ChampionState } from './game';
 import {
   buildArena,
   type createJungleMonster,
@@ -676,21 +676,7 @@ async function boot(): Promise<void> {
           cv.root.userData.modelSource = 'glb';
         }
       });
-      // Escort APC rides just behind the main convoy truck.
-      if (ctype !== 'tanker') {
-        void models.resolveModel('convoy_escort_apc').then(async (url) => {
-          if (!url || visuals.get(id) !== cv) return;
-          const apc = await models.load('convoy_escort_apc', { kind: 'prop', team });
-          if (visuals.get(id) !== cv || apc.source !== 'glb') return;
-          const box = new THREE.Box3().setFromObject(apc.root);
-          const size = box.getSize(new THREE.Vector3());
-          const longest = Math.max(size.x, size.z);
-          if (longest > 1e-4) apc.root.scale.multiplyScalar(4.2 / longest);
-          apc.root.position.set(0, 0, -6.2);
-          apc.root.name = 'ConvoyEscortAPC';
-          cv.root.add(apc.root);
-        });
-      }
+      // Stationed convoy is a single armored truck matching its exact solid OBB footprint.
       animator.registerTruck(id, rig.group);
       v.animated = true;
       const { bar, fill } = makeHpBar(2.6, rig.dimensions.height + 0.6, team);
@@ -711,10 +697,10 @@ async function boot(): Promise<void> {
     v.lastX = x;
     v.lastZ = z;
     const tNow = performance.now() * 0.001;
-    let yOff = 0;
+    let yOff = match ? getGroundHeight(match.map, x, z) : 0;
     if (v.kind === 'convoy' && alive && speed > 0.1) {
       // Subtle chassis suspension bounce + road roll while moving along the 3D highway
-      yOff = Math.abs(Math.sin(tNow * 8.5 + (v.root.id % 7))) * 0.032;
+      yOff += Math.abs(Math.sin(tNow * 8.5 + (v.root.id % 7))) * 0.032;
       v.root.rotation.z = Math.sin(tNow * 6.2 + (v.root.id % 5)) * 0.018;
       v.root.rotation.x = Math.cos(tNow * 8.5) * 0.012;
       if (Math.random() < dt * 7) {
@@ -775,6 +761,7 @@ async function boot(): Promise<void> {
       const v = ensureVisual(c.id, 'convoy', c.team, { convoyType: c.type });
       seen.add(c.id);
       v.convoy?.setState(convoyStateForHp(c.hp, c.maxHp, c.alive));
+      v.convoy?.setGunner(c.gunnerExtend ?? 0, (c.gunnerYaw ?? c.rotation) - c.rotation, c.gunnerRecoil ?? 0, !!c.alert);
       placeVisual(v, c.x, c.z, c.rotation, c.alive, c.hp, c.maxHp, dt);
     }
     for (const m of match.monsters) {
@@ -851,11 +838,33 @@ async function boot(): Promise<void> {
       if (!mesh) {
         const col = p.color ? new THREE.Color(p.color) : new THREE.Color(TEAM_HEX[p.team === 'neutral' ? 'neutral' : p.team]);
         mesh = new THREE.Mesh(projectileGeo, new THREE.MeshBasicMaterial({ color: col }));
-        mesh.scale.setScalar(Math.max(0.6, p.radius / 0.28));
+        if (p.source === 'convoy') {
+          // Bright glowing homing plasma orb with pulsing translucent outer halo
+          mesh.scale.setScalar(2.05);
+          const halo = new THREE.Mesh(
+            projectileGeo,
+            new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.38, depthWrite: false }),
+          );
+          halo.scale.setScalar(1.9);
+          mesh.add(halo);
+          const core = new THREE.Mesh(projectileGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          core.scale.setScalar(0.55);
+          mesh.add(core);
+        } else {
+          mesh.scale.setScalar(Math.max(0.6, p.radius / 0.28));
+        }
         matchRoot.add(mesh);
         projectileMeshes.set(p.id, mesh);
       }
-      mesh.position.set(p.x, p.source === 'turret' ? 2.6 : 1.1, p.z);
+      const py = p.source === 'turret' ? 2.6 : p.source === 'convoy' ? 2.35 : 1.1;
+      mesh.position.set(p.x, py, p.z);
+      if (p.source === 'convoy') {
+        const pulse = 1.95 + Math.sin(performance.now() * 0.025) * 0.22;
+        mesh.scale.setScalar(pulse);
+        if (Math.random() < dt * 22) {
+          vfx.spawnHitSpark({ x: p.x, y: py, z: p.z }, p.color || (p.team === 'blue' ? 0x38bdf8 : 0xfb7185));
+        }
+      }
     }
     for (const [id, mesh] of projectileMeshes) {
       if (!liveProj.has(id)) {

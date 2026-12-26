@@ -213,18 +213,26 @@ export async function applyStageModels(arena: ArenaHandle, models: MobaModelLoad
     }
   }
 
-  // ---- Fountains (spawn_fountain 3.5m -> ~2.5x footprint to fit the fountain pad)
+  // ---- Fountains: keep StartPadDeck visible at y=1.05m so champions stand cleanly on top;
+  // place the Meshy spawn_fountain monument directly behind the pad framing the start.
   if (fountain) {
     normalizeGeometry(fountain.geometry, 3.5);
     for (const team of ['blue', 'red'] as TeamId[]) {
       const fg = arena.group.getObjectByName('Fountain_' + team);
       if (!fg) continue;
+      const fPos = layout.fountains[team];
+      const backLen = Math.hypot(fPos.x, fPos.z) || 1;
+      const bx = (fPos.x / backLen) * 5.6;
+      const bz = (fPos.z / backLen) * 5.6;
       const model = new THREE.Mesh(fountain.geometry, fountain.material);
       model.name = 'MeshySpawnFountain';
       model.castShadow = true;
       model.receiveShadow = true;
-      model.scale.setScalar(2.5);
-      for (const child of fg.children) child.visible = false;
+      model.scale.setScalar(1.35);
+      model.position.set(bx, 0.56, bz);
+      model.rotation.y = Math.atan2(-fPos.x, -fPos.z);
+      const procShrine = fg.getObjectByName('FountainProceduralShrine');
+      if (procShrine) procShrine.visible = false;
       fg.add(model);
       fg.userData.stageModel = 'spawn_fountain';
       stats.fountains++;

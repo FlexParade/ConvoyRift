@@ -5,7 +5,8 @@ import type { LaneId, MinionState, MinionType, NexusState, TeamId, TurretState }
 import { dist, otherTeam } from './types';
 import type { TargetEntity, World } from './World';
 import { pointAlongPath } from './MapConfig';
-import { isHiddenFromEnemies, stepToward } from './ChampionController';
+import { isHiddenFromEnemies } from './ChampionController';
+import { NEXUS_COLLISION_RADIUS, TURRET_COLLISION_RADIUS, collectSolidObstacles, resolveEntityObstacles, stepTowardAvoiding } from './SolidCollision';
 
 /** A champion standing in a bush cannot be held as a mob target. */
 export function isBushHiddenChampion(world: World, e: TargetEntity | null | undefined): boolean {
@@ -31,11 +32,11 @@ export function spawnStructures(world: World): void {
   const map = world.map;
   world.turrets = map.turrets.map((t): TurretState => ({
     id: t.id, kind: 'turret', team: t.team, lane: t.lane, tier: t.tier, x: t.position.x, z: t.position.z,
-    hp: t.hp, maxHp: t.hp, ad: t.ad, range: 9.5, attackCooldown: 0, targetId: null, heatStacks: 0, alive: true, disabledFor: 0, radius: 1.6,
+    hp: t.hp, maxHp: t.hp, ad: t.ad, range: 9.5, attackCooldown: 0, targetId: null, heatStacks: 0, alive: true, disabledFor: 0, radius: TURRET_COLLISION_RADIUS,
   }));
   const mk = (team: TeamId): NexusState => {
     const p = team === 'blue' ? map.blueNexus : map.redNexus;
-    return { id: `nexus-${team}`, kind: 'nexus', team, x: p.x, z: p.z, hp: map.nexusHp, maxHp: map.nexusHp, alive: true, vulnerable: false, radius: 3 };
+    return { id: `nexus-${team}`, kind: 'nexus', team, x: p.x, z: p.z, hp: map.nexusHp, maxHp: map.nexusHp, alive: true, vulnerable: false, radius: NEXUS_COLLISION_RADIUS };
   };
   world.nexuses = [mk('blue'), mk('red')];
 }
@@ -71,30 +72,38 @@ export function spawnWave(world: World, rt: MinionTurretRuntime): void {
       const path = lanePath(world, lane.id, team);
       const types: MinionType[] = ['melee', 'melee', 'melee', 'caster', 'caster', 'caster'];
       if (siege) types.push('siege');
+      const obstacles = collectSolidObstacles(world);
+      const start = path[0];
+      const nx = path[1] ?? start;
+      let fdx = nx.x - start.x, fdz = nx.z - start.z;
+      const fl = Math.hypot(fdx, fdz) || 1;
+      fdx /= fl; fdz /= fl;
+      // Lane start pad just outside the Base Nexus crystal along the lane centerline.
+      const laneStartLead = NEXUS_COLLISION_RADIUS + 4.4;
+      const baseX = start.x + fdx * laneStartLead;
+      const baseZ = start.z + fdz * laneStartLead;
+      const laneYaw = Math.atan2(fdx, fdz);
       types.forEach((type, i) => {
         const s = MINION_STATS[type];
-        const start = path[0];
-        // Crisp formation: rows trail behind the spawn point along the lane direction.
-        const nx = path[1] ?? start;
-        let fdx = nx.x - start.x, fdz = nx.z - start.z;
-        const fl = Math.hypot(fdx, fdz) || 1;
-        fdx /= fl; fdz /= fl;
         const row = Math.floor(i / 3);
         const col = (i % 3) - 1;
         const elite = type === 'siege' || type === 'cannon';
         const bounty = elite ? LANE_MOB_BOUNTIES.elite : LANE_MOB_BOUNTIES[type];
+        const mx = baseX + fdx * (1.2 - row * 1.5) + (-fdz) * col * 1.35;
+        const mz = baseZ + fdz * (1.2 - row * 1.5) + fdx * col * 1.35;
         const m: MinionState = {
           id: world.uid('minion'), kind: 'minion', type, team, lane: lane.id,
           archetype: elite ? 'lane_elite' : 'lane_minion',
           modelKey: elite ? 'lane_elite' : type === 'caster' ? 'lane_minion_caster' : 'lane_minion',
           scale: elite ? LANE_ELITE_SCALE : 1,
           goldBounty: bounty.gold, xpBounty: bounty.xp,
-          x: start.x - fdx * row * 1.8 + (-fdz) * col * 1.3, z: start.z - fdz * row * 1.8 + fdx * col * 1.3,
-          rotation: 0, hp: s.hp * scale, maxHp: s.hp * scale, ad: s.ad * scale,
+          x: mx, z: mz,
+          rotation: laneYaw, hp: s.hp * scale, maxHp: s.hp * scale, ad: s.ad * scale,
           attackRange: s.range, attackSpeed: s.as, moveSpeed: s.speed, attackCooldown: 0, targetId: null,
           waypointIndex: 1, alive: true, radius: s.radius, lastHitBy: null,
-          vx: 0, vz: 0, groundSpeed: 0, isMoving: false, facing: 0, turnRate: 0, animTimeScale: 1, isSprinting: false, isCrouching: false, mobType: elite ? 'lane_elite' : 'lane_minion', waveNumber: rt.waveCount, spawnedAt: world.time,
+          vx: 0, vz: 0, groundSpeed: 0, isMoving: false, facing: laneYaw, turnRate: 0, animTimeScale: 1, isSprinting: false, isCrouching: false, mobType: elite ? 'lane_elite' : 'lane_minion', waveNumber: rt.waveCount, spawnedAt: world.time,
         };
+        resolveEntityObstacles(m, obstacles);
         world.minions.push(m);
       });
     }
@@ -161,14 +170,13 @@ export function updateMinions(world: World, dt: number): void {
         }
         continue;
       }
-      stepToward(m, t.x, t.z, m.moveSpeed, dt);
+      stepTowardAvoiding(world, m, t.x, t.z, m.moveSpeed, dt, t.id);
       continue;
     }
     const path = lanePath(world, m.lane, m.team);
     if (m.waypointIndex < path.length) {
       const wp = path[m.waypointIndex];
-      m.rotation = Math.atan2(wp.x - m.x, wp.z - m.z);
-      if (stepToward(m, wp.x, wp.z, m.moveSpeed, dt)) m.waypointIndex += 1;
+      if (stepTowardAvoiding(world, m, wp.x, wp.z, m.moveSpeed, dt)) m.waypointIndex += 1;
     } else {
       // At enemy base: attack nexus if vulnerable, otherwise nearest enemy structure
       const nexus = world.nexuses.find((n) => n.team !== m.team)!;

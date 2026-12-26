@@ -4,7 +4,8 @@
 import type { ChampionDef, ChampionState, LaneId, StatusEffect, StatusKind, TeamId, Vec2 } from './types';
 import { clamp, dist } from './types';
 import type { TargetEntity, World } from './World';
-import { fountainOf } from './MapConfig';
+import { championSpawnPoint, fountainOf } from './MapConfig';
+import { stepTowardAvoiding } from './SolidCollision';
 import { revealBushesAt } from './BushSystem';
 import { emptyItemBonuses, emptyPotionSlots, refreshComputedStats, updateItemTimers } from './ItemSystem';
 
@@ -282,8 +283,7 @@ export function updateChampion(world: World, c: ChampionState, dt: number): void
         return;
       }
       if (canMove) {
-        faceToward(c, t.x, t.z);
-        stepToward(c, t.x, t.z, speed, dt);
+        stepTowardAvoiding(world, c, t.x, t.z, speed, dt, t.id);
         clampToBounds(world, c);
       }
       return;
@@ -299,14 +299,13 @@ export function updateChampion(world: World, c: ChampionState, dt: number): void
         if (c.attackCooldown <= 0) performAutoAttack(world, c, t);
         return;
       }
-      if (canMove) { faceToward(c, t.x, t.z); stepToward(c, t.x, t.z, speed, dt); clampToBounds(world, c); }
+      if (canMove) { stepTowardAvoiding(world, c, t.x, t.z, speed, dt, t.id); clampToBounds(world, c); }
       return;
     }
   }
 
   if (c.moveTarget && canMove) {
-    faceToward(c, c.moveTarget.x, c.moveTarget.z);
-    if (stepToward(c, c.moveTarget.x, c.moveTarget.z, speed, dt)) {
+    if (stepTowardAvoiding(world, c, c.moveTarget.x, c.moveTarget.z, speed, dt)) {
       c.moveTarget = null;
       c.attackMoveTarget = null;
     }
@@ -315,14 +314,17 @@ export function updateChampion(world: World, c: ChampionState, dt: number): void
 }
 
 export function respawnChampion(world: World, c: ChampionState): void {
-  const f = fountainOf(world.map, c.team);
-  const idx = world.champions.filter((o) => o.team === c.team).indexOf(c);
+  const teamChamps = world.champions.filter((o) => o.team === c.team);
+  const idx = Math.max(0, teamChamps.indexOf(c));
+  const sp = championSpawnPoint(world.map, c.team, idx, teamChamps.length);
   c.alive = true;
   c.respawnTimer = 0;
   c.hp = c.maxHp;
   c.mana = c.maxMana;
-  c.x = f.x + (idx - 1) * 1.5;
-  c.z = f.z - (idx - 1) * 1.5 * (c.team === 'blue' ? 1 : -1);
+  c.x = sp.x;
+  c.z = sp.z;
+  c.rotation = Math.atan2(-sp.x, -sp.z);
+  c.facing = c.rotation;
   c.moveTarget = null;
   c.attackTargetId = null;
   c.attackMoveTarget = null;

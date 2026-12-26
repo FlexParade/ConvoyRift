@@ -349,3 +349,70 @@ export const CONVOY_STATS: Record<ConvoyType, { hp: number; speed: number; armor
 export function fountainOf(map: MapConfig, team: TeamId): Vec2 {
   return team === 'blue' ? map.blueFountain : map.redFountain;
 }
+
+/** Start pad (spawn shrine) raised platform constants (shared between simulation & renderer). */
+export const START_PAD_RADIUS = 5.0;
+export const START_PAD_RAMP = 1.6;
+export const START_PAD_HEIGHT = 1.05;
+export const BASE_PLAZA_HEIGHT = 0.56;
+export const BASE_PLATFORM_HEIGHT = 0.50;
+
+/**
+ * Ground surface height Y at world coordinate (x, z).
+ * Returns START_PAD_HEIGHT (1.05m) cleanly on top of both team start pads,
+ * smoothly ramps down to the base plaza (0.56m) / base platform (0.50m),
+ * and smoothly ramps down to 0.0m across all lanes and jungle.
+ */
+export function getGroundHeight(map: MapConfig, x: number, z: number): number {
+  const baseRadius = map.halfSize * 0.2;
+  let y = 0;
+  for (const team of ['blue', 'red'] as TeamId[]) {
+    const f = team === 'blue' ? map.blueFountain : map.redFountain;
+    const n = team === 'blue' ? map.blueNexus : map.redNexus;
+    const cx = (n.x + f.x) * 0.5;
+    const cz = (n.z + f.z) * 0.5;
+
+    // Base platform & plaza elevation
+    const dBase = Math.hypot(x - cx, z - cz);
+    let baseY = 0;
+    if (dBase <= baseRadius * 0.82) {
+      baseY = BASE_PLAZA_HEIGHT;
+    } else if (dBase <= baseRadius) {
+      baseY = BASE_PLATFORM_HEIGHT;
+    } else if (dBase < baseRadius + 1.8) {
+      const t = 1 - (dBase - baseRadius) / 1.8;
+      baseY = BASE_PLATFORM_HEIGHT * t * t * (3 - 2 * t);
+    }
+
+    // Start pad (spawn shrine) raised deck on top of the base plaza
+    const dPad = Math.hypot(x - f.x, z - f.z);
+    let padY = baseY;
+    if (dPad <= START_PAD_RADIUS) {
+      padY = START_PAD_HEIGHT;
+    } else if (dPad < START_PAD_RADIUS + START_PAD_RAMP) {
+      const t = 1 - (dPad - START_PAD_RADIUS) / START_PAD_RAMP;
+      const smooth = t * t * (3 - 2 * t);
+      padY = baseY + (START_PAD_HEIGHT - baseY) * smooth;
+    }
+    if (padY > y) y = padY;
+  }
+  return y;
+}
+
+/**
+ * Cleanly centered spawn position on top of the team's start pad.
+ * Slot 0 (the local player) spawns dead-center on the start pad; teammates fan out
+ * in a tight arc well inside START_PAD_RADIUS so every champion stands on top of the pad.
+ */
+export function championSpawnPoint(map: MapConfig, team: TeamId, slotIndex: number, teamSize: number): Vec2 {
+  const f = fountainOf(map, team);
+  if (slotIndex === 0) return { x: f.x, z: f.z };
+  // Direction facing map center from the start pad
+  const toCenterAngle = Math.atan2(-f.x, -f.z);
+  const others = Math.max(1, teamSize - 1);
+  const k = slotIndex - 1;
+  const spread = others === 1 ? 0 : ((k / (others - 1)) - 0.5) * Math.PI * 1.15;
+  const angle = toCenterAngle + Math.PI + spread; // fan neatly behind/around center on the pad
+  const r = Math.min(2.35, START_PAD_RADIUS - 1.8);
+  return { x: f.x + Math.sin(angle) * r, z: f.z + Math.cos(angle) * r };
+}

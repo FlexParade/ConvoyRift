@@ -614,25 +614,54 @@ function buildFountain(team: TeamId, pos: Vec2, radius: number): { group: THREE.
   const group = new THREE.Group();
   group.name = `Fountain_${team}`;
   group.position.set(pos.x, 0, pos.z);
-  const basin = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.55, radius * 0.62, 0.5, 24), stdMat(tc.stone));
-  basin.position.y = 0.45;
-  group.add(basin);
-  const water = new THREE.Mesh(
-    new THREE.CircleGeometry(radius * 0.48, 24),
-    new THREE.MeshStandardMaterial({ color: tc.glow, emissive: tc.primary, emissiveIntensity: 0.9, transparent: true, opacity: 0.85, roughness: 0.2 }),
+
+  // Raised circular Start Pad (top surface cleanly at y = 1.05m, radius = 5.0m)
+  // so champions spawn and stand cleanly right on top of the start pad with zero clipping.
+  const padGroup = new THREE.Group();
+  padGroup.name = 'StartPadDeck';
+  const padStep = new THREE.Mesh(new THREE.CylinderGeometry(5.05, 6.2, 0.49, 32), stdMat(tc.stone, { roughness: 0.72 }));
+  padStep.position.y = 0.56 + 0.49 * 0.5;
+  padStep.receiveShadow = true;
+  padGroup.add(padStep);
+
+  const padTop = new THREE.Mesh(
+    new THREE.CircleGeometry(4.85, 32),
+    new THREE.MeshStandardMaterial({ color: tc.stone, emissive: tc.primary, emissiveIntensity: 0.22, roughness: 0.45, metalness: 0.2 }),
   );
-  water.rotation.x = -Math.PI / 2;
-  water.position.y = 0.72;
-  group.add(water);
-  const heal = ring(radius * 0.9, radius, tc.glow, 0.55, 64);
-  heal.position.y = 0.36;
+  padTop.rotation.x = -Math.PI / 2;
+  padTop.position.y = 1.055;
+  padTop.receiveShadow = true;
+  padGroup.add(padTop);
+
+  const padRim = ring(4.45, 4.95, tc.glow, 0.9, 48);
+  padRim.position.y = 1.062;
+  padGroup.add(padRim);
+
+  const innerRune = ring(1.8, 2.05, tc.glow, 0.65, 36);
+  innerRune.position.y = 1.064;
+  padGroup.add(innerRune);
+  group.add(padGroup);
+
+  const heal = ring(radius * 0.88, radius * 0.96, tc.glow, 0.5, 64);
+  heal.position.y = 0.58;
   group.add(heal);
-  const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.6, 2.2, 8), stdMat(0x7d8288));
-  spout.position.y = 1.6;
-  group.add(spout);
-  const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 1), glowMat(tc.glow, 1.8));
-  orb.position.y = 3.2;
-  group.add(orb);
+
+  // Decorative shrine spire & floating orb placed behind the pad toward the back corner
+  // so the standing surface at the center of the start pad is completely open.
+  const backLen = Math.hypot(pos.x, pos.z) || 1;
+  const bx = (pos.x / backLen) * 5.2;
+  const bz = (pos.z / backLen) * 5.2;
+  const shrine = new THREE.Group();
+  shrine.name = 'FountainProceduralShrine';
+  shrine.position.set(bx, 0.56, bz);
+  const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.75, 2.4, 8), stdMat(0x7d8288));
+  spout.position.y = 1.2;
+  shrine.add(spout);
+  const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), glowMat(tc.glow, 1.8));
+  orb.position.y = 3.1;
+  shrine.add(orb);
+  group.add(shrine);
+
   shadowify(group);
   let t = 0;
   return {
@@ -640,8 +669,9 @@ function buildFountain(team: TeamId, pos: Vec2, radius: number): { group: THREE.
     update: (dt) => {
       t += dt;
       orb.rotation.y += dt;
-      orb.position.y = 3.2 + Math.sin(t * 1.6) * 0.15;
+      orb.position.y = 3.1 + Math.sin(t * 1.6) * 0.15;
       heal.rotation.z += dt * 0.4;
+      innerRune.rotation.z -= dt * 0.35;
     },
   };
 }
