@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "sampleRate": 44100,
+  "bitDepth": 16,
+  "peakDbFS": -1.2,
+  "baseUrl": "/assets/audio/",
+  "sounds": {
+    "auto_attack_hit": {
+      "ogg": "auto_attack_hit.ogg",
+      "wav": "auto_attack_hit.wav",
+      "duration": 0.3,
+      "loop": false,
+      "defaultVolume": 0.48,
+      "cooldown": 0.055,
+      "channels": 1
+    },
+    "weapon_swing": {
+      "ogg": "weapon_swing.ogg",
+      "wav": "weapon_swing.wav",
+      "duration": 0.34,
+      "loop": false,
+      "defaultVolume": 0.36,
+      "cooldown": 0.055,
+      "channels": 1
+    },
+    "spell_cast_q": {
+      "ogg": "spell_cast_q.ogg",
+      "wav": "spell_cast_q.wav",
+      "duration": 0.65,
+      "loop": false,
+      "defaultVolume": 0.48,
+      "cooldown": 0.08,
+      "channels": 1
+    },
+    "spell_cast_w": {
+      "ogg": "spell_cast_w.ogg",
+      "wav": "spell_cast_w.wav",
+      "duration": 0.95,
+      "loop": false,
+      "defaultVolume": 0.43,
+      "cooldown": 0.08,
+      "channels": 1
+    },
+    "spell_cast_e": {
+      "ogg": "spell_cast_e.ogg",
+      "wav": "spell_cast_e.wav",
+      "duration": 0.58,
+      "loop": false,
+      "defaultVolume": 0.45,
+      "cooldown": 0.08,
+      "channels": 1
+    },
+    "spell_cast_r": {
+      "ogg": "spell_cast_r.ogg",
+      "wav": "spell_cast_r.wav",
+      "duration": 1.65,
+      "loop": false,
+      "defaultVolume": 0.62,
+      "cooldown": 0.15,
+      "channels": 1
+    },
+    "turret_shot": {
+      "ogg": "turret_shot.ogg",
+      "wav": "turret_shot.wav",
+      "duration": 0.72,
+      "loop": false,
+      "defaultVolume": 0.48,
+      "cooldown": 0.1,
+      "channels": 1
+    },
+    "jungle_spawn_roar": {
+      "ogg": "jungle_spawn_roar.ogg",
+      "wav": "jungle_spawn_roar.wav",
+      "duration": 1.85,
+      "loop": false,
+      "defaultVolume": 0.6,
+      "cooldown": 0.6,
+      "channels": 1
+    },
+    "truck_explosion": {
+      "ogg": "truck_explosion.ogg",
+      "wav": "truck_explosion.wav",
+      "duration": 2.5,
+      "loop": false,
+      "defaultVolume": 0.72,
+      "cooldown": 0.18,
+      "channels": 1
+    },
+    "announcer_kill": {
+      "ogg": "announcer_kill.ogg",
+      "wav": "announcer_kill.wav",
+      "duration": 0.95,
+      "loop": false,
+      "defaultVolume": 0.52,
+      "cooldown": 0.25,
+      "channels": 1
+    },
+    "announcer_objective": {
+      "ogg": "announcer_objective.ogg",
+      "wav": "announcer_objective.wav",
+      "duration": 1.9,
+      "loop": false,
+      "defaultVolume": 0.58,
+      "cooldown": 0.6,
+      "channels": 1
+    },
+    "announcer_victory": {
+      "ogg": "announcer_victory.ogg",
+      "wav": "announcer_victory.wav",
+      "duration": 2.4,
+      "loop": false,
+      "defaultVolume": 0.62,
+      "cooldown": 1.0,
+      "channels": 1
+    },
+    "announcer_defeat": {
+      "ogg": "announcer_defeat.ogg",
+      "wav": "announcer_defeat.wav",
+      "duration": 2.3,
+      "loop": false,
+      "defaultVolume": 0.62,
+      "cooldown": 1.0,
+      "channels": 1
+    },
+    "battle_music_loop": {
+      "ogg": "battle_music_loop.ogg",
+      "wav": "battle_music_loop.wav",
+      "duration": 14.545465,
+      "loop": true,
+      "defaultVolume": 0.32,
+      "cooldown": 0.0,
+      "channels": 2,
+      "bpm": 132,
+      "bars": 8
+    }
+  }
+}
