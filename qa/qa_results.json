@@ -1,0 +1,5879 @@
+{
+  "startedAt": "2026-12-26T10:49:27.325Z",
+  "checks": {
+    "mode buttons": {
+      "pass": true,
+      "detail": [
+        "2v2",
+        "3v3",
+        "5v5"
+      ]
+    },
+    "screenshot 01_mode_select.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "15 champions selectable and unique": {
+      "pass": true,
+      "detail": {
+        "champions": 15,
+        "selected": 15,
+        "uniqueNames": 15,
+        "uniqueWeapons": 15,
+        "abilities": 60,
+        "uniqueAbilities": 60,
+        "uniqueWeaponStyles": 15,
+        "mismatches": []
+      }
+    },
+    "all 15 champions abilities (supplemental simulation)": {
+      "pass": true,
+      "detail": {
+        "successful": 60,
+        "total": 60,
+        "failures": []
+      }
+    },
+    "screenshot 01_champion_select.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "2v2 lanes and teams": {
+      "pass": true,
+      "detail": {
+        "lanes": [
+          "top",
+          "mid",
+          "bot"
+        ],
+        "renderedTurretLanes": [
+          "top",
+          "mid",
+          "bot"
+        ],
+        "blue": 2,
+        "red": 2,
+        "player": "kaelen"
+      }
+    },
+    "2v2 right-click movement": {
+      "pass": true,
+      "detail": {
+        "distance": 2.8,
+        "moveTarget": {
+          "x": -47.50000152582975,
+          "z": 47.49999995148223
+        }
+      }
+    },
+    "2v2 ability Q": {
+      "pass": true,
+      "detail": {
+        "cooldown": 5.4,
+        "hudCooldown": "5.4",
+        "events": [
+          "ability_cast:Kaelen casts Sunfire Cleave"
+        ],
+        "repeat": [
+          {
+            "type": "ability_failed",
+            "message": "cooldown"
+          }
+        ]
+      }
+    },
+    "2v2 ability W": {
+      "pass": true,
+      "detail": {
+        "cooldown": 10.9,
+        "hudCooldown": "11",
+        "events": [
+          "ability_cast:Kaelen casts Radiant Aegis"
+        ],
+        "repeat": [
+          {
+            "type": "ability_failed",
+            "message": "cooldown"
+          }
+        ]
+      }
+    },
+    "2v2 ability R": {
+      "pass": true,
+      "detail": {
+        "cooldown": 54.9,
+        "hudCooldown": "55",
+        "events": [
+          "ability_cast:Kaelen casts Supernova Descent"
+        ],
+        "repeat": [
+          {
+            "type": "ability_failed",
+            "message": "cooldown"
+          }
+        ]
+      }
+    },
+    "2v2 ability E": {
+      "pass": true,
+      "detail": {
+        "cooldown": 8.4,
+        "hudCooldown": "8.4",
+        "events": [
+          "ability_cast:Kaelen casts Blazing Cyclone"
+        ],
+        "repeat": [
+          {
+            "type": "ability_failed",
+            "message": "cooldown"
+          }
+        ]
+      }
+    },
+    "2v2 HUD": {
+      "pass": false,
+      "detail": {
+        "visible": false,
+        "minimap": true,
+        "mode": "2v2 · Skirmish",
+        "hp": "680 / 680",
+        "mana": "320 / 320",
+        "skills": [
+          "Q",
+          "W",
+          "E",
+          "R"
+        ]
+      }
+    },
+    "screenshot 02_mode_2v2.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "3v3 lanes and teams": {
+      "pass": true,
+      "detail": {
+        "lanes": [
+          "top",
+          "mid",
+          "bot"
+        ],
+        "renderedTurretLanes": [
+          "top",
+          "mid",
+          "bot"
+        ],
+        "blue": 3,
+        "red": 3,
+        "player": "sera"
+      }
+    },
+    "3v3 right-click movement": {
+      "pass": true,
+      "detail": {
+        "distance": 3.3,
+        "moveTarget": {
+          "x": -61.30000152582975,
+          "z": 61.299999951482214
+        }
+      }
+    },
+    "3v3 ability Q": {
+      "pass": true,
+      "detail": {
+        "cooldown": 4.5,
+        "hudCooldown": "",
+        "events": [
+          "ability_cast:Sera casts Comet Lance"
+        ],
+        "repeat": [
+          {
+            "type": "ability_failed",
+            "message": "cooldown"
+          }
+        ]
+      }
+    },
+    "3v3 ability W": {
+      "pass": true,
+      "detail": {
+        "cooldown": 10.5,
+        "hudCooldown": "",
+        "events": [
+          "ability_cast:Sera casts Constellation Snare"
+        ],
+        "repeat": [
+          {
+            "type": "ability_failed",
+            "message": "cooldown"
+          }
+        ]
+      }
+    },
+    "3v3 ability R": {
+      "pass": true,
+      "detail": {
+        "cooldown": 60,
+        "hudCooldown": "",
+        "events": [
+          "ability_cast:Sera casts Starfall Barrage"
+        ],
+        "repeat": [
+          {
+            "type": "ability_failed",
+            "message": "cooldown"
+          }
+        ]
+      }
+    },
+    "3v3 ability E": {
+      "pass": true,
+      "detail": {
+        "cooldown": 9,
+        "hudCooldown": "",
+        "events": [
+          "ability_cast:Sera casts Prism Orbit"
+        ],
+        "repeat": [
+          {
+            "type": "ability_failed",
+            "message": "cooldown"
+          }
+        ]
+      }
+    },
+    "3v3 camera and minimap": {
+      "pass": true,
+      "detail": {
+        "initial": {
+          "x": -63.96654798945108,
+          "z": 63.96654725471797,
+          "zoom": 1,
+          "locked": true
+        },
+        "afterArrow": {
+          "x": -55.566547989451074,
+          "z": 63.96654725471797,
+          "zoom": 1,
+          "locked": false
+        },
+        "afterWheelZoom": 1.2638376138239586,
+        "afterMinimap": {
+          "x": 0,
+          "z": 0,
+          "locked": false
+        },
+        "minimap": {
+          "width": 200,
+          "height": 200,
+          "sampledColors": 238,
+          "error": null
+        }
+      }
+    },
+    "3v3 HUD": {
+      "pass": false,
+      "detail": {
+        "visible": false,
+        "minimap": true,
+        "mode": "3v3 · Clash",
+        "hp": "530 / 530",
+        "mana": "480 / 480",
+        "skills": [
+          "Q",
+          "W",
+          "E",
+          "R"
+        ]
+      }
+    },
+    "screenshot 03_mode_3v3.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "5v5 lanes and teams": {
+      "pass": true,
+      "detail": {
+        "lanes": [
+          "top",
+          "upper-mid",
+          "lower-mid",
+          "bot"
+        ],
+        "renderedTurretLanes": [
+          "top",
+          "upper-mid",
+          "lower-mid",
+          "bot"
+        ],
+        "blue": 5,
+        "red": 5,
+        "player": "jettrix"
+      }
+    },
+    "5v5 right-click movement": {
+      "pass": true,
+      "detail": {
+        "distance": 2.85,
+        "moveTarget": {
+          "x": -84.60000152582974,
+          "z": 84.59999995148223
+        }
+      }
+    },
+    "5v5 ability Q": {
+      "pass": true,
+      "detail": {
+        "cooldown": 5.5,
+        "hudCooldown": "",
+        "events": [
+          "ability_cast:Jettrix casts Rail Piercer"
+        ],
+        "repeat": [
+          {
+            "type": "ability_failed",
+            "message": "cooldown"
+          }
+        ]
+      }
+    },
+    "5v5 ability W": {
+      "pass": true,
+      "detail": {
+        "cooldown": 11,
+        "hudCooldown": "",
+        "events": [
+          "ability_cast:Jettrix casts Overclock Thrusters"
+        ],
+        "repeat": [
+          {
+            "type": "ability_failed",
+            "message": "cooldown"
+          }
+        ]
+      }
+    },
+    "5v5 ability R": {
+      "pass": true,
+      "detail": {
+        "cooldown": 60,
+        "hudCooldown": "",
+        "events": [
+          "ability_cast:Jettrix casts Ion Cannon Lock"
+        ],
+        "repeat": [
+          {
+            "type": "ability_failed",
+            "message": "cooldown"
+          }
+        ]
+      }
+    },
+    "5v5 ability E": {
+      "pass": true,
+      "detail": {
+        "cooldown": 9.5,
+        "hudCooldown": "",
+        "events": [
+          "ability_cast:Jettrix casts Recoil Vault"
+        ],
+        "repeat": [
+          {
+            "type": "ability_failed",
+            "message": "cooldown"
+          }
+        ]
+      }
+    },
+    "5v5 HUD": {
+      "pass": false,
+      "detail": {
+        "visible": false,
+        "minimap": true,
+        "mode": "5v5 · Rift",
+        "hp": "540 / 540",
+        "mana": "350 / 350",
+        "skills": [
+          "Q",
+          "W",
+          "E",
+          "R"
+        ]
+      }
+    },
+    "screenshot 04_mode_5v5.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "screenshot 06_map_edge.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "screenshot 05a_monster_spawn.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "screenshot 05_convoy_siege.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "screenshot 05b_convoy_destroyed.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "forest monsters spawn in jungle": {
+      "pass": true,
+      "detail": {
+        "count": 4,
+        "firstSpawn": 33,
+        "visible": 2
+      }
+    },
+    "forest monsters march to mid lane": {
+      "pass": true,
+      "detail": {
+        "reached": 4,
+        "total": 4,
+        "first": 44.33
+      }
+    },
+    "forest monsters damage and destroy convoy": {
+      "pass": true,
+      "detail": {
+        "hits": 24,
+        "monsterDamage": 825.2,
+        "destroyed": [
+          {
+            "time": 48.93,
+            "target": "convoy-166",
+            "team": "blue"
+          }
+        ],
+        "convoys": [
+          {
+            "id": "convoy-166",
+            "team": "blue",
+            "lane": "mid",
+            "type": "supply",
+            "maxHp": 1400,
+            "hp": 0,
+            "alive": false,
+            "spawnedAt": 30.00000000000065,
+            "x": -45.6,
+            "z": 45.6,
+            "destroyedAt": 48.93333333333312
+          },
+          {
+            "id": "convoy-167",
+            "team": "red",
+            "lane": "mid",
+            "type": "supply",
+            "maxHp": 1400,
+            "hp": 1400,
+            "alive": true,
+            "spawnedAt": 30.00000000000065,
+            "x": 45.6,
+            "z": -45.6
+          }
+        ]
+      }
+    },
+    "zero console and page errors": {
+      "pass": true,
+      "detail": {
+        "consoleErrors": 0,
+        "browserLogErrors": 150,
+        "pageErrors": 0,
+        "httpErrors": 150,
+        "notFound": 150,
+        "modelProbe404": 150,
+        "otherHttpErrors": 0,
+        "failedRequests": 0,
+        "canceledRequests": 0
+      }
+    },
+    "zero HTTP and network errors": {
+      "pass": false,
+      "detail": {
+        "consoleErrors": 0,
+        "browserLogErrors": 150,
+        "pageErrors": 0,
+        "httpErrors": 150,
+        "notFound": 150,
+        "modelProbe404": 150,
+        "otherHttpErrors": 0,
+        "failedRequests": 0,
+        "canceledRequests": 0
+      }
+    }
+  },
+  "modes": {
+    "2v2": {
+      "initial": {
+        "mode": "2v2",
+        "player": "kaelen",
+        "lanes": [
+          {
+            "id": "top",
+            "name": "Top Lane",
+            "waypoints": [
+              {
+                "x": -45.6,
+                "z": 45.6
+              },
+              {
+                "x": -50.4,
+                "z": 18
+              },
+              {
+                "x": -50.4,
+                "z": -50.4
+              },
+              {
+                "x": -18,
+                "z": -50.4
+              },
+              {
+                "x": 45.6,
+                "z": -45.6
+              }
+            ]
+          },
+          {
+            "id": "mid",
+            "name": "Mid Highway",
+            "waypoints": [
+              {
+                "x": -45.6,
+                "z": 45.6
+              },
+              {
+                "x": 0,
+                "z": 0
+              },
+              {
+                "x": 45.6,
+                "z": -45.6
+              }
+            ]
+          },
+          {
+            "id": "bot",
+            "name": "Bot Lane",
+            "waypoints": [
+              {
+                "x": -45.6,
+                "z": 45.6
+              },
+              {
+                "x": -18,
+                "z": 50.4
+              },
+              {
+                "x": 50.4,
+                "z": 50.4
+              },
+              {
+                "x": 50.4,
+                "z": -18
+              },
+              {
+                "x": 45.6,
+                "z": -45.6
+              }
+            ]
+          }
+        ],
+        "turretLanes": [
+          "top",
+          "mid",
+          "bot"
+        ],
+        "arena": true,
+        "blue": 2,
+        "red": 2,
+        "champions": [
+          {
+            "id": "blue-0",
+            "championId": "kaelen",
+            "team": "blue",
+            "isPlayer": true,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#2f7dff": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "blue-1",
+            "championId": "bramwell",
+            "team": "blue",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#2f7dff": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "red-0",
+            "championId": "jettrix",
+            "team": "red",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#e23b3b": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "red-1",
+            "championId": "nyxia",
+            "team": "red",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#e23b3b": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          }
+        ],
+        "hud": {
+          "visible": false,
+          "minimap": true,
+          "mode": "2v2 · Skirmish",
+          "hp": "680 / 680",
+          "mana": "320 / 320",
+          "skills": [
+            "Q",
+            "W",
+            "E",
+            "R"
+          ]
+        }
+      },
+      "movement": {
+        "before": {
+          "x": -52.5,
+          "z": 52.5,
+          "time": 1.0666666666666667
+        },
+        "destination": {
+          "sx": 737.2216483742684,
+          "sy": 280.36068798507233,
+          "x": -47.5,
+          "z": 47.5
+        },
+        "ordered": {
+          "moveTarget": {
+            "x": -47.50000152582975,
+            "z": 47.49999995148223
+          },
+          "attackTargetId": null
+        },
+        "after": {
+          "x": -50.52010132438262,
+          "z": 50.52010070097271,
+          "time": 1.7666666666666688
+        },
+        "distance": 2.8
+      },
+      "abilities": {
+        "Q": {
+          "pass": true,
+          "pre": {
+            "cooldown": 0,
+            "mana": 320
+          },
+          "cooldown": 5.4,
+          "mana": 284.9800000000001,
+          "events": [
+            {
+              "type": "ability_cast",
+              "time": 2.066666666666669,
+              "sourceId": "blue-0",
+              "team": "blue",
+              "championId": "kaelen",
+              "slot": "Q",
+              "abilityId": "kaelen_q",
+              "x": -50.52010132438262,
+              "z": 50.52010070097271,
+              "color": "#f59e0b",
+              "message": "Kaelen casts Sunfire Cleave",
+              "data": {
+                "targeting": "cone",
+                "targetX": -47.52010183964576,
+                "targetZ": 47.52010064526615,
+                "ultimate": false
+              }
+            }
+          ],
+          "hudCooldown": "5.4",
+          "hudClass": "cr-skill",
+          "repeat": [
+            {
+              "type": "ability_failed",
+              "message": "cooldown"
+            }
+          ]
+        },
+        "W": {
+          "pass": true,
+          "pre": {
+            "cooldown": 0,
+            "mana": 299.92
+          },
+          "cooldown": 10.9,
+          "mana": 254.9000000000003,
+          "events": [
+            {
+              "type": "ability_cast",
+              "time": 2.4666666666666677,
+              "sourceId": "blue-0",
+              "team": "blue",
+              "championId": "kaelen",
+              "slot": "W",
+              "abilityId": "kaelen_w",
+              "x": -50.52010132438262,
+              "z": 50.52010070097271,
+              "color": "#fde047",
+              "message": "Kaelen casts Radiant Aegis",
+              "data": {
+                "targeting": "self",
+                "targetX": -47.52010183964576,
+                "targetZ": 47.52010064526615,
+                "ultimate": false
+              }
+            }
+          ],
+          "hudCooldown": "11",
+          "hudClass": "cr-skill",
+          "repeat": [
+            {
+              "type": "ability_failed",
+              "message": "cooldown"
+            }
+          ]
+        },
+        "R": {
+          "pass": true,
+          "pre": {
+            "cooldown": 0,
+            "mana": 269.84
+          },
+          "cooldown": 54.900000000000006,
+          "mana": 174.82000000000048,
+          "events": [
+            {
+              "type": "ability_cast",
+              "time": 2.8666666666666663,
+              "sourceId": "blue-0",
+              "team": "blue",
+              "championId": "kaelen",
+              "slot": "R",
+              "abilityId": "kaelen_r",
+              "x": -50.52010132438262,
+              "z": 50.52010070097271,
+              "color": "#facc15",
+              "message": "Kaelen casts Supernova Descent",
+              "data": {
+                "targeting": "ground",
+                "targetX": -47.52010183964576,
+                "targetZ": 47.52010064526615,
+                "ultimate": true
+              }
+            }
+          ],
+          "hudCooldown": "55",
+          "hudClass": "cr-skill",
+          "repeat": [
+            {
+              "type": "ability_failed",
+              "message": "cooldown"
+            }
+          ]
+        },
+        "E": {
+          "pass": true,
+          "pre": {
+            "cooldown": 0,
+            "mana": 189.76
+          },
+          "cooldown": 8.4,
+          "mana": 144.94000000000045,
+          "events": [
+            {
+              "type": "ability_cast",
+              "time": 3.266666666666665,
+              "sourceId": "blue-0",
+              "team": "blue",
+              "championId": "kaelen",
+              "slot": "E",
+              "abilityId": "kaelen_e",
+              "x": -45.21680097015427,
+              "z": 45.216799337402904,
+              "color": "#fb923c",
+              "message": "Kaelen casts Blazing Cyclone",
+              "data": {
+                "targeting": "dash",
+                "targetX": -47.52010183964576,
+                "targetZ": 47.52010064526615,
+                "ultimate": false
+              }
+            }
+          ],
+          "hudCooldown": "8.4",
+          "hudClass": "cr-skill",
+          "repeat": [
+            {
+              "type": "ability_failed",
+              "message": "cooldown"
+            }
+          ]
+        }
+      },
+      "performance": {
+        "fps": 3.59,
+        "renderedFps": 3.98,
+        "averageFrameMs": 278.88,
+        "p95FrameMs": 333.4,
+        "frames": 9,
+        "gameSeconds": 0.97,
+        "wallSeconds": 2.51,
+        "drawCalls": 488,
+        "maxDrawCalls": 488,
+        "triangles": 88716,
+        "geometries": 335,
+        "textures": 3,
+        "minions": 36,
+        "webgl2": true,
+        "contextLost": false,
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      }
+    },
+    "3v3": {
+      "initial": {
+        "mode": "3v3",
+        "player": "sera",
+        "lanes": [
+          {
+            "id": "top",
+            "name": "Top Lane",
+            "waypoints": [
+              {
+                "x": -57,
+                "z": 57
+              },
+              {
+                "x": -63,
+                "z": 22.5
+              },
+              {
+                "x": -63,
+                "z": -63
+              },
+              {
+                "x": -22.5,
+                "z": -63
+              },
+              {
+                "x": 57,
+                "z": -57
+              }
+            ]
+          },
+          {
+            "id": "mid",
+            "name": "Mid Highway",
+            "waypoints": [
+              {
+                "x": -57,
+                "z": 57
+              },
+              {
+                "x": 0,
+                "z": 0
+              },
+              {
+                "x": 57,
+                "z": -57
+              }
+            ]
+          },
+          {
+            "id": "bot",
+            "name": "Bot Lane",
+            "waypoints": [
+              {
+                "x": -57,
+                "z": 57
+              },
+              {
+                "x": -22.5,
+                "z": 63
+              },
+              {
+                "x": 63,
+                "z": 63
+              },
+              {
+                "x": 63,
+                "z": -22.5
+              },
+              {
+                "x": 57,
+                "z": -57
+              }
+            ]
+          }
+        ],
+        "turretLanes": [
+          "top",
+          "mid",
+          "bot"
+        ],
+        "arena": true,
+        "blue": 3,
+        "red": 3,
+        "champions": [
+          {
+            "id": "blue-0",
+            "championId": "sera",
+            "team": "blue",
+            "isPlayer": true,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#2f7dff": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "blue-1",
+            "championId": "vespera",
+            "team": "blue",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#2f7dff": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "blue-2",
+            "championId": "jettrix",
+            "team": "blue",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#2f7dff": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "red-0",
+            "championId": "jettrix",
+            "team": "red",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#e23b3b": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "red-1",
+            "championId": "nyxia",
+            "team": "red",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#e23b3b": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "red-2",
+            "championId": "taliah",
+            "team": "red",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#e23b3b": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          }
+        ],
+        "hud": {
+          "visible": false,
+          "minimap": true,
+          "mode": "3v3 · Clash",
+          "hp": "530 / 530",
+          "mana": "480 / 480",
+          "skills": [
+            "Q",
+            "W",
+            "E",
+            "R"
+          ]
+        }
+      },
+      "movement": {
+        "before": {
+          "x": -66.3,
+          "z": 66.3,
+          "time": 0.9999999999999999
+        },
+        "destination": {
+          "sx": 737.2216483742682,
+          "sy": 280.3606879850724,
+          "x": -61.3,
+          "z": 61.3
+        },
+        "ordered": {
+          "moveTarget": {
+            "x": -61.30000152582975,
+            "z": 61.299999951482214
+          },
+          "attackTargetId": null
+        },
+        "after": {
+          "x": -63.96654798945108,
+          "z": 63.96654725471797,
+          "time": 1.8000000000000023
+        },
+        "distance": 3.3
+      },
+      "abilities": {
+        "Q": {
+          "pass": true,
+          "pre": {
+            "cooldown": 0,
+            "mana": 480
+          },
+          "cooldown": 4.5,
+          "mana": 435,
+          "events": [
+            {
+              "type": "ability_cast",
+              "time": 2.1000000000000023,
+              "sourceId": "blue-0",
+              "team": "blue",
+              "championId": "sera",
+              "slot": "Q",
+              "abilityId": "sera_q",
+              "x": -63.96654798945108,
+              "z": 63.96654725471797,
+              "color": "#38bdf8",
+              "message": "Sera casts Comet Lance",
+              "data": {
+                "targeting": "skillshot",
+                "targetX": -60.96654850471422,
+                "targetZ": 60.96654719901141,
+                "ultimate": false
+              }
+            }
+          ],
+          "hudCooldown": "",
+          "hudClass": "cr-skill",
+          "repeat": [
+            {
+              "type": "ability_failed",
+              "message": "cooldown"
+            }
+          ]
+        },
+        "W": {
+          "pass": true,
+          "pre": {
+            "cooldown": 0,
+            "mana": 457.14
+          },
+          "cooldown": 10.5,
+          "mana": 397.1399999999998,
+          "events": [
+            {
+              "type": "ability_cast",
+              "time": 2.4000000000000012,
+              "sourceId": "blue-0",
+              "team": "blue",
+              "championId": "sera",
+              "slot": "W",
+              "abilityId": "sera_w",
+              "x": -63.96654798945108,
+              "z": 63.96654725471797,
+              "color": "#818cf8",
+              "message": "Sera casts Constellation Snare",
+              "data": {
+                "targeting": "ground",
+                "targetX": -60.96654850471422,
+                "targetZ": 60.96654719901141,
+                "ultimate": false
+              }
+            }
+          ],
+          "hudCooldown": "",
+          "hudClass": "cr-skill",
+          "repeat": [
+            {
+              "type": "ability_failed",
+              "message": "cooldown"
+            }
+          ]
+        },
+        "R": {
+          "pass": true,
+          "pre": {
+            "cooldown": 0,
+            "mana": 421.74
+          },
+          "cooldown": 60,
+          "mana": 311.7399999999996,
+          "events": [
+            {
+              "type": "ability_cast",
+              "time": 2.7333333333333334,
+              "sourceId": "blue-0",
+              "team": "blue",
+              "championId": "sera",
+              "slot": "R",
+              "abilityId": "sera_r",
+              "x": -63.96654798945108,
+              "z": 63.96654725471797,
+              "color": "#bae6fd",
+              "message": "Sera casts Starfall Barrage",
+              "data": {
+                "targeting": "ground",
+                "targetX": -60.96654850471422,
+                "targetZ": 60.96654719901141,
+                "ultimate": true
+              }
+            }
+          ],
+          "hudCooldown": "",
+          "hudClass": "cr-skill",
+          "repeat": [
+            {
+              "type": "ability_failed",
+              "message": "cooldown"
+            }
+          ]
+        },
+        "E": {
+          "pass": true,
+          "pre": {
+            "cooldown": 0,
+            "mana": 333.88
+          },
+          "cooldown": 9,
+          "mana": 278.8799999999994,
+          "events": [
+            {
+              "type": "ability_cast",
+              "time": 3.0333333333333323,
+              "sourceId": "blue-0",
+              "team": "blue",
+              "championId": "sera",
+              "slot": "E",
+              "abilityId": "sera_e",
+              "x": -63.96654798945108,
+              "z": 63.96654725471797,
+              "color": "#7dd3fc",
+              "message": "Sera casts Prism Orbit",
+              "data": {
+                "targeting": "self",
+                "targetX": -60.96654850471422,
+                "targetZ": 60.96654719901141,
+                "ultimate": false
+              }
+            }
+          ],
+          "hudCooldown": "",
+          "hudClass": "cr-skill",
+          "repeat": [
+            {
+              "type": "ability_failed",
+              "message": "cooldown"
+            }
+          ]
+        }
+      },
+      "camera": {
+        "initial": {
+          "x": -63.96654798945108,
+          "z": 63.96654725471797,
+          "zoom": 1,
+          "locked": true
+        },
+        "afterArrow": {
+          "x": -55.566547989451074,
+          "z": 63.96654725471797,
+          "zoom": 1,
+          "locked": false
+        },
+        "afterWheelZoom": 1.2638376138239586,
+        "afterMinimap": {
+          "x": 0,
+          "z": 0,
+          "locked": false
+        },
+        "minimap": {
+          "width": 200,
+          "height": 200,
+          "sampledColors": 238,
+          "error": null
+        }
+      },
+      "performance": {
+        "fps": 3.51,
+        "renderedFps": 3.9,
+        "averageFrameMs": 284.82,
+        "p95FrameMs": 400,
+        "frames": 9,
+        "gameSeconds": 1,
+        "wallSeconds": 2.56,
+        "drawCalls": 448,
+        "maxDrawCalls": 449,
+        "triangles": 124383,
+        "geometries": 482,
+        "textures": 3,
+        "minions": 36,
+        "webgl2": true,
+        "contextLost": false,
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      }
+    },
+    "5v5": {
+      "initial": {
+        "mode": "5v5",
+        "player": "jettrix",
+        "lanes": [
+          {
+            "id": "top",
+            "name": "Top Lane",
+            "waypoints": [
+              {
+                "x": -76,
+                "z": 76
+              },
+              {
+                "x": -84,
+                "z": 30
+              },
+              {
+                "x": -84,
+                "z": -84
+              },
+              {
+                "x": -30,
+                "z": -84
+              },
+              {
+                "x": 76,
+                "z": -76
+              }
+            ]
+          },
+          {
+            "id": "upper-mid",
+            "name": "Upper-Mid Highway",
+            "waypoints": [
+              {
+                "x": -76,
+                "z": 76
+              },
+              {
+                "x": -16,
+                "z": -16
+              },
+              {
+                "x": 76,
+                "z": -76
+              }
+            ]
+          },
+          {
+            "id": "lower-mid",
+            "name": "Lower-Mid Highway",
+            "waypoints": [
+              {
+                "x": -76,
+                "z": 76
+              },
+              {
+                "x": 16,
+                "z": 16
+              },
+              {
+                "x": 76,
+                "z": -76
+              }
+            ]
+          },
+          {
+            "id": "bot",
+            "name": "Bot Lane",
+            "waypoints": [
+              {
+                "x": -76,
+                "z": 76
+              },
+              {
+                "x": -30,
+                "z": 84
+              },
+              {
+                "x": 84,
+                "z": 84
+              },
+              {
+                "x": 84,
+                "z": -30
+              },
+              {
+                "x": 76,
+                "z": -76
+              }
+            ]
+          }
+        ],
+        "turretLanes": [
+          "top",
+          "upper-mid",
+          "lower-mid",
+          "bot"
+        ],
+        "arena": true,
+        "blue": 5,
+        "red": 5,
+        "champions": [
+          {
+            "id": "blue-0",
+            "championId": "jettrix",
+            "team": "blue",
+            "isPlayer": true,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#2f7dff": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "blue-1",
+            "championId": "vespera",
+            "team": "blue",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#2f7dff": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "blue-2",
+            "championId": "sera",
+            "team": "blue",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#2f7dff": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "blue-3",
+            "championId": "nyxia",
+            "team": "blue",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#2f7dff": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "blue-4",
+            "championId": "taliah",
+            "team": "blue",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#2f7dff": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "red-0",
+            "championId": "jettrix",
+            "team": "red",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#e23b3b": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "red-1",
+            "championId": "nyxia",
+            "team": "red",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#e23b3b": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "red-2",
+            "championId": "taliah",
+            "team": "red",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#e23b3b": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "red-3",
+            "championId": "lyra",
+            "team": "red",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#e23b3b": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          },
+          {
+            "id": "red-4",
+            "championId": "korr",
+            "team": "red",
+            "isPlayer": false,
+            "visible": true,
+            "meshes": 7,
+            "fallback": false,
+            "colors": {
+              "#2a2f3a": 1,
+              "#e23b3b": 3,
+              "#e8c39e": 1,
+              "#8d97a8": 2
+            },
+            "geometries": [
+              "CylinderGeometry",
+              "CapsuleGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "SphereGeometry",
+              "BoxGeometry",
+              "RingGeometry"
+            ]
+          }
+        ],
+        "hud": {
+          "visible": false,
+          "minimap": true,
+          "mode": "5v5 · Rift",
+          "hp": "540 / 540",
+          "mana": "350 / 350",
+          "skills": [
+            "Q",
+            "W",
+            "E",
+            "R"
+          ]
+        }
+      },
+      "movement": {
+        "before": {
+          "x": -89.6,
+          "z": 89.6,
+          "time": 0.9999999999999999
+        },
+        "destination": {
+          "sx": 737.2216483742687,
+          "sy": 280.36068798507245,
+          "x": -84.6,
+          "z": 84.6
+        },
+        "ordered": {
+          "moveTarget": {
+            "x": -84.60000152582974,
+            "z": 84.59999995148223
+          },
+          "attackTargetId": null
+        },
+        "after": {
+          "x": -87.58474599088954,
+          "z": 87.58474535634731,
+          "time": 1.700000000000002
+        },
+        "distance": 2.85
+      },
+      "abilities": {
+        "Q": {
+          "pass": true,
+          "pre": {
+            "cooldown": 0,
+            "mana": 350
+          },
+          "cooldown": 5.5,
+          "mana": 305,
+          "events": [
+            {
+              "type": "ability_cast",
+              "time": 2.0000000000000027,
+              "sourceId": "blue-0",
+              "team": "blue",
+              "championId": "jettrix",
+              "slot": "Q",
+              "abilityId": "jettrix_q",
+              "x": -87.58474599088954,
+              "z": 87.58474535634731,
+              "color": "#a3e635",
+              "message": "Jettrix casts Rail Piercer",
+              "data": {
+                "targeting": "skillshot",
+                "targetX": -84.58474650615268,
+                "targetZ": 84.58474530064075,
+                "ultimate": false
+              }
+            }
+          ],
+          "hudCooldown": "",
+          "hudClass": "cr-skill",
+          "repeat": [
+            {
+              "type": "ability_failed",
+              "message": "cooldown"
+            }
+          ]
+        },
+        "W": {
+          "pass": true,
+          "pre": {
+            "cooldown": 0,
+            "mana": 321.29
+          },
+          "cooldown": 11,
+          "mana": 281.29,
+          "events": [
+            {
+              "type": "ability_cast",
+              "time": 2.3000000000000016,
+              "sourceId": "blue-0",
+              "team": "blue",
+              "championId": "jettrix",
+              "slot": "W",
+              "abilityId": "jettrix_w",
+              "x": -87.58474599088954,
+              "z": 87.58474535634731,
+              "color": "#bef264",
+              "message": "Jettrix casts Overclock Thrusters",
+              "data": {
+                "targeting": "self",
+                "targetX": -84.58474650615268,
+                "targetZ": 84.58474530064075,
+                "ultimate": false
+              }
+            }
+          ],
+          "hudCooldown": "",
+          "hudClass": "cr-skill",
+          "repeat": [
+            {
+              "type": "ability_failed",
+              "message": "cooldown"
+            }
+          ]
+        },
+        "R": {
+          "pass": true,
+          "pre": {
+            "cooldown": 0,
+            "mana": 297.58
+          },
+          "cooldown": 60,
+          "mana": 197.58000000000004,
+          "events": [
+            {
+              "type": "ability_cast",
+              "time": 2.6000000000000005,
+              "sourceId": "blue-0",
+              "team": "blue",
+              "championId": "jettrix",
+              "slot": "R",
+              "abilityId": "jettrix_r",
+              "x": -87.58474599088954,
+              "z": 87.58474535634731,
+              "color": "#84cc16",
+              "message": "Jettrix casts Ion Cannon Lock",
+              "data": {
+                "targeting": "skillshot",
+                "targetX": -84.58474650615268,
+                "targetZ": 84.58474530064075,
+                "ultimate": true
+              }
+            }
+          ],
+          "hudCooldown": "",
+          "hudClass": "cr-skill",
+          "repeat": [
+            {
+              "type": "ability_failed",
+              "message": "cooldown"
+            }
+          ]
+        },
+        "E": {
+          "pass": true,
+          "pre": {
+            "cooldown": 0,
+            "mana": 213.87
+          },
+          "cooldown": 9.5,
+          "mana": 168.87000000000006,
+          "events": [
+            {
+              "type": "ability_cast",
+              "time": 2.8999999999999995,
+              "sourceId": "blue-0",
+              "team": "blue",
+              "championId": "jettrix",
+              "slot": "E",
+              "abilityId": "jettrix_e",
+              "x": -82.63499899360974,
+              "z": 82.6349974170155,
+              "color": "#4ade80",
+              "message": "Jettrix casts Recoil Vault",
+              "data": {
+                "targeting": "dash",
+                "targetX": -84.58474650615268,
+                "targetZ": 84.58474530064075,
+                "ultimate": false
+              }
+            }
+          ],
+          "hudCooldown": "",
+          "hudClass": "cr-skill",
+          "repeat": [
+            {
+              "type": "ability_failed",
+              "message": "cooldown"
+            }
+          ]
+        }
+      },
+      "performance": {
+        "fps": 2.66,
+        "renderedFps": 3.04,
+        "averageFrameMs": 375.83,
+        "p95FrameMs": 366.7,
+        "frames": 7,
+        "gameSeconds": 0.8,
+        "wallSeconds": 2.63,
+        "drawCalls": 591,
+        "maxDrawCalls": 594,
+        "triangles": 201237,
+        "geometries": 402,
+        "textures": 3,
+        "minions": 48,
+        "webgl2": true,
+        "contextLost": false,
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "file": "/workspace/MOBA/qa/01_mode_select.png",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "/workspace/MOBA/qa/01_champion_select.png",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "/workspace/MOBA/qa/02_mode_2v2.png",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "/workspace/MOBA/qa/03_mode_3v3.png",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "/workspace/MOBA/qa/04_mode_5v5.png",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "/workspace/MOBA/qa/06_map_edge.png",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "/workspace/MOBA/qa/05a_monster_spawn.png",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "/workspace/MOBA/qa/05_convoy_siege.png",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "/workspace/MOBA/qa/05b_convoy_destroyed.png",
+      "width": 1280,
+      "height": 720
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "browserLogErrors": [
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/kaelen.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/bramwell.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/kaelen.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/bramwell.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/kaelen.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/bramwell.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/kaelen.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/bramwell.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/kaelen.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/bramwell.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/kaelen.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/bramwell.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/sera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/vespera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/taliah.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/sera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/vespera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/taliah.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/sera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/vespera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/taliah.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/sera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/vespera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/taliah.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/sera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/vespera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/taliah.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/sera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/vespera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/taliah.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "3v3",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/vespera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/lyra.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/sera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/taliah.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/korr.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/vespera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/lyra.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/sera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/taliah.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/korr.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/vespera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/lyra.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/sera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/taliah.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/korr.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/vespera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/lyra.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/sera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/taliah.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/korr.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/vespera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/lyra.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/sera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/taliah.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/korr.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/vespera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/lyra.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/sera.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/taliah.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/korr.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "5v5",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/kaelen.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/bramwell.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/kaelen.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/bramwell.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/kaelen.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/bramwell.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/kaelen.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/bramwell.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/kaelen.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/bramwell.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/kaelen.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/bramwell.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/jettrix.glb",
+      "source": "network"
+    },
+    {
+      "phase": "2v2",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/nyxia.glb",
+      "source": "network"
+    },
+    {
+      "phase": "convoy-siege",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "convoy-siege",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "convoy-siege",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "convoy-siege",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "convoy-siege",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "convoy-siege",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/minion.glb",
+      "source": "network"
+    },
+    {
+      "phase": "convoy-siege",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/convoy.glb",
+      "source": "network"
+    },
+    {
+      "phase": "convoy-siege",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/champions/convoy.glb",
+      "source": "network"
+    },
+    {
+      "phase": "convoy-siege",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/models/props/convoy.glb",
+      "source": "network"
+    },
+    {
+      "phase": "convoy-siege",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/convoy.glb",
+      "source": "network"
+    },
+    {
+      "phase": "convoy-siege",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/champions/convoy.glb",
+      "source": "network"
+    },
+    {
+      "phase": "convoy-siege",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/assets/models/props/convoy.glb",
+      "source": "network"
+    }
+  ],
+  "consoleWarnings": [],
+  "pageErrors": [],
+  "httpErrors": [
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/kaelen.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/bramwell.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/jettrix.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/nyxia.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/champions/kaelen.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/champions/bramwell.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/champions/jettrix.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/champions/nyxia.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/props/kaelen.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/props/bramwell.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/props/jettrix.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/props/nyxia.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/kaelen.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/bramwell.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/jettrix.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/nyxia.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/champions/kaelen.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/champions/bramwell.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/champions/jettrix.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/champions/nyxia.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/props/kaelen.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/props/bramwell.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/props/jettrix.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/props/nyxia.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/minion.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/champions/minion.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/props/minion.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/minion.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/champions/minion.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/props/minion.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/sera.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/vespera.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/taliah.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/jettrix.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/nyxia.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/champions/sera.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/champions/vespera.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/champions/taliah.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/champions/jettrix.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/champions/nyxia.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/props/sera.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/props/vespera.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/props/taliah.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/props/jettrix.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/props/nyxia.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/sera.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/vespera.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/taliah.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/jettrix.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/nyxia.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/champions/sera.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/champions/vespera.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/champions/taliah.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/champions/jettrix.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/champions/nyxia.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/props/sera.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/props/vespera.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/props/taliah.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/props/jettrix.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/props/nyxia.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/minion.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/champions/minion.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/models/props/minion.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/minion.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/champions/minion.glb"
+    },
+    {
+      "phase": "3v3",
+      "status": 404,
+      "url": "/assets/models/props/minion.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/jettrix.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/vespera.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/lyra.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/sera.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/nyxia.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/taliah.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/korr.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/champions/jettrix.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/champions/vespera.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/champions/lyra.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/champions/sera.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/champions/nyxia.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/champions/taliah.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/champions/korr.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/props/jettrix.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/props/vespera.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/props/lyra.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/props/sera.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/props/nyxia.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/props/taliah.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/props/korr.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/jettrix.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/vespera.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/lyra.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/sera.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/nyxia.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/taliah.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/korr.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/champions/jettrix.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/champions/vespera.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/champions/lyra.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/champions/sera.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/champions/nyxia.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/champions/taliah.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/champions/korr.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/props/jettrix.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/props/vespera.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/props/lyra.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/props/sera.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/props/nyxia.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/props/taliah.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/props/korr.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/minion.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/champions/minion.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/models/props/minion.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/minion.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/champions/minion.glb"
+    },
+    {
+      "phase": "5v5",
+      "status": 404,
+      "url": "/assets/models/props/minion.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/kaelen.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/bramwell.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/jettrix.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/nyxia.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/champions/kaelen.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/champions/bramwell.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/champions/jettrix.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/champions/nyxia.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/props/kaelen.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/props/bramwell.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/props/jettrix.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/models/props/nyxia.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/kaelen.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/bramwell.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/jettrix.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/nyxia.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/champions/kaelen.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/champions/bramwell.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/champions/jettrix.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/champions/nyxia.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/props/kaelen.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/props/bramwell.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/props/jettrix.glb"
+    },
+    {
+      "phase": "2v2",
+      "status": 404,
+      "url": "/assets/models/props/nyxia.glb"
+    },
+    {
+      "phase": "convoy-siege",
+      "status": 404,
+      "url": "/models/minion.glb"
+    },
+    {
+      "phase": "convoy-siege",
+      "status": 404,
+      "url": "/models/champions/minion.glb"
+    },
+    {
+      "phase": "convoy-siege",
+      "status": 404,
+      "url": "/models/props/minion.glb"
+    },
+    {
+      "phase": "convoy-siege",
+      "status": 404,
+      "url": "/assets/models/minion.glb"
+    },
+    {
+      "phase": "convoy-siege",
+      "status": 404,
+      "url": "/assets/models/champions/minion.glb"
+    },
+    {
+      "phase": "convoy-siege",
+      "status": 404,
+      "url": "/assets/models/props/minion.glb"
+    },
+    {
+      "phase": "convoy-siege",
+      "status": 404,
+      "url": "/models/convoy.glb"
+    },
+    {
+      "phase": "convoy-siege",
+      "status": 404,
+      "url": "/models/champions/convoy.glb"
+    },
+    {
+      "phase": "convoy-siege",
+      "status": 404,
+      "url": "/models/props/convoy.glb"
+    },
+    {
+      "phase": "convoy-siege",
+      "status": 404,
+      "url": "/assets/models/convoy.glb"
+    },
+    {
+      "phase": "convoy-siege",
+      "status": 404,
+      "url": "/assets/models/champions/convoy.glb"
+    },
+    {
+      "phase": "convoy-siege",
+      "status": 404,
+      "url": "/assets/models/props/convoy.glb"
+    }
+  ],
+  "failedRequests": [],
+  "roster": {
+    "counts": {
+      "champions": 15,
+      "selected": 15,
+      "uniqueNames": 15,
+      "uniqueWeapons": 15,
+      "abilities": 60,
+      "uniqueAbilities": 60,
+      "uniqueWeaponStyles": 15
+    },
+    "champions": [
+      {
+        "id": "kaelen",
+        "name": "Kaelen",
+        "cardName": "Kaelen",
+        "weapon": "Twin Solar Greatswords",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Sunfire Cleave",
+            "description": "Sweep both greatswords in a blazing arc, dealing heavy physical damage."
+          },
+          {
+            "key": "W",
+            "name": "Radiant Aegis",
+            "description": "Channel solar armor, gaining a shield and brief movement speed."
+          },
+          {
+            "key": "E",
+            "name": "Blazing Cyclone",
+            "description": "Dash forward while spinning both blades, damaging all enemies passed."
+          },
+          {
+            "key": "R",
+            "name": "Supernova Descent",
+            "description": "Leap high and slam down with twin sunblades, knocking up and scorching an area."
+          }
+        ]
+      },
+      {
+        "id": "vespera",
+        "name": "Vespera",
+        "cardName": "Vespera",
+        "weapon": "Phase-Link Crescent Scythe",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Crescent Rift",
+            "description": "Hurl a spinning void scythe blade that slices through targets."
+          },
+          {
+            "key": "W",
+            "name": "Phase Blink",
+            "description": "Teleport instantly behind target point, empowering your next slash."
+          },
+          {
+            "key": "E",
+            "name": "Soul Tether",
+            "description": "Snap a void chain that slows and pulls energy from nearby foes."
+          },
+          {
+            "key": "R",
+            "name": "Eclipse Execution",
+            "description": "Vanish into the rift and carve an X-slash for massive true execute damage."
+          }
+        ]
+      },
+      {
+        "id": "bramwell",
+        "name": "Bramwell",
+        "cardName": "Bramwell",
+        "weapon": "Hydraulic Siege Hammer & Tower Shield",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Hydraulic Slam",
+            "description": "Crush the ground with the siege hammer, stunning enemies in front."
+          },
+          {
+            "key": "W",
+            "name": "Bulwark Wall",
+            "description": "Raise the hydraulic shield, granting a heavy barrier and armor boost."
+          },
+          {
+            "key": "E",
+            "name": "Ramming Charge",
+            "description": "Surge forward with shield raised, knocking up the first enemy or monster hit."
+          },
+          {
+            "key": "R",
+            "name": "Tectonic Overdrive",
+            "description": "Unleash a massive seismic fissure down the lane, stunning and shattering armor."
+          }
+        ]
+      },
+      {
+        "id": "sera",
+        "name": "Sera",
+        "cardName": "Sera",
+        "weapon": "Orbiting Starlight Grimoire & Prism Staff",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Comet Lance",
+            "description": "Launch a radiant starlight bolt that explodes on first impact."
+          },
+          {
+            "key": "W",
+            "name": "Constellation Snare",
+            "description": "Weave a star ring on the ground that roots all enemies caught inside."
+          },
+          {
+            "key": "E",
+            "name": "Prism Orbit",
+            "description": "Summon 3 starlight orbs that orbit Sera and blast nearby threats."
+          },
+          {
+            "key": "R",
+            "name": "Starfall Barrage",
+            "description": "Call down a devastating celestial beam from orbit across a wide zone."
+          }
+        ]
+      },
+      {
+        "id": "jettrix",
+        "name": "Jettrix",
+        "cardName": "Jettrix",
+        "weapon": "Twin-Barrel Rail Carbine",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Rail Piercer",
+            "description": "Fire an electromagnetic slug that pierces every unit in a line."
+          },
+          {
+            "key": "W",
+            "name": "Overclock Thrusters",
+            "description": "Boost attack speed by 45% and movement speed for 4 seconds."
+          },
+          {
+            "key": "E",
+            "name": "Recoil Vault",
+            "description": "Jet-dash away while firing a concussion blast that slows pursuers."
+          },
+          {
+            "key": "R",
+            "name": "Ion Cannon Lock",
+            "description": "Charge and blast a gigantic railgun beam down the lane, obliterating lines."
+          }
+        ]
+      },
+      {
+        "id": "mordekai",
+        "name": "Mordekai",
+        "cardName": "Mordekai",
+        "weapon": "Molten Chain Flail",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Cinder Hook",
+            "description": "Whip the molten flail forward, yanking the first target hit and stunning briefly."
+          },
+          {
+            "key": "W",
+            "name": "Furnace Core",
+            "description": "Ignite an aura of magma around Mordekai, burning nearby monsters and heroes."
+          },
+          {
+            "key": "E",
+            "name": "Magma Sweep",
+            "description": "Swing the heavy flail 360 degrees, slowing all surrounding foes."
+          },
+          {
+            "key": "R",
+            "name": "Caldera Cage",
+            "description": "Erupt a ring of volcanic pillars that traps enemies and explodes inward."
+          }
+        ]
+      },
+      {
+        "id": "nyxia",
+        "name": "Nyxia",
+        "cardName": "Nyxia",
+        "weapon": "Dual Glass-Edge Katanas",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Mirror Cross-Slash",
+            "description": "Deliver a rapid double katana strike in a narrow cone."
+          },
+          {
+            "key": "W",
+            "name": "Phantom Decoy",
+            "description": "Leave a glass mirror clone that explodes after 1s while Nyxia dashes."
+          },
+          {
+            "key": "E",
+            "name": "Glass Kunai Fan",
+            "description": "Throw razor mirror shards forward, slowing and marking targets."
+          },
+          {
+            "key": "R",
+            "name": "Thousand Reflections",
+            "description": "Blink rapidly between enemies in a zone, slicing them with mirrored strikes."
+          }
+        ]
+      },
+      {
+        "id": "orin",
+        "name": "Orin",
+        "cardName": "Orin",
+        "weapon": "Tesla Halberd",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Volt Spear",
+            "description": "Hurl a crackling bolt of lightning from the Tesla Halberd."
+          },
+          {
+            "key": "W",
+            "name": "Static Surge",
+            "description": "Discharge an electric pulse around Orin, silencing and damaging foes."
+          },
+          {
+            "key": "E",
+            "name": "Thunder Step",
+            "description": "Transform into pure lightning and dash to target location."
+          },
+          {
+            "key": "R",
+            "name": "Eye of the Tempest",
+            "description": "Summon a raging thunderstorm over a target area that repeatedly strikes foes."
+          }
+        ]
+      },
+      {
+        "id": "taliah",
+        "name": "Taliah",
+        "cardName": "Taliah",
+        "weapon": "Living Briar Whip-Staff",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Razor Vine",
+            "description": "Lash out with a thorny whip-line that damages and slows targets."
+          },
+          {
+            "key": "W",
+            "name": "Blossom Canopy",
+            "description": "Grant a soothing nature shield and heal burst to nearby allies."
+          },
+          {
+            "key": "E",
+            "name": "Briar Snare",
+            "description": "Plant an erupting thorn patch that roots forest monsters and enemies."
+          },
+          {
+            "key": "R",
+            "name": "Overgrowth Sanctuary",
+            "description": "Unleash a massive jungle bloom that knocks up enemies and heals allies."
+          }
+        ]
+      },
+      {
+        "id": "garrick",
+        "name": "Garrick",
+        "cardName": "Garrick",
+        "weapon": "Rocket-Powered Twin Battleaxes",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Jet-Spin Tomahawk",
+            "description": "Hurl a rocket-boosted battleaxe that cleaves through enemies and slows them."
+          },
+          {
+            "key": "W",
+            "name": "Turbo Roar",
+            "description": "Ignite axe boosters for 4 seconds, gaining massive attack speed and lifesteal."
+          },
+          {
+            "key": "E",
+            "name": "Rocket Leap",
+            "description": "Blast into the air and crash down with both axes, dealing AoE damage."
+          },
+          {
+            "key": "R",
+            "name": "Ragnarok Cleaver",
+            "description": "Deliver a rocket-fueled overhead guillotine smash dealing devastating true damage."
+          }
+        ]
+      },
+      {
+        "id": "lyra",
+        "name": "Lyra",
+        "cardName": "Lyra",
+        "weapon": "Hard-Light Compound Longbow",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Prism Volley",
+            "description": "Loose a wide fan of 5 hard-light arrows that slow enemies hit."
+          },
+          {
+            "key": "W",
+            "name": "Solar Flare Arrow",
+            "description": "Fire a luminous flare that damages and reveals enemies in forest brush."
+          },
+          {
+            "key": "E",
+            "name": "Light-Step Glide",
+            "description": "Vault swiftly to reposition and gain brief bonus movement speed."
+          },
+          {
+            "key": "R",
+            "name": "Starlight Snipe",
+            "description": "Fire a colossal hard-light arrow across the battlefield, stunning the first champion or boss hit."
+          }
+        ]
+      },
+      {
+        "id": "zephyr",
+        "name": "Zephyr",
+        "cardName": "Zephyr",
+        "weapon": "Floating Pendulum Chakram",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Pendulum Boomerang",
+            "description": "Hurl the chrono chakram forward, slicing enemies on the way out and back."
+          },
+          {
+            "key": "W",
+            "name": "Time Warp Field",
+            "description": "Drop a glowing clockwork field that heavily slows enemies and monsters."
+          },
+          {
+            "key": "E",
+            "name": "Rewind Blink",
+            "description": "Blink cleanly across space and leave a ticking chrono spark."
+          },
+          {
+            "key": "R",
+            "name": "Grand Stasis Dome",
+            "description": "Freeze time in a massive zone, stunning enemies and detonating for huge magic damage."
+          }
+        ]
+      },
+      {
+        "id": "korr",
+        "name": "Korr",
+        "cardName": "Korr",
+        "weapon": "Glacial Anchor Greataxe",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Glacier Cleave",
+            "description": "Smash the frost anchor forward, creating an icy shockwave that slows foes."
+          },
+          {
+            "key": "W",
+            "name": "Boreal Barrier",
+            "description": "Encase Korr in jagged frost, granting a heavy shield and chilling attackers."
+          },
+          {
+            "key": "E",
+            "name": "Avalanche Charge",
+            "description": "Plow forward through snow and ice, knocking up enemies in your path."
+          },
+          {
+            "key": "R",
+            "name": "Absolute Zero",
+            "description": "Slam the anchor to freeze a vast area solid, stunning and shattering all foes."
+          }
+        ]
+      },
+      {
+        "id": "vexel",
+        "name": "Vexel",
+        "cardName": "Vexel",
+        "weapon": "Twin Venom Hand-Crossbows",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Twin Toxic Salvo",
+            "description": "Fire two high-speed poisoned bolts in quick succession."
+          },
+          {
+            "key": "W",
+            "name": "Alchemical Cask",
+            "description": "Lob a glowing acid flask that leaves a corrosive slowing pool."
+          },
+          {
+            "key": "E",
+            "name": "Smoke Tumble",
+            "description": "Roll through a cloud of venom mist, gaining brief speed and attack haste."
+          },
+          {
+            "key": "R",
+            "name": "Plague Detonation",
+            "description": "Trigger an explosive venom burst across all nearby enemies and monsters."
+          }
+        ]
+      },
+      {
+        "id": "solstice",
+        "name": "Solstice",
+        "cardName": "Solstice",
+        "weapon": "Radiant Banner-Lance",
+        "selected": true,
+        "abilities": [
+          {
+            "key": "Q",
+            "name": "Dawn Piercer",
+            "description": "Thrust the Radiant Banner-Lance in a beam of light, stunning the first foe."
+          },
+          {
+            "key": "W",
+            "name": "Aegis Banner",
+            "description": "Plant a golden banner that shields nearby allies and boosts attack speed."
+          },
+          {
+            "key": "E",
+            "name": "Vanguard Charge",
+            "description": "Dash forward with lance lowered, damaging enemies and rallying allies."
+          },
+          {
+            "key": "R",
+            "name": "Solar Sanctuary",
+            "description": "Call down a blinding dome of dawnlight that heals allies and knocks up enemies."
+          }
+        ]
+      }
+    ],
+    "mismatches": [],
+    "simulated": [
+      {
+        "id": "kaelen",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 5.4
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 10.9
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 8.4
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 54.9
+          }
+        }
+      },
+      {
+        "id": "vespera",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 4.9
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 8.9
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 9.9
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 59.9
+          }
+        }
+      },
+      {
+        "id": "bramwell",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 6.9
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 11.9
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 9.9
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 64.9
+          }
+        }
+      },
+      {
+        "id": "sera",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 4.4
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 10.4
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 8.9
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 59.9
+          }
+        }
+      },
+      {
+        "id": "jettrix",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 5.4
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 10.9
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 9.4
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 59.9
+          }
+        }
+      },
+      {
+        "id": "mordekai",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 8.9
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 9.4
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 7.4
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 64.9
+          }
+        }
+      },
+      {
+        "id": "nyxia",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 4.4
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 7.9
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 6.4
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 54.9
+          }
+        }
+      },
+      {
+        "id": "orin",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 4.4
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 9.9
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 9.4
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 61.9
+          }
+        }
+      },
+      {
+        "id": "taliah",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 5.4
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 9.9
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 10.9
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 64.9
+          }
+        }
+      },
+      {
+        "id": "garrick",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 5.9
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 11.4
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 8.9
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 54.9
+          }
+        }
+      },
+      {
+        "id": "lyra",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 5.4
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 8.9
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 8.9
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 57.9
+          }
+        }
+      },
+      {
+        "id": "zephyr",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 4.4
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 9.8
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 8
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 58.4
+          }
+        }
+      },
+      {
+        "id": "korr",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 5.9
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 11.4
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 10.4
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 64.9
+          }
+        }
+      },
+      {
+        "id": "vexel",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 4.4
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 9.4
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 8.4
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 54.9
+          }
+        }
+      },
+      {
+        "id": "solstice",
+        "casts": {
+          "Q": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 6.4
+          },
+          "W": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 10.9
+          },
+          "E": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 9.4
+          },
+          "R": {
+            "ok": true,
+            "before": 0,
+            "cooldown": 64.9
+          }
+        }
+      }
+    ],
+    "visibility": [
+      {
+        "id": "kaelen",
+        "fullyVisible": true
+      },
+      {
+        "id": "vespera",
+        "fullyVisible": true
+      },
+      {
+        "id": "bramwell",
+        "fullyVisible": true
+      },
+      {
+        "id": "sera",
+        "fullyVisible": true
+      },
+      {
+        "id": "jettrix",
+        "fullyVisible": true
+      },
+      {
+        "id": "mordekai",
+        "fullyVisible": true
+      },
+      {
+        "id": "nyxia",
+        "fullyVisible": true
+      },
+      {
+        "id": "orin",
+        "fullyVisible": true
+      },
+      {
+        "id": "taliah",
+        "fullyVisible": true
+      },
+      {
+        "id": "garrick",
+        "fullyVisible": false
+      },
+      {
+        "id": "lyra",
+        "fullyVisible": false
+      },
+      {
+        "id": "zephyr",
+        "fullyVisible": false
+      },
+      {
+        "id": "korr",
+        "fullyVisible": false
+      },
+      {
+        "id": "vexel",
+        "fullyVisible": false
+      },
+      {
+        "id": "solstice",
+        "fullyVisible": false
+      }
+    ]
+  },
+  "siege": {
+    "mode": "2v2",
+    "samples": [
+      {
+        "time": 5.03,
+        "winner": null,
+        "convoys": [],
+        "monsters": 0,
+        "visibleMonsters": 0,
+        "visibleConvoys": [],
+        "monsterDamage": 0,
+        "destroyed": [],
+        "hud": [
+          "BLUE —",
+          "RED —"
+        ],
+        "banner": ""
+      },
+      {
+        "time": 10.13,
+        "winner": null,
+        "convoys": [],
+        "monsters": 0,
+        "visibleMonsters": 0,
+        "visibleConvoys": [],
+        "monsterDamage": 0,
+        "destroyed": [],
+        "hud": [
+          "BLUE —",
+          "RED —"
+        ],
+        "banner": ""
+      },
+      {
+        "time": 15.53,
+        "winner": null,
+        "convoys": [],
+        "monsters": 0,
+        "visibleMonsters": 0,
+        "visibleConvoys": [],
+        "monsterDamage": 0,
+        "destroyed": [],
+        "hud": [
+          "BLUE —",
+          "RED —"
+        ],
+        "banner": ""
+      },
+      {
+        "time": 20.67,
+        "winner": null,
+        "convoys": [],
+        "monsters": 0,
+        "visibleMonsters": 0,
+        "visibleConvoys": [],
+        "monsterDamage": 0,
+        "destroyed": [],
+        "hud": [
+          "BLUE —",
+          "RED —"
+        ],
+        "banner": ""
+      },
+      {
+        "time": 25.7,
+        "winner": null,
+        "convoys": [],
+        "monsters": 0,
+        "visibleMonsters": 0,
+        "visibleConvoys": [],
+        "monsterDamage": 0,
+        "destroyed": [],
+        "hud": [
+          "BLUE —",
+          "RED —"
+        ],
+        "banner": ""
+      },
+      {
+        "time": 30.7,
+        "winner": null,
+        "convoys": [
+          {
+            "id": "convoy-166",
+            "team": "blue",
+            "lane": "mid",
+            "hp": 1400,
+            "maxHp": 1400,
+            "alive": true,
+            "x": -44.25,
+            "z": 44.25
+          },
+          {
+            "id": "convoy-167",
+            "team": "red",
+            "lane": "mid",
+            "hp": 1400,
+            "maxHp": 1400,
+            "alive": true,
+            "x": 44.25,
+            "z": -44.25
+          }
+        ],
+        "monsters": 0,
+        "visibleMonsters": 0,
+        "visibleConvoys": [
+          "convoy-166"
+        ],
+        "monsterDamage": 0,
+        "destroyed": [],
+        "hud": [
+          "BLUE 1400 / 1400",
+          "RED 1400 / 1400"
+        ],
+        "banner": "▰ CONVOY DEPLOYED Blue Armored Supply Truck deployed on mid"
+      },
+      {
+        "time": 36,
+        "winner": null,
+        "convoys": [
+          {
+            "id": "convoy-166",
+            "team": "blue",
+            "lane": "mid",
+            "hp": 1400,
+            "maxHp": 1400,
+            "alive": true,
+            "x": -34.51,
+            "z": 34.51
+          },
+          {
+            "id": "convoy-167",
+            "team": "red",
+            "lane": "mid",
+            "hp": 1400,
+            "maxHp": 1400,
+            "alive": true,
+            "x": 34.51,
+            "z": -34.51
+          }
+        ],
+        "monsters": 4,
+        "visibleMonsters": 2,
+        "visibleConvoys": [],
+        "monsterDamage": 0,
+        "destroyed": [],
+        "hud": [
+          "BLUE 1400 / 1400",
+          "RED 1400 / 1400"
+        ],
+        "banner": "▰ CONVOY UNDER ATTACK Forest monsters are hunting the blue convoy!"
+      },
+      {
+        "time": 41.13,
+        "winner": null,
+        "convoys": [
+          {
+            "id": "convoy-166",
+            "team": "blue",
+            "lane": "mid",
+            "hp": 1400,
+            "maxHp": 1400,
+            "alive": true,
+            "x": -25.07,
+            "z": 25.07
+          },
+          {
+            "id": "convoy-167",
+            "team": "red",
+            "lane": "mid",
+            "hp": 1400,
+            "maxHp": 1400,
+            "alive": true,
+            "x": 25.07,
+            "z": -25.07
+          }
+        ],
+        "monsters": 4,
+        "visibleMonsters": 2,
+        "visibleConvoys": [
+          "convoy-166"
+        ],
+        "monsterDamage": 0,
+        "destroyed": [],
+        "hud": [
+          "BLUE 1400 / 1400",
+          "RED 1400 / 1400"
+        ],
+        "banner": "▰ CONVOY UNDER ATTACK Forest monsters are hunting the blue convoy!"
+      },
+      {
+        "time": 46.23,
+        "winner": null,
+        "convoys": [
+          {
+            "id": "convoy-166",
+            "team": "blue",
+            "lane": "mid",
+            "hp": 549.69,
+            "maxHp": 1400,
+            "alive": true,
+            "x": -17.97,
+            "z": 17.97
+          },
+          {
+            "id": "convoy-167",
+            "team": "red",
+            "lane": "mid",
+            "hp": 1400,
+            "maxHp": 1400,
+            "alive": true,
+            "x": 15.69,
+            "z": -15.69
+          }
+        ],
+        "monsters": 4,
+        "visibleMonsters": 4,
+        "visibleConvoys": [
+          "convoy-166"
+        ],
+        "monsterDamage": 13,
+        "destroyed": [],
+        "hud": [
+          "BLUE 550 / 1400",
+          "RED 1400 / 1400"
+        ],
+        "banner": ""
+      },
+      {
+        "time": 49.03,
+        "winner": null,
+        "convoys": [
+          {
+            "id": "convoy-167",
+            "team": "red",
+            "lane": "mid",
+            "hp": 1400,
+            "maxHp": 1400,
+            "alive": true,
+            "x": 10.55,
+            "z": -10.55
+          }
+        ],
+        "monsters": 4,
+        "visibleMonsters": 4,
+        "visibleConvoys": [
+          "convoy-167"
+        ],
+        "monsterDamage": 24,
+        "destroyed": [
+          {
+            "type": "convoy_destroyed",
+            "time": 48.93333333333312,
+            "targetId": "convoy-166",
+            "team": "blue",
+            "x": -14.780986644244456,
+            "z": 14.780986644244456,
+            "color": "#f59e0b",
+            "message": "Blue convoy destroyed!",
+            "data": {
+              "type": "supply",
+              "killerKind": "monster"
+            }
+          }
+        ],
+        "hud": [
+          "BLUE —",
+          "RED 1400 / 1400"
+        ],
+        "banner": "▰ ALLIED CONVOY DESTROYED Blue convoy destroyed!"
+      }
+    ],
+    "accelerated": true,
+    "spawnObservation": {
+      "time": 33.1,
+      "winner": null,
+      "convoys": [
+        {
+          "id": "convoy-166",
+          "team": "blue",
+          "lane": "mid",
+          "hp": 1400,
+          "maxHp": 1400,
+          "alive": true,
+          "x": -39.84,
+          "z": 39.84
+        },
+        {
+          "id": "convoy-167",
+          "team": "red",
+          "lane": "mid",
+          "hp": 1400,
+          "maxHp": 1400,
+          "alive": true,
+          "x": 39.84,
+          "z": -39.84
+        }
+      ],
+      "monsters": 4,
+      "visibleMonsters": 2,
+      "visibleConvoys": [],
+      "monsterDamage": 0,
+      "destroyed": [],
+      "hud": [
+        "BLUE 1400 / 1400",
+        "RED 1400 / 1400"
+      ],
+      "banner": "▰ CONVOY DEPLOYED Red Armored Supply Truck deployed on mid"
+    },
+    "attackScreenshot": {
+      "time": 42.83,
+      "winner": null,
+      "convoys": [
+        {
+          "id": "convoy-166",
+          "team": "blue",
+          "lane": "mid",
+          "hp": 1364.29,
+          "maxHp": 1400,
+          "alive": true,
+          "x": -22.03,
+          "z": 22.03
+        },
+        {
+          "id": "convoy-167",
+          "team": "red",
+          "lane": "mid",
+          "hp": 1400,
+          "maxHp": 1400,
+          "alive": true,
+          "x": 21.94,
+          "z": -21.94
+        }
+      ],
+      "monsters": 4,
+      "visibleMonsters": 4,
+      "visibleConvoys": [
+        "convoy-166"
+      ],
+      "monsterDamage": 1,
+      "destroyed": [],
+      "hud": [
+        "BLUE 1365 / 1400",
+        "RED 1400 / 1400"
+      ],
+      "banner": "▰ CONVOY UNDER ATTACK Forest monsters are hunting the blue convoy!"
+    },
+    "afterDestruction": {
+      "time": 49.133333333333105,
+      "hud": [
+        "BLUE —",
+        "RED 1400 / 1400"
+      ],
+      "convoysDestroyed": {
+        "blue": 1,
+        "red": 0
+      },
+      "banner": "▰ ALLIED CONVOY DESTROYED Blue convoy destroyed!"
+    },
+    "wallSeconds": 66.91,
+    "time": 49.96666666666639,
+    "events": [
+      {
+        "type": "monster_warning",
+        "time": 28.00000000000055,
+        "team": "neutral",
+        "message": "Forest monsters are stirring in the woods...",
+        "color": "#a855f7"
+      },
+      {
+        "type": "convoy_spawned",
+        "time": 30.00000000000065,
+        "sourceId": "convoy-166",
+        "team": "blue",
+        "x": -45.6,
+        "z": 45.6,
+        "color": "#f59e0b",
+        "message": "Blue Armored Supply Truck deployed on mid",
+        "data": {
+          "type": "supply",
+          "lane": "mid",
+          "wave": 1
+        }
+      },
+      {
+        "type": "convoy_spawned",
+        "time": 30.00000000000065,
+        "sourceId": "convoy-167",
+        "team": "red",
+        "x": 45.6,
+        "z": -45.6,
+        "color": "#f59e0b",
+        "message": "Red Armored Supply Truck deployed on mid",
+        "data": {
+          "type": "supply",
+          "lane": "mid",
+          "wave": 1
+        }
+      },
+      {
+        "type": "monster_spawned",
+        "time": 33.00000000000069,
+        "sourceId": "monster-236",
+        "team": "neutral",
+        "x": -26.8,
+        "z": -26,
+        "color": "#a855f7",
+        "message": "briar stalker emerged from North Woods",
+        "data": {
+          "type": "briar_stalker",
+          "den": "north-woods"
+        },
+        "monster": {
+          "id": "monster-236",
+          "x": -26.8,
+          "z": -26
+        }
+      },
+      {
+        "type": "monster_spawned",
+        "time": 33.00000000000069,
+        "sourceId": "monster-237",
+        "team": "neutral",
+        "x": -25.2,
+        "z": -25.2,
+        "color": "#a855f7",
+        "message": "briar stalker emerged from North Woods",
+        "data": {
+          "type": "briar_stalker",
+          "den": "north-woods"
+        },
+        "monster": {
+          "id": "monster-237",
+          "x": -25.2,
+          "z": -25.2
+        }
+      },
+      {
+        "type": "monster_spawned",
+        "time": 33.00000000000069,
+        "sourceId": "monster-238",
+        "team": "neutral",
+        "x": 23.599999999999998,
+        "z": 24.4,
+        "color": "#a855f7",
+        "message": "briar stalker emerged from South Woods",
+        "data": {
+          "type": "briar_stalker",
+          "den": "south-woods"
+        },
+        "monster": {
+          "id": "monster-238",
+          "x": 23.599999999999998,
+          "z": 24.4
+        }
+      },
+      {
+        "type": "monster_spawned",
+        "time": 33.00000000000069,
+        "sourceId": "monster-239",
+        "team": "neutral",
+        "x": 25.2,
+        "z": 25.2,
+        "color": "#a855f7",
+        "message": "briar stalker emerged from South Woods",
+        "data": {
+          "type": "briar_stalker",
+          "den": "south-woods"
+        },
+        "monster": {
+          "id": "monster-239",
+          "x": 25.2,
+          "z": 25.2
+        }
+      },
+      {
+        "type": "monster_hunting_convoy",
+        "time": 33.00000000000069,
+        "sourceId": "monster-236",
+        "targetId": "convoy-166",
+        "team": "blue",
+        "x": -40.08456710674492,
+        "z": 40.08456710674492,
+        "message": "Forest monsters are hunting the blue convoy!",
+        "data": {
+          "monsterType": "briar_stalker"
+        }
+      },
+      {
+        "type": "monster_hunting_convoy",
+        "time": 33.00000000000069,
+        "sourceId": "monster-237",
+        "targetId": "convoy-166",
+        "team": "blue",
+        "x": -40.08456710674492,
+        "z": 40.08456710674492,
+        "message": "Forest monsters are hunting the blue convoy!",
+        "data": {
+          "monsterType": "briar_stalker"
+        }
+      },
+      {
+        "type": "monster_hunting_convoy",
+        "time": 33.00000000000069,
+        "sourceId": "monster-238",
+        "targetId": "convoy-166",
+        "team": "blue",
+        "x": -40.08456710674492,
+        "z": 40.08456710674492,
+        "message": "Forest monsters are hunting the blue convoy!",
+        "data": {
+          "monsterType": "briar_stalker"
+        }
+      },
+      {
+        "type": "monster_hunting_convoy",
+        "time": 33.00000000000069,
+        "sourceId": "monster-239",
+        "targetId": "convoy-166",
+        "team": "blue",
+        "x": -40.08456710674492,
+        "z": 40.08456710674492,
+        "message": "Forest monsters are hunting the blue convoy!",
+        "data": {
+          "monsterType": "briar_stalker"
+        }
+      },
+      {
+        "type": "damage",
+        "time": 42.73333333333347,
+        "sourceId": "monster-238",
+        "targetId": "convoy-166",
+        "amount": 35.70769230769224,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 1364.2923076923078
+      },
+      {
+        "type": "damage",
+        "time": 43.03333333333345,
+        "sourceId": "monster-237",
+        "targetId": "convoy-166",
+        "amount": 35.70769230769224,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 1328.5846153846155
+      },
+      {
+        "type": "damage",
+        "time": 43.03333333333345,
+        "sourceId": "monster-239",
+        "targetId": "convoy-166",
+        "amount": 35.70769230769224,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 1292.8769230769233
+      },
+      {
+        "type": "damage",
+        "time": 43.23333333333344,
+        "sourceId": "monster-236",
+        "targetId": "convoy-166",
+        "amount": 35.70769230769224,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 1257.169230769231
+      },
+      {
+        "type": "damage",
+        "time": 43.86666666666674,
+        "sourceId": "monster-238",
+        "targetId": "convoy-166",
+        "amount": 35.70769230769224,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 1221.4615384615388
+      },
+      {
+        "type": "damage",
+        "time": 44.16666666666672,
+        "sourceId": "monster-237",
+        "targetId": "convoy-166",
+        "amount": 35.70769230769224,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 1185.7538461538466
+      },
+      {
+        "type": "damage",
+        "time": 44.16666666666672,
+        "sourceId": "monster-239",
+        "targetId": "convoy-166",
+        "amount": 35.70769230769224,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 1150.0461538461543
+      },
+      {
+        "type": "damage",
+        "time": 44.36666666666671,
+        "sourceId": "monster-236",
+        "targetId": "convoy-166",
+        "amount": 35.70769230769224,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 1114.338461538462
+      },
+      {
+        "type": "damage",
+        "time": 44.80000000000002,
+        "sourceId": "red-0",
+        "targetId": "convoy-166",
+        "amount": 120.0769230769231,
+        "data": {
+          "type": "physical",
+          "tag": "auto",
+          "kind": "convoy"
+        },
+        "sourceKind": "champion",
+        "hpAfter": 994.261538461539
+      },
+      {
+        "type": "damage",
+        "time": 45.03333333333334,
+        "sourceId": "monster-238",
+        "targetId": "convoy-166",
+        "amount": 35.707692307692355,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 958.5538461538466
+      },
+      {
+        "type": "damage",
+        "time": 45.26666666666666,
+        "sourceId": "red-0",
+        "targetId": "convoy-166",
+        "amount": 145.95384615384614,
+        "data": {
+          "type": "physical",
+          "tag": "jettrix_q",
+          "kind": "convoy"
+        },
+        "sourceKind": "champion",
+        "hpAfter": 812.6000000000005
+      },
+      {
+        "type": "damage",
+        "time": 45.29999999999999,
+        "sourceId": "monster-237",
+        "targetId": "convoy-166",
+        "amount": 35.707692307692355,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 776.8923076923081
+      },
+      {
+        "type": "damage",
+        "time": 45.29999999999999,
+        "sourceId": "monster-239",
+        "targetId": "convoy-166",
+        "amount": 35.707692307692355,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 741.1846153846158
+      },
+      {
+        "type": "damage",
+        "time": 45.49999999999998,
+        "sourceId": "monster-236",
+        "targetId": "convoy-166",
+        "amount": 35.707692307692355,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 705.4769230769234
+      },
+      {
+        "type": "damage",
+        "time": 45.899999999999956,
+        "sourceId": "red-0",
+        "targetId": "convoy-166",
+        "amount": 120.0769230769231,
+        "data": {
+          "type": "physical",
+          "tag": "auto",
+          "kind": "convoy"
+        },
+        "sourceKind": "champion",
+        "hpAfter": 585.4000000000003
+      },
+      {
+        "type": "damage",
+        "time": 46.19999999999994,
+        "sourceId": "monster-238",
+        "targetId": "convoy-166",
+        "amount": 35.707692307692355,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 549.692307692308
+      },
+      {
+        "type": "damage",
+        "time": 46.43333333333326,
+        "sourceId": "monster-237",
+        "targetId": "convoy-166",
+        "amount": 35.707692307692355,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 513.9846153846156
+      },
+      {
+        "type": "damage",
+        "time": 46.43333333333326,
+        "sourceId": "monster-239",
+        "targetId": "convoy-166",
+        "amount": 35.707692307692355,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 478.27692307692325
+      },
+      {
+        "type": "damage",
+        "time": 46.63333333333325,
+        "sourceId": "monster-236",
+        "targetId": "convoy-166",
+        "amount": 35.707692307692355,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 442.5692307692309
+      },
+      {
+        "type": "damage",
+        "time": 46.99999999999989,
+        "sourceId": "red-0",
+        "targetId": "convoy-166",
+        "amount": 120.0769230769231,
+        "data": {
+          "type": "physical",
+          "tag": "auto",
+          "kind": "convoy"
+        },
+        "sourceKind": "champion",
+        "hpAfter": 322.4923076923078
+      },
+      {
+        "type": "damage",
+        "time": 47.33333333333321,
+        "sourceId": "monster-238",
+        "targetId": "convoy-166",
+        "amount": 35.707692307692355,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 286.78461538461545
+      },
+      {
+        "type": "damage",
+        "time": 47.56666666666653,
+        "sourceId": "monster-237",
+        "targetId": "convoy-166",
+        "amount": 35.707692307692355,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 251.0769230769231
+      },
+      {
+        "type": "damage",
+        "time": 47.56666666666653,
+        "sourceId": "monster-239",
+        "targetId": "convoy-166",
+        "amount": 35.707692307692355,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 215.36923076923074
+      },
+      {
+        "type": "damage",
+        "time": 47.76666666666652,
+        "sourceId": "monster-236",
+        "targetId": "convoy-166",
+        "amount": 35.707692307692355,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 179.66153846153838
+      },
+      {
+        "type": "damage",
+        "time": 48.09999999999983,
+        "sourceId": "red-0",
+        "targetId": "convoy-166",
+        "amount": 68.61538461538463,
+        "data": {
+          "type": "physical",
+          "tag": "auto",
+          "kind": "convoy"
+        },
+        "sourceKind": "champion",
+        "hpAfter": 111.04615384615376
+      },
+      {
+        "type": "damage",
+        "time": 48.46666666666648,
+        "sourceId": "monster-238",
+        "targetId": "convoy-166",
+        "amount": 35.70769230769234,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 75.33846153846142
+      },
+      {
+        "type": "damage",
+        "time": 48.6999999999998,
+        "sourceId": "monster-237",
+        "targetId": "convoy-166",
+        "amount": 35.70769230769234,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 39.630769230769076
+      },
+      {
+        "type": "damage",
+        "time": 48.6999999999998,
+        "sourceId": "monster-239",
+        "targetId": "convoy-166",
+        "amount": 35.70769230769234,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 3.923076923076735
+      },
+      {
+        "type": "damage",
+        "time": 48.93333333333312,
+        "sourceId": "monster-236",
+        "targetId": "convoy-166",
+        "amount": 3.923076923076735,
+        "data": {
+          "type": "physical",
+          "tag": "claw",
+          "kind": "convoy"
+        },
+        "sourceKind": "monster",
+        "hpAfter": 0
+      },
+      {
+        "type": "convoy_destroyed",
+        "time": 48.93333333333312,
+        "targetId": "convoy-166",
+        "team": "blue",
+        "x": -14.780986644244456,
+        "z": 14.780986644244456,
+        "color": "#f59e0b",
+        "message": "Blue convoy destroyed!",
+        "data": {
+          "type": "supply",
+          "killerKind": "monster"
+        }
+      }
+    ],
+    "monsters": [
+      {
+        "id": "monster-236",
+        "type": "briar_stalker",
+        "denId": "north-woods",
+        "spawnedAt": 33.00000000000069,
+        "start": {
+          "x": -26.8,
+          "z": -26
+        },
+        "den": {
+          "x": -25.2,
+          "z": -25.2
+        },
+        "maxTravel": 44.41966167531273,
+        "minMidDistance": 1.0001214555088351,
+        "trail": [
+          {
+            "time": 33,
+            "x": -26.8,
+            "z": -26,
+            "state": "marching"
+          },
+          {
+            "time": 35,
+            "x": -28.36,
+            "z": -17.19,
+            "state": "hunting"
+          },
+          {
+            "time": 37,
+            "x": -29.38,
+            "z": -8.45,
+            "state": "hunting"
+          },
+          {
+            "time": 39,
+            "x": -29.67,
+            "z": 0.34,
+            "state": "hunting"
+          },
+          {
+            "time": 41,
+            "x": -28.76,
+            "z": 9.08,
+            "state": "hunting"
+          },
+          {
+            "time": 43.03,
+            "x": -25.31,
+            "z": 17.25,
+            "state": "hunting"
+          },
+          {
+            "time": 45.03,
+            "x": -24.2,
+            "z": 18.14,
+            "state": "hunting"
+          },
+          {
+            "time": 47.03,
+            "x": -21.87,
+            "z": 18.1,
+            "state": "hunting"
+          },
+          {
+            "time": 49.03,
+            "x": -18.82,
+            "z": 16.75,
+            "state": "hunting"
+          }
+        ],
+        "x": -15.61003838463046,
+        "z": 14.195653058229544,
+        "alive": true,
+        "state": "fighting",
+        "reachedMidAt": 44.76666666666669,
+        "reachedLane": "mid"
+      },
+      {
+        "id": "monster-237",
+        "type": "briar_stalker",
+        "denId": "north-woods",
+        "spawnedAt": 33.00000000000069,
+        "start": {
+          "x": -25.2,
+          "z": -25.2
+        },
+        "den": {
+          "x": -25.2,
+          "z": -25.2
+        },
+        "maxTravel": 43.57893839263279,
+        "minMidDistance": 1.2969119120671917,
+        "trail": [
+          {
+            "time": 33,
+            "x": -25.2,
+            "z": -25.2,
+            "state": "marching"
+          },
+          {
+            "time": 35,
+            "x": -26.99,
+            "z": -16.44,
+            "state": "hunting"
+          },
+          {
+            "time": 37,
+            "x": -28.26,
+            "z": -7.73,
+            "state": "hunting"
+          },
+          {
+            "time": 39,
+            "x": -28.81,
+            "z": 1.05,
+            "state": "hunting"
+          },
+          {
+            "time": 41,
+            "x": -28.16,
+            "z": 9.81,
+            "state": "hunting"
+          },
+          {
+            "time": 43.03,
+            "x": -24.92,
+            "z": 17.9,
+            "state": "hunting"
+          },
+          {
+            "time": 45.03,
+            "x": -24.26,
+            "z": 18.21,
+            "state": "hunting"
+          },
+          {
+            "time": 47.03,
+            "x": -21.79,
+            "z": 18.14,
+            "state": "hunting"
+          },
+          {
+            "time": 49.03,
+            "x": -18.78,
+            "z": 16.73,
+            "state": "hunting"
+          }
+        ],
+        "x": -15.76688757730099,
+        "z": 13.932777162052348,
+        "alive": true,
+        "state": "hunting",
+        "reachedMidAt": 44.700000000000024,
+        "reachedLane": "mid"
+      },
+      {
+        "id": "monster-238",
+        "type": "briar_stalker",
+        "denId": "south-woods",
+        "spawnedAt": 33.00000000000069,
+        "start": {
+          "x": 23.599999999999998,
+          "z": 24.4
+        },
+        "den": {
+          "x": 25.2,
+          "z": 25.2
+        },
+        "maxTravel": 42.27817788651344,
+        "minMidDistance": 1.1757620260054251,
+        "trail": [
+          {
+            "time": 33,
+            "x": 23.6,
+            "z": 24.4,
+            "state": "marching"
+          },
+          {
+            "time": 35,
+            "x": 14.87,
+            "z": 26.34,
+            "state": "hunting"
+          },
+          {
+            "time": 37,
+            "x": 6.18,
+            "z": 27.76,
+            "state": "hunting"
+          },
+          {
+            "time": 39,
+            "x": -2.58,
+            "z": 28.45,
+            "state": "hunting"
+          },
+          {
+            "time": 41,
+            "x": -11.35,
+            "z": 27.88,
+            "state": "hunting"
+          },
+          {
+            "time": 43.03,
+            "x": -18.27,
+            "z": 25.22,
+            "state": "hunting"
+          },
+          {
+            "time": 45.03,
+            "x": -18.62,
+            "z": 24.27,
+            "state": "hunting"
+          },
+          {
+            "time": 47.03,
+            "x": -18.39,
+            "z": 21.8,
+            "state": "hunting"
+          },
+          {
+            "time": 49.03,
+            "x": -16.83,
+            "z": 18.69,
+            "state": "hunting"
+          }
+        ],
+        "x": -14.025136006007337,
+        "z": 15.687914609307478,
+        "alive": true,
+        "state": "hunting",
+        "reachedMidAt": 44.33333333333338,
+        "reachedLane": "mid"
+      },
+      {
+        "id": "monster-239",
+        "type": "briar_stalker",
+        "denId": "south-woods",
+        "spawnedAt": 33.00000000000069,
+        "start": {
+          "x": 25.2,
+          "z": 25.2
+        },
+        "den": {
+          "x": 25.2,
+          "z": 25.2
+        },
+        "maxTravel": 43.57893839263279,
+        "minMidDistance": 1.2969119120671917,
+        "trail": [
+          {
+            "time": 33,
+            "x": 25.2,
+            "z": 25.2,
+            "state": "marching"
+          },
+          {
+            "time": 35,
+            "x": 16.44,
+            "z": 26.99,
+            "state": "hunting"
+          },
+          {
+            "time": 37,
+            "x": 7.73,
+            "z": 28.26,
+            "state": "hunting"
+          },
+          {
+            "time": 39,
+            "x": -1.05,
+            "z": 28.81,
+            "state": "hunting"
+          },
+          {
+            "time": 41,
+            "x": -9.81,
+            "z": 28.16,
+            "state": "hunting"
+          },
+          {
+            "time": 43.03,
+            "x": -17.9,
+            "z": 24.92,
+            "state": "hunting"
+          },
+          {
+            "time": 45.03,
+            "x": -18.21,
+            "z": 24.26,
+            "state": "hunting"
+          },
+          {
+            "time": 47.03,
+            "x": -18.14,
+            "z": 21.79,
+            "state": "hunting"
+          },
+          {
+            "time": 49.03,
+            "x": -16.73,
+            "z": 18.78,
+            "state": "hunting"
+          }
+        ],
+        "x": -13.932777162052348,
+        "z": 15.76688757730099,
+        "alive": true,
+        "state": "hunting",
+        "reachedMidAt": 44.700000000000024,
+        "reachedLane": "mid"
+      }
+    ],
+    "convoys": [
+      {
+        "id": "convoy-166",
+        "team": "blue",
+        "lane": "mid",
+        "type": "supply",
+        "maxHp": 1400,
+        "hp": 0,
+        "alive": false,
+        "spawnedAt": 30.00000000000065,
+        "x": -45.6,
+        "z": 45.6,
+        "destroyedAt": 48.93333333333312
+      },
+      {
+        "id": "convoy-167",
+        "team": "red",
+        "lane": "mid",
+        "type": "supply",
+        "maxHp": 1400,
+        "hp": 1400,
+        "alive": true,
+        "spawnedAt": 30.00000000000065,
+        "x": 45.6,
+        "z": -45.6
+      }
+    ],
+    "score": {
+      "kills": {
+        "blue": 0,
+        "red": 1
+      },
+      "turretsDestroyed": {
+        "blue": 0,
+        "red": 0
+      },
+      "convoysDelivered": {
+        "blue": 0,
+        "red": 0
+      },
+      "convoysDestroyed": {
+        "blue": 1,
+        "red": 0
+      },
+      "monstersSlain": {
+        "blue": 0,
+        "red": 0
+      }
+    }
+  },
+  "finishedAt": "2026-12-26T10:52:11.924Z",
+  "summary": {
+    "consoleErrors": 0,
+    "browserLogErrors": 150,
+    "pageErrors": 0,
+    "httpErrors": 150,
+    "notFound": 150,
+    "modelProbe404": 150,
+    "otherHttpErrors": 0,
+    "failedRequests": 0,
+    "canceledRequests": 0
+  }
+}

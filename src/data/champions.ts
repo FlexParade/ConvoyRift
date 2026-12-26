@@ -1,0 +1,1972 @@
+/**
+ * CONVOY RIFT — Canonical Champion, Mode & Convoy/Monster Data Contract
+ * Owned by Game Director. Imported by Gameplay, AI, UI/HUD, and 3D Rendering.
+ */
+
+export type ChampionRole =
+  | 'Fighter'
+  | 'Assassin'
+  | 'Tank'
+  | 'Mage'
+  | 'Marksman'
+  | 'Support';
+
+export type AttackType = 'melee' | 'ranged';
+
+export type WeaponGeometryStyle =
+  | 'twin_greatswords'
+  | 'void_scythe'
+  | 'siege_hammer_shield'
+  | 'prism_staff'
+  | 'rail_carbine'
+  | 'molten_flail'
+  | 'dual_katanas'
+  | 'tesla_halberd'
+  | 'briar_staff'
+  | 'rocket_axes'
+  | 'hardlight_bow'
+  | 'chrono_chakram'
+  | 'glacial_anchor'
+  | 'venom_crossbows'
+  | 'banner_lance';
+
+export type AbilityKey = 'Q' | 'W' | 'E' | 'R';
+
+export type AbilityKind =
+  | 'skillshot'
+  | 'dash'
+  | 'aoe'
+  | 'buff'
+  | 'shield'
+  | 'cone'
+  | 'orbit'
+  | 'beam'
+  | 'trap'
+  | 'blink';
+
+export type DamageType = 'physical' | 'magic' | 'true' | 'utility';
+
+export type CrowdControlType = 'stun' | 'slow' | 'knockup' | 'root' | 'silence';
+
+export interface CrowdControlSpec {
+  type: CrowdControlType;
+  duration: number; // seconds
+  strength?: number; // e.g., 0.35 for 35% slow
+}
+
+export interface AbilitySpec {
+  key: AbilityKey;
+  name: string;
+  description: string;
+  kind: AbilityKind;
+  damageType: DamageType;
+  baseDamage: number;
+  scalingStat: 'ad' | 'ap' | 'hp';
+  scalingRatio: number;
+  cooldown: number; // seconds
+  manaCost: number;
+  range: number; // meters
+  radius: number; // meters (projectile width or AoE radius)
+  duration: number; // seconds (0 for instant)
+  projectileSpeed?: number; // m/s
+  cc?: CrowdControlSpec;
+  vfxColor: string;
+}
+
+export interface PassiveSpec {
+  name: string;
+  description: string;
+  effectType:
+    | 'on_hit_burn'
+    | 'execute_bonus'
+    | 'convoy_aura'
+    | 'spell_echo'
+    | 'pierce_crit'
+    | 'molten_thorns'
+    | 'dash_reset'
+    | 'chain_arc'
+    | 'heal_bloom'
+    | 'blood_frenzy'
+    | 'longshot_amp'
+    | 'cooldown_surge'
+    | 'frost_armor'
+    | 'venom_stacks'
+    | 'dawn_barrier';
+  value: number;
+}
+
+export interface ChampionStats {
+  maxHp: number;
+  hpRegen: number;
+  maxMana: number;
+  manaRegen: number;
+  attackDamage: number;
+  abilityPower: number;
+  armor: number;
+  magicResist: number;
+  attackSpeed: number; // attacks per second
+  attackRange: number; // meters
+  moveSpeed: number; // m/s
+  critChance: number; // 0..1
+}
+
+export interface ChampionPalette {
+  primary: string;
+  secondary: string;
+  accent: string;
+  emissive: string;
+}
+
+export interface ChampionWeapon {
+  name: string;
+  style: WeaponGeometryStyle;
+  attackType: AttackType;
+  projectileColor?: string;
+}
+
+export interface ChampionSpec {
+  id: string;
+  name: string;
+  title: string;
+  role: ChampionRole;
+  difficulty: 1 | 2 | 3;
+  modelPath: string;
+  weapon: ChampionWeapon;
+  palette: ChampionPalette;
+  stats: ChampionStats;
+  passive: PassiveSpec;
+  abilities: Record<AbilityKey, AbilitySpec>;
+}
+
+export const CHAMPIONS: readonly ChampionSpec[] = [
+  // 1. KAELEN — Fighter
+  {
+    id: 'kaelen',
+    name: 'Kaelen',
+    title: 'The Sunblade Vanguard',
+    role: 'Fighter',
+    difficulty: 1,
+    modelPath: 'assets/models/champions/kaelen.glb',
+    weapon: {
+      name: 'Twin Solar Greatswords',
+      style: 'twin_greatswords',
+      attackType: 'melee',
+    },
+    palette: {
+      primary: '#d97706',
+      secondary: '#991b1b',
+      accent: '#fde047',
+      emissive: '#f59e0b',
+    },
+    stats: {
+      maxHp: 680,
+      hpRegen: 8,
+      maxMana: 320,
+      manaRegen: 6,
+      attackDamage: 68,
+      abilityPower: 0,
+      armor: 36,
+      magicResist: 32,
+      attackSpeed: 0.72,
+      attackRange: 2.8,
+      moveSpeed: 5.6,
+      critChance: 0.05,
+    },
+    passive: {
+      name: 'Solar Flare Edge',
+      description: 'Every 3rd attack ignites the target for bonus magic damage.',
+      effectType: 'on_hit_burn',
+      value: 35,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Sunfire Cleave',
+        description: 'Sweep both greatswords in a blazing arc, dealing heavy physical damage.',
+        kind: 'cone',
+        damageType: 'physical',
+        baseDamage: 90,
+        scalingStat: 'ad',
+        scalingRatio: 0.85,
+        cooldown: 5.5,
+        manaCost: 40,
+        range: 4.5,
+        radius: 3.5,
+        duration: 0.3,
+        vfxColor: '#f59e0b',
+      },
+      W: {
+        key: 'W',
+        name: 'Radiant Aegis',
+        description: 'Channel solar armor, gaining a shield and brief movement speed.',
+        kind: 'shield',
+        damageType: 'utility',
+        baseDamage: 120,
+        scalingStat: 'hp',
+        scalingRatio: 0.12,
+        cooldown: 11,
+        manaCost: 50,
+        range: 0,
+        radius: 2.2,
+        duration: 3.0,
+        vfxColor: '#fde047',
+      },
+      E: {
+        key: 'E',
+        name: 'Blazing Cyclone',
+        description: 'Dash forward while spinning both blades, damaging all enemies passed.',
+        kind: 'dash',
+        damageType: 'physical',
+        baseDamage: 75,
+        scalingStat: 'ad',
+        scalingRatio: 0.7,
+        cooldown: 8.5,
+        manaCost: 45,
+        range: 7.5,
+        radius: 2.4,
+        duration: 0.45,
+        vfxColor: '#fb923c',
+      },
+      R: {
+        key: 'R',
+        name: 'Supernova Descent',
+        description: 'Leap high and slam down with twin sunblades, knocking up and scorching an area.',
+        kind: 'aoe',
+        damageType: 'physical',
+        baseDamage: 240,
+        scalingStat: 'ad',
+        scalingRatio: 1.15,
+        cooldown: 55,
+        manaCost: 100,
+        range: 9.0,
+        radius: 5.0,
+        duration: 0.7,
+        cc: { type: 'knockup', duration: 1.0 },
+        vfxColor: '#facc15',
+      },
+    },
+  },
+
+  // 2. VESPERA — Assassin
+  {
+    id: 'vespera',
+    name: 'Vespera',
+    title: 'The Void Reaper',
+    role: 'Assassin',
+    difficulty: 3,
+    modelPath: 'assets/models/champions/vespera.glb',
+    weapon: {
+      name: 'Phase-Link Crescent Scythe',
+      style: 'void_scythe',
+      attackType: 'melee',
+    },
+    palette: {
+      primary: '#4c1d95',
+      secondary: '#1e1b4b',
+      accent: '#e879f9',
+      emissive: '#c026d3',
+    },
+    stats: {
+      maxHp: 560,
+      hpRegen: 6.5,
+      maxMana: 340,
+      manaRegen: 7,
+      attackDamage: 72,
+      abilityPower: 20,
+      armor: 26,
+      magicResist: 30,
+      attackSpeed: 0.82,
+      attackRange: 3.1,
+      moveSpeed: 6.1,
+      critChance: 0.1,
+    },
+    passive: {
+      name: 'Reaper Threshold',
+      description: 'Deals 18% bonus damage to enemies and monsters below 35% HP.',
+      effectType: 'execute_bonus',
+      value: 0.18,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Crescent Rift',
+        description: 'Hurl a spinning void scythe blade that slices through targets.',
+        kind: 'skillshot',
+        damageType: 'physical',
+        baseDamage: 95,
+        scalingStat: 'ad',
+        scalingRatio: 0.9,
+        cooldown: 5.0,
+        manaCost: 40,
+        range: 11.0,
+        radius: 1.2,
+        duration: 0.6,
+        projectileSpeed: 22,
+        vfxColor: '#d946ef',
+      },
+      W: {
+        key: 'W',
+        name: 'Phase Blink',
+        description: 'Teleport instantly behind target point, empowering your next slash.',
+        kind: 'blink',
+        damageType: 'magic',
+        baseDamage: 65,
+        scalingStat: 'ad',
+        scalingRatio: 0.5,
+        cooldown: 9.0,
+        manaCost: 45,
+        range: 8.5,
+        radius: 2.0,
+        duration: 0.15,
+        vfxColor: '#a855f7',
+      },
+      E: {
+        key: 'E',
+        name: 'Soul Tether',
+        description: 'Snap a void chain that slows and pulls energy from nearby foes.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 80,
+        scalingStat: 'ad',
+        scalingRatio: 0.6,
+        cooldown: 10.0,
+        manaCost: 50,
+        range: 5.5,
+        radius: 3.5,
+        duration: 0.5,
+        cc: { type: 'slow', duration: 1.8, strength: 0.4 },
+        vfxColor: '#9333ea',
+      },
+      R: {
+        key: 'R',
+        name: 'Eclipse Execution',
+        description: 'Vanish into the rift and carve an X-slash for massive true execute damage.',
+        kind: 'aoe',
+        damageType: 'true',
+        baseDamage: 260,
+        scalingStat: 'ad',
+        scalingRatio: 1.1,
+        cooldown: 60,
+        manaCost: 100,
+        range: 7.0,
+        radius: 4.0,
+        duration: 0.6,
+        vfxColor: '#f0abfc',
+      },
+    },
+  },
+
+  // 3. BRAMWELL — Tank
+  {
+    id: 'bramwell',
+    name: 'Bramwell',
+    title: 'The Iron Bastion',
+    role: 'Tank',
+    difficulty: 1,
+    modelPath: 'assets/models/champions/bramwell.glb',
+    weapon: {
+      name: 'Hydraulic Siege Hammer & Tower Shield',
+      style: 'siege_hammer_shield',
+      attackType: 'melee',
+    },
+    palette: {
+      primary: '#475569',
+      secondary: '#1e293b',
+      accent: '#f59e0b',
+      emissive: '#fbbf24',
+    },
+    stats: {
+      maxHp: 780,
+      hpRegen: 10,
+      maxMana: 310,
+      manaRegen: 6,
+      attackDamage: 62,
+      abilityPower: 0,
+      armor: 46,
+      magicResist: 38,
+      attackSpeed: 0.64,
+      attackRange: 2.6,
+      moveSpeed: 5.3,
+      critChance: 0,
+    },
+    passive: {
+      name: 'Convoy Escort Plating',
+      description: 'Nearby allied champions and transport trucks take 15% reduced damage.',
+      effectType: 'convoy_aura',
+      value: 0.15,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Hydraulic Slam',
+        description: 'Crush the ground with the siege hammer, stunning enemies in front.',
+        kind: 'cone',
+        damageType: 'physical',
+        baseDamage: 85,
+        scalingStat: 'hp',
+        scalingRatio: 0.08,
+        cooldown: 7.0,
+        manaCost: 45,
+        range: 4.5,
+        radius: 3.0,
+        duration: 0.35,
+        cc: { type: 'stun', duration: 1.1 },
+        vfxColor: '#f59e0b',
+      },
+      W: {
+        key: 'W',
+        name: 'Bulwark Wall',
+        description: 'Raise the hydraulic shield, granting a heavy barrier and armor boost.',
+        kind: 'shield',
+        damageType: 'utility',
+        baseDamage: 160,
+        scalingStat: 'hp',
+        scalingRatio: 0.16,
+        cooldown: 12.0,
+        manaCost: 50,
+        range: 0,
+        radius: 3.0,
+        duration: 3.5,
+        vfxColor: '#38bdf8',
+      },
+      E: {
+        key: 'E',
+        name: 'Ramming Charge',
+        description: 'Surge forward with shield raised, knocking up the first enemy or monster hit.',
+        kind: 'dash',
+        damageType: 'physical',
+        baseDamage: 70,
+        scalingStat: 'hp',
+        scalingRatio: 0.07,
+        cooldown: 10.0,
+        manaCost: 55,
+        range: 8.0,
+        radius: 2.2,
+        duration: 0.45,
+        cc: { type: 'knockup', duration: 0.8 },
+        vfxColor: '#94a3b8',
+      },
+      R: {
+        key: 'R',
+        name: 'Tectonic Overdrive',
+        description: 'Unleash a massive seismic fissure down the lane, stunning and shattering armor.',
+        kind: 'beam',
+        damageType: 'magic',
+        baseDamage: 210,
+        scalingStat: 'hp',
+        scalingRatio: 0.14,
+        cooldown: 65,
+        manaCost: 100,
+        range: 13.0,
+        radius: 3.2,
+        duration: 0.8,
+        cc: { type: 'stun', duration: 1.5 },
+        vfxColor: '#fbbf24',
+      },
+    },
+  },
+
+  // 4. SERA — Mage
+  {
+    id: 'sera',
+    name: 'Sera',
+    title: 'The Astral Weaver',
+    role: 'Mage',
+    difficulty: 2,
+    modelPath: 'assets/models/champions/sera.glb',
+    weapon: {
+      name: 'Orbiting Starlight Grimoire & Prism Staff',
+      style: 'prism_staff',
+      attackType: 'ranged',
+      projectileColor: '#38bdf8',
+    },
+    palette: {
+      primary: '#0284c7',
+      secondary: '#172554',
+      accent: '#7dd3fc',
+      emissive: '#38bdf8',
+    },
+    stats: {
+      maxHp: 530,
+      hpRegen: 5.5,
+      maxMana: 480,
+      manaRegen: 10,
+      attackDamage: 48,
+      abilityPower: 65,
+      armor: 22,
+      magicResist: 32,
+      attackSpeed: 0.68,
+      attackRange: 10.5,
+      moveSpeed: 5.5,
+      critChance: 0,
+    },
+    passive: {
+      name: 'Astral Echo',
+      description: 'Every 3rd spell casts a bonus star bolt for 40% magic damage.',
+      effectType: 'spell_echo',
+      value: 0.4,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Comet Lance',
+        description: 'Launch a radiant starlight bolt that explodes on first impact.',
+        kind: 'skillshot',
+        damageType: 'magic',
+        baseDamage: 100,
+        scalingStat: 'ap',
+        scalingRatio: 0.8,
+        cooldown: 4.5,
+        manaCost: 45,
+        range: 14.0,
+        radius: 1.4,
+        duration: 0.7,
+        projectileSpeed: 24,
+        vfxColor: '#38bdf8',
+      },
+      W: {
+        key: 'W',
+        name: 'Constellation Snare',
+        description: 'Weave a star ring on the ground that roots all enemies caught inside.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 85,
+        scalingStat: 'ap',
+        scalingRatio: 0.65,
+        cooldown: 10.5,
+        manaCost: 60,
+        range: 12.0,
+        radius: 3.4,
+        duration: 0.5,
+        cc: { type: 'root', duration: 1.5 },
+        vfxColor: '#818cf8',
+      },
+      E: {
+        key: 'E',
+        name: 'Prism Orbit',
+        description: 'Summon 3 starlight orbs that orbit Sera and blast nearby threats.',
+        kind: 'orbit',
+        damageType: 'magic',
+        baseDamage: 110,
+        scalingStat: 'ap',
+        scalingRatio: 0.7,
+        cooldown: 9.0,
+        manaCost: 55,
+        range: 5.0,
+        radius: 4.2,
+        duration: 3.5,
+        vfxColor: '#7dd3fc',
+      },
+      R: {
+        key: 'R',
+        name: 'Starfall Barrage',
+        description: 'Call down a devastating celestial beam from orbit across a wide zone.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 290,
+        scalingStat: 'ap',
+        scalingRatio: 1.1,
+        cooldown: 60,
+        manaCost: 110,
+        range: 16.0,
+        radius: 5.5,
+        duration: 1.0,
+        vfxColor: '#bae6fd',
+      },
+    },
+  },
+
+  // 5. JETTRIX — Marksman
+  {
+    id: 'jettrix',
+    name: 'Jettrix',
+    title: 'The Railgun Ace',
+    role: 'Marksman',
+    difficulty: 2,
+    modelPath: 'assets/models/champions/jettrix.glb',
+    weapon: {
+      name: 'Twin-Barrel Rail Carbine',
+      style: 'rail_carbine',
+      attackType: 'ranged',
+      projectileColor: '#84cc16',
+    },
+    palette: {
+      primary: '#1f2937',
+      secondary: '#111827',
+      accent: '#84cc16',
+      emissive: '#a3e635',
+    },
+    stats: {
+      maxHp: 540,
+      hpRegen: 6,
+      maxMana: 350,
+      manaRegen: 7.5,
+      attackDamage: 66,
+      abilityPower: 0,
+      armor: 24,
+      magicResist: 28,
+      attackSpeed: 0.88,
+      attackRange: 11.5,
+      moveSpeed: 5.7,
+      critChance: 0.15,
+    },
+    passive: {
+      name: 'Hyper-Velocity Slugs',
+      description: 'Critical strikes pierce through the target and deal 20% bonus damage to monsters.',
+      effectType: 'pierce_crit',
+      value: 0.2,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Rail Piercer',
+        description: 'Fire an electromagnetic slug that pierces every unit in a line.',
+        kind: 'skillshot',
+        damageType: 'physical',
+        baseDamage: 105,
+        scalingStat: 'ad',
+        scalingRatio: 0.95,
+        cooldown: 5.5,
+        manaCost: 45,
+        range: 15.0,
+        radius: 1.0,
+        duration: 0.4,
+        projectileSpeed: 32,
+        vfxColor: '#a3e635',
+      },
+      W: {
+        key: 'W',
+        name: 'Overclock Thrusters',
+        description: 'Boost attack speed by 45% and movement speed for 4 seconds.',
+        kind: 'buff',
+        damageType: 'utility',
+        baseDamage: 0,
+        scalingStat: 'ad',
+        scalingRatio: 0,
+        cooldown: 11.0,
+        manaCost: 40,
+        range: 0,
+        radius: 2.0,
+        duration: 4.0,
+        vfxColor: '#bef264',
+      },
+      E: {
+        key: 'E',
+        name: 'Recoil Vault',
+        description: 'Jet-dash away while firing a concussion blast that slows pursuers.',
+        kind: 'dash',
+        damageType: 'physical',
+        baseDamage: 60,
+        scalingStat: 'ad',
+        scalingRatio: 0.5,
+        cooldown: 9.5,
+        manaCost: 45,
+        range: 7.0,
+        radius: 2.5,
+        duration: 0.35,
+        cc: { type: 'slow', duration: 1.5, strength: 0.35 },
+        vfxColor: '#4ade80',
+      },
+      R: {
+        key: 'R',
+        name: 'Ion Cannon Lock',
+        description: 'Charge and blast a gigantic railgun beam down the lane, obliterating lines.',
+        kind: 'beam',
+        damageType: 'physical',
+        baseDamage: 280,
+        scalingStat: 'ad',
+        scalingRatio: 1.25,
+        cooldown: 60,
+        manaCost: 100,
+        range: 20.0,
+        radius: 2.2,
+        duration: 0.7,
+        vfxColor: '#84cc16',
+      },
+    },
+  },
+
+  // 6. MORDEKAI — Tank / Bruiser
+  {
+    id: 'mordekai',
+    name: 'Mordekai',
+    title: 'The Cinder Warden',
+    role: 'Tank',
+    difficulty: 2,
+    modelPath: 'assets/models/champions/mordekai.glb',
+    weapon: {
+      name: 'Molten Chain Flail',
+      style: 'molten_flail',
+      attackType: 'melee',
+    },
+    palette: {
+      primary: '#ea580c',
+      secondary: '#1c1917',
+      accent: '#fb923c',
+      emissive: '#f97316',
+    },
+    stats: {
+      maxHp: 750,
+      hpRegen: 9.5,
+      maxMana: 300,
+      manaRegen: 6,
+      attackDamage: 64,
+      abilityPower: 25,
+      armor: 42,
+      magicResist: 36,
+      attackSpeed: 0.66,
+      attackRange: 3.4,
+      moveSpeed: 5.35,
+      critChance: 0,
+    },
+    passive: {
+      name: 'Slag Carapace',
+      description: 'Attackers take 18 magic burn damage when striking Mordekai.',
+      effectType: 'molten_thorns',
+      value: 18,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Cinder Hook',
+        description: 'Whip the molten flail forward, yanking the first target hit and stunning briefly.',
+        kind: 'skillshot',
+        damageType: 'magic',
+        baseDamage: 90,
+        scalingStat: 'hp',
+        scalingRatio: 0.08,
+        cooldown: 9.0,
+        manaCost: 55,
+        range: 11.5,
+        radius: 1.3,
+        duration: 0.5,
+        projectileSpeed: 22,
+        cc: { type: 'stun', duration: 0.9 },
+        vfxColor: '#f97316',
+      },
+      W: {
+        key: 'W',
+        name: 'Furnace Core',
+        description: 'Ignite an aura of magma around Mordekai, burning nearby monsters and heroes.',
+        kind: 'orbit',
+        damageType: 'magic',
+        baseDamage: 115,
+        scalingStat: 'hp',
+        scalingRatio: 0.1,
+        cooldown: 9.5,
+        manaCost: 45,
+        range: 4.5,
+        radius: 4.5,
+        duration: 4.0,
+        vfxColor: '#ea580c',
+      },
+      E: {
+        key: 'E',
+        name: 'Magma Sweep',
+        description: 'Swing the heavy flail 360 degrees, slowing all surrounding foes.',
+        kind: 'aoe',
+        damageType: 'physical',
+        baseDamage: 85,
+        scalingStat: 'ad',
+        scalingRatio: 0.7,
+        cooldown: 7.5,
+        manaCost: 40,
+        range: 0,
+        radius: 4.2,
+        duration: 0.4,
+        cc: { type: 'slow', duration: 1.5, strength: 0.35 },
+        vfxColor: '#fb923c',
+      },
+      R: {
+        key: 'R',
+        name: 'Caldera Cage',
+        description: 'Erupt a ring of volcanic pillars that traps enemies and explodes inward.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 245,
+        scalingStat: 'hp',
+        scalingRatio: 0.15,
+        cooldown: 65,
+        manaCost: 100,
+        range: 8.0,
+        radius: 5.5,
+        duration: 1.2,
+        cc: { type: 'root', duration: 1.6 },
+        vfxColor: '#dc2626',
+      },
+    },
+  },
+
+  // 7. NYXIA — Assassin
+  {
+    id: 'nyxia',
+    name: 'Nyxia',
+    title: 'The Mirror Blade',
+    role: 'Assassin',
+    difficulty: 3,
+    modelPath: 'assets/models/champions/nyxia.glb',
+    weapon: {
+      name: 'Dual Glass-Edge Katanas',
+      style: 'dual_katanas',
+      attackType: 'melee',
+    },
+    palette: {
+      primary: '#0f766e',
+      secondary: '#0f172a',
+      accent: '#5eead4',
+      emissive: '#2dd4bf',
+    },
+    stats: {
+      maxHp: 550,
+      hpRegen: 6.5,
+      maxMana: 330,
+      manaRegen: 7,
+      attackDamage: 74,
+      abilityPower: 15,
+      armor: 25,
+      magicResist: 29,
+      attackSpeed: 0.86,
+      attackRange: 2.7,
+      moveSpeed: 6.15,
+      critChance: 0.12,
+    },
+    passive: {
+      name: 'Shattered Reflection',
+      description: 'Takedowns reset Dash cooldown and restore 20% max mana.',
+      effectType: 'dash_reset',
+      value: 0.2,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Mirror Cross-Slash',
+        description: 'Deliver a rapid double katana strike in a narrow cone.',
+        kind: 'cone',
+        damageType: 'physical',
+        baseDamage: 95,
+        scalingStat: 'ad',
+        scalingRatio: 0.9,
+        cooldown: 4.5,
+        manaCost: 35,
+        range: 4.2,
+        radius: 3.0,
+        duration: 0.25,
+        vfxColor: '#2dd4bf',
+      },
+      W: {
+        key: 'W',
+        name: 'Phantom Decoy',
+        description: 'Leave a glass mirror clone that explodes after 1s while Nyxia dashes.',
+        kind: 'dash',
+        damageType: 'magic',
+        baseDamage: 80,
+        scalingStat: 'ad',
+        scalingRatio: 0.65,
+        cooldown: 8.0,
+        manaCost: 45,
+        range: 8.0,
+        radius: 2.6,
+        duration: 0.35,
+        vfxColor: '#5eead4',
+      },
+      E: {
+        key: 'E',
+        name: 'Glass Kunai Fan',
+        description: 'Throw razor mirror shards forward, slowing and marking targets.',
+        kind: 'skillshot',
+        damageType: 'physical',
+        baseDamage: 75,
+        scalingStat: 'ad',
+        scalingRatio: 0.7,
+        cooldown: 6.5,
+        manaCost: 40,
+        range: 10.5,
+        radius: 1.5,
+        duration: 0.45,
+        projectileSpeed: 25,
+        cc: { type: 'slow', duration: 1.2, strength: 0.3 },
+        vfxColor: '#99f6e4',
+      },
+      R: {
+        key: 'R',
+        name: 'Thousand Reflections',
+        description: 'Blink rapidly between enemies in a zone, slicing them with mirrored strikes.',
+        kind: 'aoe',
+        damageType: 'physical',
+        baseDamage: 275,
+        scalingStat: 'ad',
+        scalingRatio: 1.2,
+        cooldown: 55,
+        manaCost: 100,
+        range: 8.5,
+        radius: 5.0,
+        duration: 0.9,
+        vfxColor: '#14b8a6',
+      },
+    },
+  },
+
+  // 8. ORIN — Mage
+  {
+    id: 'orin',
+    name: 'Orin',
+    title: 'The Storm Caller',
+    role: 'Mage',
+    difficulty: 2,
+    modelPath: 'assets/models/champions/orin.glb',
+    weapon: {
+      name: 'Tesla Halberd',
+      style: 'tesla_halberd',
+      attackType: 'ranged',
+      projectileColor: '#60a5fa',
+    },
+    palette: {
+      primary: '#2563eb',
+      secondary: '#1e293b',
+      accent: '#fde047',
+      emissive: '#60a5fa',
+    },
+    stats: {
+      maxHp: 580,
+      hpRegen: 6,
+      maxMana: 460,
+      manaRegen: 9.5,
+      attackDamage: 52,
+      abilityPower: 68,
+      armor: 26,
+      magicResist: 34,
+      attackSpeed: 0.7,
+      attackRange: 9.5,
+      moveSpeed: 5.6,
+      critChance: 0,
+    },
+    passive: {
+      name: 'Arc Conductor',
+      description: 'Abilities chain lightning to up to 2 nearby enemies for 25% damage.',
+      effectType: 'chain_arc',
+      value: 0.25,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Volt Spear',
+        description: 'Hurl a crackling bolt of lightning from the Tesla Halberd.',
+        kind: 'skillshot',
+        damageType: 'magic',
+        baseDamage: 95,
+        scalingStat: 'ap',
+        scalingRatio: 0.78,
+        cooldown: 4.5,
+        manaCost: 45,
+        range: 13.5,
+        radius: 1.2,
+        duration: 0.5,
+        projectileSpeed: 28,
+        vfxColor: '#60a5fa',
+      },
+      W: {
+        key: 'W',
+        name: 'Static Surge',
+        description: 'Discharge an electric pulse around Orin, silencing and damaging foes.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 85,
+        scalingStat: 'ap',
+        scalingRatio: 0.65,
+        cooldown: 10.0,
+        manaCost: 55,
+        range: 0,
+        radius: 4.2,
+        duration: 0.35,
+        cc: { type: 'silence', duration: 1.2 },
+        vfxColor: '#93c5fd',
+      },
+      E: {
+        key: 'E',
+        name: 'Thunder Step',
+        description: 'Transform into pure lightning and dash to target location.',
+        kind: 'dash',
+        damageType: 'magic',
+        baseDamage: 70,
+        scalingStat: 'ap',
+        scalingRatio: 0.55,
+        cooldown: 9.5,
+        manaCost: 50,
+        range: 8.5,
+        radius: 2.2,
+        duration: 0.3,
+        vfxColor: '#fde047',
+      },
+      R: {
+        key: 'R',
+        name: 'Eye of the Tempest',
+        description: 'Summon a raging thunderstorm over a target area that repeatedly strikes foes.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 285,
+        scalingStat: 'ap',
+        scalingRatio: 1.05,
+        cooldown: 62,
+        manaCost: 110,
+        range: 13.0,
+        radius: 5.8,
+        duration: 2.0,
+        cc: { type: 'slow', duration: 2.0, strength: 0.35 },
+        vfxColor: '#3b82f6',
+      },
+    },
+  },
+
+  // 9. TALIAH — Support
+  {
+    id: 'taliah',
+    name: 'Taliah',
+    title: 'The Thorn Empress',
+    role: 'Support',
+    difficulty: 2,
+    modelPath: 'assets/models/champions/taliah.glb',
+    weapon: {
+      name: 'Living Briar Whip-Staff',
+      style: 'briar_staff',
+      attackType: 'ranged',
+      projectileColor: '#22c55e',
+    },
+    palette: {
+      primary: '#15803d',
+      secondary: '#422006',
+      accent: '#f43f5e',
+      emissive: '#4ade80',
+    },
+    stats: {
+      maxHp: 560,
+      hpRegen: 7.5,
+      maxMana: 470,
+      manaRegen: 10.5,
+      attackDamage: 50,
+      abilityPower: 58,
+      armor: 26,
+      magicResist: 34,
+      attackSpeed: 0.68,
+      attackRange: 10.0,
+      moveSpeed: 5.55,
+      critChance: 0,
+    },
+    passive: {
+      name: 'Verdant Pulse',
+      description: 'Casting abilities heals Taliah and the nearest ally (or convoy) for 28 HP.',
+      effectType: 'heal_bloom',
+      value: 28,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Razor Vine',
+        description: 'Lash out with a thorny whip-line that damages and slows targets.',
+        kind: 'skillshot',
+        damageType: 'magic',
+        baseDamage: 85,
+        scalingStat: 'ap',
+        scalingRatio: 0.7,
+        cooldown: 5.5,
+        manaCost: 45,
+        range: 12.5,
+        radius: 1.4,
+        duration: 0.5,
+        projectileSpeed: 22,
+        cc: { type: 'slow', duration: 1.6, strength: 0.35 },
+        vfxColor: '#22c55e',
+      },
+      W: {
+        key: 'W',
+        name: 'Blossom Canopy',
+        description: 'Grant a soothing nature shield and heal burst to nearby allies.',
+        kind: 'shield',
+        damageType: 'utility',
+        baseDamage: 140,
+        scalingStat: 'ap',
+        scalingRatio: 0.6,
+        cooldown: 10.0,
+        manaCost: 60,
+        range: 7.0,
+        radius: 4.5,
+        duration: 3.0,
+        vfxColor: '#4ade80',
+      },
+      E: {
+        key: 'E',
+        name: 'Briar Snare',
+        description: 'Plant an erupting thorn patch that roots forest monsters and enemies.',
+        kind: 'trap',
+        damageType: 'magic',
+        baseDamage: 80,
+        scalingStat: 'ap',
+        scalingRatio: 0.6,
+        cooldown: 11.0,
+        manaCost: 55,
+        range: 11.0,
+        radius: 3.2,
+        duration: 1.0,
+        cc: { type: 'root', duration: 1.6 },
+        vfxColor: '#f43f5e',
+      },
+      R: {
+        key: 'R',
+        name: 'Overgrowth Sanctuary',
+        description: 'Unleash a massive jungle bloom that knocks up enemies and heals allies.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 200,
+        scalingStat: 'ap',
+        scalingRatio: 0.85,
+        cooldown: 65,
+        manaCost: 110,
+        range: 10.0,
+        radius: 6.0,
+        duration: 1.0,
+        cc: { type: 'knockup', duration: 1.2 },
+        vfxColor: '#10b981',
+      },
+    },
+  },
+
+  // 10. GARRICK — Fighter / Jungler
+  {
+    id: 'garrick',
+    name: 'Garrick',
+    title: 'The Timber Breaker',
+    role: 'Fighter',
+    difficulty: 1,
+    modelPath: 'assets/models/champions/garrick.glb',
+    weapon: {
+      name: 'Rocket-Powered Twin Battleaxes',
+      style: 'rocket_axes',
+      attackType: 'melee',
+    },
+    palette: {
+      primary: '#b91c1c',
+      secondary: '#292524',
+      accent: '#fbbf24',
+      emissive: '#ef4444',
+    },
+    stats: {
+      maxHp: 690,
+      hpRegen: 9,
+      maxMana: 290,
+      manaRegen: 6,
+      attackDamage: 71,
+      abilityPower: 0,
+      armor: 35,
+      magicResist: 30,
+      attackSpeed: 0.76,
+      attackRange: 2.7,
+      moveSpeed: 5.75,
+      critChance: 0.08,
+    },
+    passive: {
+      name: 'Lumberjack Frenzy',
+      description: 'Gains up to 35% bonus attack speed as his HP drops and deals +25% to Forest Monsters.',
+      effectType: 'blood_frenzy',
+      value: 0.35,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Jet-Spin Tomahawk',
+        description: 'Hurl a rocket-boosted battleaxe that cleaves through enemies and slows them.',
+        kind: 'skillshot',
+        damageType: 'physical',
+        baseDamage: 95,
+        scalingStat: 'ad',
+        scalingRatio: 0.85,
+        cooldown: 6.0,
+        manaCost: 40,
+        range: 11.0,
+        radius: 1.4,
+        duration: 0.55,
+        projectileSpeed: 21,
+        cc: { type: 'slow', duration: 1.5, strength: 0.3 },
+        vfxColor: '#ef4444',
+      },
+      W: {
+        key: 'W',
+        name: 'Turbo Roar',
+        description: 'Ignite axe boosters for 4 seconds, gaining massive attack speed and lifesteal.',
+        kind: 'buff',
+        damageType: 'utility',
+        baseDamage: 0,
+        scalingStat: 'ad',
+        scalingRatio: 0,
+        cooldown: 11.5,
+        manaCost: 45,
+        range: 0,
+        radius: 2.5,
+        duration: 4.0,
+        vfxColor: '#f97316',
+      },
+      E: {
+        key: 'E',
+        name: 'Rocket Leap',
+        description: 'Blast into the air and crash down with both axes, dealing AoE damage.',
+        kind: 'dash',
+        damageType: 'physical',
+        baseDamage: 85,
+        scalingStat: 'ad',
+        scalingRatio: 0.75,
+        cooldown: 9.0,
+        manaCost: 45,
+        range: 8.5,
+        radius: 3.0,
+        duration: 0.45,
+        vfxColor: '#fbbf24',
+      },
+      R: {
+        key: 'R',
+        name: 'Ragnarok Cleaver',
+        description: 'Deliver a rocket-fueled overhead guillotine smash dealing devastating true damage.',
+        kind: 'cone',
+        damageType: 'true',
+        baseDamage: 250,
+        scalingStat: 'ad',
+        scalingRatio: 1.15,
+        cooldown: 55,
+        manaCost: 100,
+        range: 5.5,
+        radius: 3.6,
+        duration: 0.5,
+        cc: { type: 'stun', duration: 0.8 },
+        vfxColor: '#dc2626',
+      },
+    },
+  },
+
+  // 11. LYRA — Marksman
+  {
+    id: 'lyra',
+    name: 'Lyra',
+    title: 'The Pulse Archer',
+    role: 'Marksman',
+    difficulty: 2,
+    modelPath: 'assets/models/champions/lyra.glb',
+    weapon: {
+      name: 'Hard-Light Compound Longbow',
+      style: 'hardlight_bow',
+      attackType: 'ranged',
+      projectileColor: '#f472b6',
+    },
+    palette: {
+      primary: '#db2777',
+      secondary: '#f8fafc',
+      accent: '#fbcfe8',
+      emissive: '#f472b6',
+    },
+    stats: {
+      maxHp: 525,
+      hpRegen: 5.5,
+      maxMana: 360,
+      manaRegen: 8,
+      attackDamage: 65,
+      abilityPower: 15,
+      armor: 23,
+      magicResist: 28,
+      attackSpeed: 0.86,
+      attackRange: 12.2,
+      moveSpeed: 5.65,
+      critChance: 0.15,
+    },
+    passive: {
+      name: 'Focal Distance',
+      description: 'Basic attacks and arrows deal up to 20% more damage at maximum range.',
+      effectType: 'longshot_amp',
+      value: 0.2,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Prism Volley',
+        description: 'Loose a wide fan of 5 hard-light arrows that slow enemies hit.',
+        kind: 'cone',
+        damageType: 'physical',
+        baseDamage: 90,
+        scalingStat: 'ad',
+        scalingRatio: 0.85,
+        cooldown: 5.5,
+        manaCost: 45,
+        range: 12.0,
+        radius: 5.0,
+        duration: 0.35,
+        cc: { type: 'slow', duration: 1.4, strength: 0.3 },
+        vfxColor: '#f472b6',
+      },
+      W: {
+        key: 'W',
+        name: 'Solar Flare Arrow',
+        description: 'Fire a luminous flare that damages and reveals enemies in forest brush.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 80,
+        scalingStat: 'ad',
+        scalingRatio: 0.6,
+        cooldown: 9.0,
+        manaCost: 50,
+        range: 15.0,
+        radius: 3.8,
+        duration: 0.6,
+        vfxColor: '#fbcfe8',
+      },
+      E: {
+        key: 'E',
+        name: 'Light-Step Glide',
+        description: 'Vault swiftly to reposition and gain brief bonus movement speed.',
+        kind: 'dash',
+        damageType: 'utility',
+        baseDamage: 0,
+        scalingStat: 'ad',
+        scalingRatio: 0,
+        cooldown: 9.0,
+        manaCost: 40,
+        range: 7.5,
+        radius: 1.5,
+        duration: 0.3,
+        vfxColor: '#ec4899',
+      },
+      R: {
+        key: 'R',
+        name: 'Starlight Snipe',
+        description: 'Fire a colossal hard-light arrow across the battlefield, stunning the first champion or boss hit.',
+        kind: 'skillshot',
+        damageType: 'physical',
+        baseDamage: 270,
+        scalingStat: 'ad',
+        scalingRatio: 1.2,
+        cooldown: 58,
+        manaCost: 100,
+        range: 30.0,
+        radius: 1.6,
+        duration: 1.2,
+        projectileSpeed: 30,
+        cc: { type: 'stun', duration: 1.8 },
+        vfxColor: '#f9a8d4',
+      },
+    },
+  },
+
+  // 12. ZEPHYR — Mage / Utility
+  {
+    id: 'zephyr',
+    name: 'Zephyr',
+    title: 'The Chrono Trickster',
+    role: 'Mage',
+    difficulty: 3,
+    modelPath: 'assets/models/champions/zephyr.glb',
+    weapon: {
+      name: 'Floating Pendulum Chakram',
+      style: 'chrono_chakram',
+      attackType: 'ranged',
+      projectileColor: '#2dd4bf',
+    },
+    palette: {
+      primary: '#0d9488',
+      secondary: '#78350f',
+      accent: '#fef3c7',
+      emissive: '#2dd4bf',
+    },
+    stats: {
+      maxHp: 545,
+      hpRegen: 6,
+      maxMana: 490,
+      manaRegen: 10.5,
+      attackDamage: 50,
+      abilityPower: 64,
+      armor: 24,
+      magicResist: 33,
+      attackSpeed: 0.72,
+      attackRange: 10.0,
+      moveSpeed: 5.75,
+      critChance: 0,
+    },
+    passive: {
+      name: 'Temporal Momentum',
+      description: 'Landing abilities shaves 1.0s off all other active cooldowns.',
+      effectType: 'cooldown_surge',
+      value: 1.0,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Pendulum Boomerang',
+        description: 'Hurl the chrono chakram forward, slicing enemies on the way out and back.',
+        kind: 'skillshot',
+        damageType: 'magic',
+        baseDamage: 105,
+        scalingStat: 'ap',
+        scalingRatio: 0.85,
+        cooldown: 5.0,
+        manaCost: 45,
+        range: 13.0,
+        radius: 1.5,
+        duration: 0.7,
+        projectileSpeed: 23,
+        vfxColor: '#2dd4bf',
+      },
+      W: {
+        key: 'W',
+        name: 'Time Warp Field',
+        description: 'Drop a glowing clockwork field that heavily slows enemies and monsters.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 75,
+        scalingStat: 'ap',
+        scalingRatio: 0.6,
+        cooldown: 11.0,
+        manaCost: 60,
+        range: 12.0,
+        radius: 4.5,
+        duration: 2.5,
+        cc: { type: 'slow', duration: 2.5, strength: 0.5 },
+        vfxColor: '#fcd34d',
+      },
+      E: {
+        key: 'E',
+        name: 'Rewind Blink',
+        description: 'Blink cleanly across space and leave a ticking chrono spark.',
+        kind: 'blink',
+        damageType: 'magic',
+        baseDamage: 65,
+        scalingStat: 'ap',
+        scalingRatio: 0.5,
+        cooldown: 9.0,
+        manaCost: 50,
+        range: 8.0,
+        radius: 2.5,
+        duration: 0.2,
+        vfxColor: '#5eead4',
+      },
+      R: {
+        key: 'R',
+        name: 'Grand Stasis Dome',
+        description: 'Freeze time in a massive zone, stunning enemies and detonating for huge magic damage.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 265,
+        scalingStat: 'ap',
+        scalingRatio: 1.0,
+        cooldown: 65,
+        manaCost: 110,
+        range: 12.0,
+        radius: 5.5,
+        duration: 1.5,
+        cc: { type: 'stun', duration: 1.6 },
+        vfxColor: '#99f6e4',
+      },
+    },
+  },
+
+  // 13. KORR — Tank
+  {
+    id: 'korr',
+    name: 'Korr',
+    title: 'The Frost Juggernaut',
+    role: 'Tank',
+    difficulty: 1,
+    modelPath: 'assets/models/champions/korr.glb',
+    weapon: {
+      name: 'Glacial Anchor Greataxe',
+      style: 'glacial_anchor',
+      attackType: 'melee',
+    },
+    palette: {
+      primary: '#0ea5e9',
+      secondary: '#e2e8f0',
+      accent: '#bae6fd',
+      emissive: '#38bdf8',
+    },
+    stats: {
+      maxHp: 790,
+      hpRegen: 10.5,
+      maxMana: 320,
+      manaRegen: 6.5,
+      attackDamage: 63,
+      abilityPower: 15,
+      armor: 45,
+      magicResist: 40,
+      attackSpeed: 0.62,
+      attackRange: 2.9,
+      moveSpeed: 5.25,
+      critChance: 0,
+    },
+    passive: {
+      name: 'Permafrost Plating',
+      description: 'Every 10s, Korr gains an ice shield absorbing 10% of max HP.',
+      effectType: 'frost_armor',
+      value: 0.1,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Glacier Cleave',
+        description: 'Smash the frost anchor forward, creating an icy shockwave that slows foes.',
+        kind: 'skillshot',
+        damageType: 'magic',
+        baseDamage: 90,
+        scalingStat: 'hp',
+        scalingRatio: 0.08,
+        cooldown: 6.0,
+        manaCost: 45,
+        range: 9.5,
+        radius: 1.8,
+        duration: 0.5,
+        projectileSpeed: 20,
+        cc: { type: 'slow', duration: 1.8, strength: 0.4 },
+        vfxColor: '#38bdf8',
+      },
+      W: {
+        key: 'W',
+        name: 'Boreal Barrier',
+        description: 'Encase Korr in jagged frost, granting a heavy shield and chilling attackers.',
+        kind: 'shield',
+        damageType: 'utility',
+        baseDamage: 165,
+        scalingStat: 'hp',
+        scalingRatio: 0.15,
+        cooldown: 11.5,
+        manaCost: 50,
+        range: 0,
+        radius: 3.2,
+        duration: 3.5,
+        vfxColor: '#bae6fd',
+      },
+      E: {
+        key: 'E',
+        name: 'Avalanche Charge',
+        description: 'Plow forward through snow and ice, knocking up enemies in your path.',
+        kind: 'dash',
+        damageType: 'physical',
+        baseDamage: 75,
+        scalingStat: 'hp',
+        scalingRatio: 0.07,
+        cooldown: 10.5,
+        manaCost: 55,
+        range: 7.5,
+        radius: 2.5,
+        duration: 0.45,
+        cc: { type: 'knockup', duration: 0.9 },
+        vfxColor: '#7dd3fc',
+      },
+      R: {
+        key: 'R',
+        name: 'Absolute Zero',
+        description: 'Slam the anchor to freeze a vast area solid, stunning and shattering all foes.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 240,
+        scalingStat: 'hp',
+        scalingRatio: 0.14,
+        cooldown: 65,
+        manaCost: 100,
+        range: 7.0,
+        radius: 6.0,
+        duration: 1.0,
+        cc: { type: 'stun', duration: 1.7 },
+        vfxColor: '#0284c7',
+      },
+    },
+  },
+
+  // 14. VEXEL — Assassin / Skirmisher
+  {
+    id: 'vexel',
+    name: 'Vexel',
+    title: 'The Plague Alchemist',
+    role: 'Assassin',
+    difficulty: 2,
+    modelPath: 'assets/models/champions/vexel.glb',
+    weapon: {
+      name: 'Twin Venom Hand-Crossbows',
+      style: 'venom_crossbows',
+      attackType: 'ranged',
+      projectileColor: '#22c55e',
+    },
+    palette: {
+      primary: '#16a34a',
+      secondary: '#3b0764',
+      accent: '#a3e635',
+      emissive: '#4ade80',
+    },
+    stats: {
+      maxHp: 535,
+      hpRegen: 6,
+      maxMana: 360,
+      manaRegen: 8,
+      attackDamage: 68,
+      abilityPower: 30,
+      armor: 24,
+      magicResist: 28,
+      attackSpeed: 0.9,
+      attackRange: 9.8,
+      moveSpeed: 5.95,
+      critChance: 0.12,
+    },
+    passive: {
+      name: 'Blighted Bolts',
+      description: 'Attacks apply stacking venom dealing 14 bonus magic damage per second.',
+      effectType: 'venom_stacks',
+      value: 14,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Twin Toxic Salvo',
+        description: 'Fire two high-speed poisoned bolts in quick succession.',
+        kind: 'skillshot',
+        damageType: 'physical',
+        baseDamage: 100,
+        scalingStat: 'ad',
+        scalingRatio: 0.9,
+        cooldown: 4.5,
+        manaCost: 40,
+        range: 12.0,
+        radius: 1.1,
+        duration: 0.4,
+        projectileSpeed: 28,
+        vfxColor: '#4ade80',
+      },
+      W: {
+        key: 'W',
+        name: 'Alchemical Cask',
+        description: 'Lob a glowing acid flask that leaves a corrosive slowing pool.',
+        kind: 'trap',
+        damageType: 'magic',
+        baseDamage: 90,
+        scalingStat: 'ad',
+        scalingRatio: 0.65,
+        cooldown: 9.5,
+        manaCost: 50,
+        range: 11.5,
+        radius: 3.6,
+        duration: 3.0,
+        cc: { type: 'slow', duration: 2.0, strength: 0.4 },
+        vfxColor: '#84cc16',
+      },
+      E: {
+        key: 'E',
+        name: 'Smoke Tumble',
+        description: 'Roll through a cloud of venom mist, gaining brief speed and attack haste.',
+        kind: 'dash',
+        damageType: 'utility',
+        baseDamage: 0,
+        scalingStat: 'ad',
+        scalingRatio: 0,
+        cooldown: 8.5,
+        manaCost: 40,
+        range: 7.0,
+        radius: 2.0,
+        duration: 0.35,
+        vfxColor: '#a855f7',
+      },
+      R: {
+        key: 'R',
+        name: 'Plague Detonation',
+        description: 'Trigger an explosive venom burst across all nearby enemies and monsters.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 270,
+        scalingStat: 'ad',
+        scalingRatio: 1.1,
+        cooldown: 55,
+        manaCost: 100,
+        range: 10.0,
+        radius: 5.5,
+        duration: 0.6,
+        vfxColor: '#22c55e',
+      },
+    },
+  },
+
+  // 15. SOLSTICE — Support / Paladin
+  {
+    id: 'solstice',
+    name: 'Solstice',
+    title: 'The Dawn Cleric',
+    role: 'Support',
+    difficulty: 1,
+    modelPath: 'assets/models/champions/solstice.glb',
+    weapon: {
+      name: 'Radiant Banner-Lance',
+      style: 'banner_lance',
+      attackType: 'melee',
+    },
+    palette: {
+      primary: '#f8fafc',
+      secondary: '#0369a1',
+      accent: '#facc15',
+      emissive: '#fef08a',
+    },
+    stats: {
+      maxHp: 680,
+      hpRegen: 8.5,
+      maxMana: 410,
+      manaRegen: 9,
+      attackDamage: 58,
+      abilityPower: 40,
+      armor: 38,
+      magicResist: 38,
+      attackSpeed: 0.68,
+      attackRange: 3.2,
+      moveSpeed: 5.5,
+      critChance: 0,
+    },
+    passive: {
+      name: 'Dawnlight Aura',
+      description: 'Striking an enemy grants Solstice and the nearest ally a 40 HP light barrier.',
+      effectType: 'dawn_barrier',
+      value: 40,
+    },
+    abilities: {
+      Q: {
+        key: 'Q',
+        name: 'Dawn Piercer',
+        description: 'Thrust the Radiant Banner-Lance in a beam of light, stunning the first foe.',
+        kind: 'skillshot',
+        damageType: 'magic',
+        baseDamage: 85,
+        scalingStat: 'ap',
+        scalingRatio: 0.7,
+        cooldown: 6.5,
+        manaCost: 45,
+        range: 9.5,
+        radius: 1.4,
+        duration: 0.4,
+        projectileSpeed: 24,
+        cc: { type: 'stun', duration: 1.1 },
+        vfxColor: '#facc15',
+      },
+      W: {
+        key: 'W',
+        name: 'Aegis Banner',
+        description: 'Plant a golden banner that shields nearby allies and boosts attack speed.',
+        kind: 'shield',
+        damageType: 'utility',
+        baseDamage: 155,
+        scalingStat: 'hp',
+        scalingRatio: 0.12,
+        cooldown: 11.0,
+        manaCost: 55,
+        range: 6.0,
+        radius: 5.0,
+        duration: 3.5,
+        vfxColor: '#fef08a',
+      },
+      E: {
+        key: 'E',
+        name: 'Vanguard Charge',
+        description: 'Dash forward with lance lowered, damaging enemies and rallying allies.',
+        kind: 'dash',
+        damageType: 'physical',
+        baseDamage: 75,
+        scalingStat: 'ad',
+        scalingRatio: 0.65,
+        cooldown: 9.5,
+        manaCost: 50,
+        range: 8.0,
+        radius: 2.4,
+        duration: 0.4,
+        vfxColor: '#38bdf8',
+      },
+      R: {
+        key: 'R',
+        name: 'Solar Sanctuary',
+        description: 'Call down a blinding dome of dawnlight that heals allies and knocks up enemies.',
+        kind: 'aoe',
+        damageType: 'magic',
+        baseDamage: 220,
+        scalingStat: 'ap',
+        scalingRatio: 0.9,
+        cooldown: 65,
+        manaCost: 110,
+        range: 9.0,
+        radius: 6.0,
+        duration: 1.2,
+        cc: { type: 'knockup', duration: 1.1 },
+        vfxColor: '#fde047',
+      },
+    },
+  },
+] as const;
+
+export const CHAMPION_BY_ID: Readonly<Record<string, ChampionSpec>> = Object.fromEntries(
+  CHAMPIONS.map((c) => [c.id, c]),
+);
+
+// ---------------------------------------------------------------------------
+// Game Modes (2v2 / 3v3 / 5v5) & Map Specifications
+// ---------------------------------------------------------------------------
+
+export type GameModeId = '2v2' | '3v3' | '5v5';
+
+export interface GameModeSpec {
+  id: GameModeId;
+  label: string;
+  teamSize: 2 | 3 | 5;
+  laneCount: 3 | 4;
+  laneNames: readonly string[];
+  convoyLanes: readonly string[];
+  mapSize: number; // width & depth in meters
+  forestZoneCount: number;
+  turretsPerLane: number;
+  nexusHp: number;
+  description: string;
+}
+
+export const GAME_MODES: Readonly<Record<GameModeId, GameModeSpec>> = {
+  '2v2': {
+    id: '2v2',
+    label: '2v2 Skirmish (3 Lanes)',
+    teamSize: 2,
+    laneCount: 3,
+    laneNames: ['Top', 'Mid Highway', 'Bot'],
+    convoyLanes: ['Mid Highway'],
+    mapSize: 120,
+    forestZoneCount: 2,
+    turretsPerLane: 1,
+    nexusHp: 3500,
+    description: 'Fast 2v2 across 3 lanes with twin forest pockets and Mid Highway convoys.',
+  },
+  '3v3': {
+    id: '3v3',
+    label: '3v3 Clash (3 Lanes)',
+    teamSize: 3,
+    laneCount: 3,
+    laneNames: ['Top', 'Mid Highway', 'Bot'],
+    convoyLanes: ['Mid Highway'],
+    mapSize: 150,
+    forestZoneCount: 4,
+    turretsPerLane: 2,
+    nexusHp: 4000,
+    description: 'Classic 3v3 across 3 lanes, 4 forest quadrants, and contested Mid Highway convoys.',
+  },
+  '5v5': {
+    id: '5v5',
+    label: '5v5 Grand Rift (4 Lanes)',
+    teamSize: 5,
+    laneCount: 4,
+    laneNames: ['Top', 'Upper-Mid Highway', 'Lower-Mid Highway', 'Bot'],
+    convoyLanes: ['Upper-Mid Highway', 'Lower-Mid Highway'],
+    mapSize: 200,
+    forestZoneCount: 6,
+    turretsPerLane: 2,
+    nexusHp: 5000,
+    description: 'Full 5v5 warfare across 4 lanes, deep multi-zone forests, and dual center convoy highways.',
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Signature Objective: Forest Monsters vs. Transport Truck Convoys
+// ---------------------------------------------------------------------------
+
+export type ConvoyVehicleType = 'supply_truck' | 'fuel_tanker' | 'siege_convoy';
+export type ForestMonsterType = 'briar_stalker' | 'timber_golem' | 'apex_behemoth';
+
+export interface ConvoyVehicleSpec {
+  type: ConvoyVehicleType;
+  name: string;
+  maxHp: number;
+  moveSpeed: number;
+  deliveryGold: number;
+  turretBonusDamage: number;
+  salvageDropGold: number;
+  modelPath: string;
+}
+
+export interface ForestMonsterSpec {
+  type: ForestMonsterType;
+  name: string;
+  maxHp: number;
+  attackDamage: number;
+  convoyDamageMultiplier: number;
+  moveSpeed: number;
+  killGold: number;
+  packSize: number;
+  isBoss: boolean;
+  color: string;
+  modelPath: string;
+}
+
+export const CONVOY_CONFIG = {
+  firstSpawnSec: 30,
+  spawnIntervalSec: 60,
+  monsterWaveIntervalSec: 45,
+  bossSpawnIntervalSec: 180,
+  vehicles: {
+    supply_truck: {
+      type: 'supply_truck',
+      name: 'Armored Supply Truck',
+      maxHp: 1400,
+      moveSpeed: 2.6,
+      deliveryGold: 250,
+      turretBonusDamage: 350,
+      salvageDropGold: 120,
+      modelPath: 'assets/models/vehicles/supply_truck.glb',
+    },
+    fuel_tanker: {
+      type: 'fuel_tanker',
+      name: 'Fuel Tanker Rig',
+      maxHp: 1800,
+      moveSpeed: 2.3,
+      deliveryGold: 200,
+      turretBonusDamage: 800,
+      salvageDropGold: 150,
+      modelPath: 'assets/models/vehicles/fuel_tanker.glb',
+    },
+    siege_convoy: {
+      type: 'siege_convoy',
+      name: 'Heavy Siege Convoy',
+      maxHp: 2400,
+      moveSpeed: 2.1,
+      deliveryGold: 350,
+      turretBonusDamage: 1000,
+      salvageDropGold: 200,
+      modelPath: 'assets/models/vehicles/siege_convoy.glb',
+    },
+  } satisfies Record<ConvoyVehicleType, ConvoyVehicleSpec>,
+  monsters: {
+    briar_stalker: {
+      type: 'briar_stalker',
+      name: 'Briar Stalker',
+      maxHp: 420,
+      attackDamage: 48,
+      convoyDamageMultiplier: 2.0,
+      moveSpeed: 4.4,
+      killGold: 75,
+      packSize: 3,
+      isBoss: false,
+      color: '#a855f7',
+      modelPath: 'assets/models/monsters/briar_stalker.glb',
+    },
+    timber_golem: {
+      type: 'timber_golem',
+      name: 'Timber Golem',
+      maxHp: 1350,
+      attackDamage: 95,
+      convoyDamageMultiplier: 2.2,
+      moveSpeed: 3.0,
+      killGold: 160,
+      packSize: 1,
+      isBoss: false,
+      color: '#7c3aed',
+      modelPath: 'assets/models/monsters/timber_golem.glb',
+    },
+    apex_behemoth: {
+      type: 'apex_behemoth',
+      name: 'Apex Rift Behemoth',
+      maxHp: 3200,
+      attackDamage: 145,
+      convoyDamageMultiplier: 2.5,
+      moveSpeed: 3.2,
+      killGold: 400,
+      packSize: 1,
+      isBoss: true,
+      color: '#c026d3',
+      modelPath: 'assets/models/monsters/apex_behemoth.glb',
+    },
+  } satisfies Record<ForestMonsterType, ForestMonsterSpec>,
+} as const;
