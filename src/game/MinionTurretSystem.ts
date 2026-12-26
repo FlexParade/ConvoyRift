@@ -5,10 +5,18 @@ import type { LaneId, MinionState, MinionType, NexusState, TeamId, TurretState }
 import { dist, otherTeam } from './types';
 import type { TargetEntity, World } from './World';
 import { pointAlongPath } from './MapConfig';
-import { stepToward } from './ChampionController';
+import { isHiddenFromEnemies, stepToward } from './ChampionController';
+
+/** A champion standing in a bush cannot be held as a mob target. */
+export function isBushHiddenChampion(world: World, e: TargetEntity | null | undefined): boolean {
+  if (!e || world.entityKind(e) !== 'champion') return false;
+  return (e as { inBushId?: string | null }).inBushId != null;
+}
 
 export const WAVE_INTERVAL = 25;
-export const FIRST_WAVE_AT = 6;
+export const FIRST_WAVE_AT = 3;
+/** Lane mob walk speed multiplier vs the original tuning (deliberate, readable laning). */
+export const MINION_SPEED_MULT = 1.4;
 
 export interface MinionTurretRuntime {
   nextWaveAt: number;
@@ -33,10 +41,21 @@ export function spawnStructures(world: World): void {
 }
 
 const MINION_STATS: Record<MinionType, { hp: number; ad: number; range: number; speed: number; as: number; radius: number }> = {
-  melee: { hp: 450, ad: 14, range: 1.8, speed: 5.2, as: 0.8, radius: 0.6 },
-  caster: { hp: 290, ad: 24, range: 7, speed: 5.2, as: 0.67, radius: 0.55 },
-  siege: { hp: 850, ad: 42, range: 8, speed: 4.8, as: 0.6, radius: 0.9 },
+  melee: { hp: 450, ad: 14, range: 1.8, speed: 2.45, as: 0.8, radius: 0.6 },
+  caster: { hp: 290, ad: 24, range: 7, speed: 2.45, as: 0.67, radius: 0.55 },
+  siege: { hp: 1500, ad: 70, range: 8, speed: 2.1, as: 0.6, radius: 1.3 },
+  cannon: { hp: 1500, ad: 70, range: 8, speed: 2.1, as: 0.6, radius: 1.3 },
 };
+
+export const LANE_MOB_BOUNTIES = {
+  melee: { gold: 21, xp: 60 },
+  caster: { gold: 14, xp: 30 },
+  siege: { gold: 70, xp: 110 },
+  cannon: { gold: 70, xp: 110 },
+  elite: { gold: 110, xp: 190 },
+} as const;
+
+export const LANE_ELITE_SCALE = 1.45;
 
 function lanePath(world: World, lane: LaneId, team: TeamId) {
   const l = world.map.lanes.find((x) => x.id === lane)!;
@@ -56,8 +75,14 @@ export function spawnWave(world: World, rt: MinionTurretRuntime): void {
         const s = MINION_STATS[type];
         const start = path[0];
         const side = team === 'blue' ? 1 : -1;
+        const elite = type === 'siege' || type === 'cannon';
+        const bounty = elite ? LANE_MOB_BOUNTIES.elite : LANE_MOB_BOUNTIES[type];
         const m: MinionState = {
           id: world.uid('minion'), kind: 'minion', type, team, lane: lane.id,
+          archetype: elite ? 'lane_elite' : 'lane_minion',
+          modelKey: elite ? 'lane_elite' : type === 'caster' ? 'lane_minion_caster' : 'lane_minion',
+          scale: elite ? LANE_ELITE_SCALE : 1,
+          goldBounty: bounty.gold, xpBounty: bounty.xp,
           x: start.x + ((i % 3) - 1) * 1.1 * side, z: start.z + (Math.floor(i / 3) - 0.5) * 1.2,
           rotation: 0, hp: s.hp * scale, maxHp: s.hp * scale, ad: s.ad * scale,
           attackRange: s.range, attackSpeed: s.as, moveSpeed: s.speed, attackCooldown: 0, targetId: null,
@@ -68,6 +93,7 @@ export function spawnWave(world: World, rt: MinionTurretRuntime): void {
     }
   }
   world.emit('minion_wave_spawned', { amount: rt.waveCount, message: `Minion wave ${rt.waveCount} has spawned`, data: { lanes: world.map.lanes.map((l) => l.id), siege } });
+  if (siege) world.emit('elite_spawned', { amount: rt.waveCount, message: `Elite siege mobs march with wave ${rt.waveCount}!`, data: { archetype: 'lane_elite', scale: LANE_ELITE_SCALE } });
 }
 
 function enemiesOf(world: World, team: TeamId): TargetEntity[] {
@@ -89,6 +115,7 @@ function acquireMinionTarget(world: World, m: MinionState): TargetEntity | null 
     const d = dist(m.x, m.z, e.x, e.z);
     if (d > aggro) continue;
     if (world.entityKind(e) === 'convoy') continue; // convoys are hunted by forest monsters / champions, not lane minions
+    if (isBushHiddenChampion(world, e)) continue;
     const score = (priority[world.entityKind(e)] ?? 5) * 100 + d;
     if (score < bestScore) { bestScore = score; best = e; }
   }
@@ -114,7 +141,7 @@ export function updateMinions(world: World, dt: number): void {
     if (!m.alive) continue;
     m.attackCooldown = Math.max(0, m.attackCooldown - dt);
     let t = m.targetId ? world.findEntity(m.targetId) : null;
-    if (!t || !world.isAlive(t) || dist(m.x, m.z, t.x, t.z) > 11 || !canDamageStructure(world, t)) {
+    if (!t || !world.isAlive(t) || dist(m.x, m.z, t.x, t.z) > 11 || !canDamageStructure(world, t) || isBushHiddenChampion(world, t)) {
       t = acquireMinionTarget(world, m);
       m.targetId = t ? t.id : null;
     }
@@ -189,7 +216,7 @@ export function updateTurrets(world: World, dt: number): void {
         if (!world.isAlive(e) || world.entityTeam(e) === t.team) continue;
         const k = world.entityKind(e);
         if (k === 'turret' || k === 'nexus') continue;
-        if (k === 'champion' && (e as { effects: { kind: string }[] }).effects.some((s) => s.kind === 'stealth')) continue;
+        if (k === 'champion' && isHiddenFromEnemies(e)) continue;
         const d = dist(t.x, t.z, e.x, e.z);
         if (d <= t.range && d < bd) { bd = d; target = e; }
       }

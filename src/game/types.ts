@@ -101,6 +101,7 @@ export interface ChampionStats {
   hpPerLevel: number;
   manaPerLevel: number;
   adPerLevel: number;
+  apPerLevel: number;
   armorPerLevel: number;
   mrPerLevel: number;
 }
@@ -116,6 +117,81 @@ export interface ChampionDef {
   abilities: Record<AbilitySlot, AbilityDef>;
   passive: string;
   color: string;
+}
+
+export interface InventorySlot {
+  slotIndex: number;
+  itemId: string;
+  quantity: number;
+}
+
+export interface ActivePotionEffect {
+  itemId: string;
+  kind: 'health' | 'mana';
+  remaining: number;
+  /** Total amount still to be restored over the remaining duration. */
+  remainingAmount: number;
+  duration: number;
+}
+
+export interface ItemBonuses {
+  ad: number;
+  ap: number;
+  maxHp: number;
+  maxMana: number;
+  armor: number;
+  mr: number;
+  attackSpeedPct: number;
+  moveSpeed: number;
+  armorPenPct: number;
+  magicPenPct: number;
+  lifestealPct: number;
+  omnivampPct: number;
+  hpRegen: number;
+  manaRegen: number;
+  rampPassive: boolean;
+  /** Percentage bonuses from items (0.15 = +15%) applied to base + level-scaled stats. */
+  adPct: number;
+  apPct: number;
+  armorPct: number;
+  mrPct: number;
+  maxHpPct: number;
+  moveSpeedPct: number;
+  /** Item contribution currently baked into the champion's live stat fields (flat + percentage). */
+  applied: { ad: number; ap: number; armor: number; mr: number; maxHp: number };
+}
+
+export interface ComputedChampionStats {
+  maxHp: number;
+  maxMana: number;
+  ad: number;
+  ap: number;
+  armor: number;
+  mr: number;
+  moveSpeed: number;
+  attackRange: number;
+  /** Base attack speed including item % bonuses (before ramp stacks / haste). */
+  attackSpeed: number;
+  /** Live attack speed including ramp stacks, haste and buffs. */
+  effectiveAttackSpeed: number;
+  effectiveMoveSpeed: number;
+  armorPenPct: number;
+  magicPenPct: number;
+  lifestealPct: number;
+  omnivampPct: number;
+  hpRegen: number;
+  rampAttackSpeedStacks: number;
+}
+
+export type LaneMobArchetype = 'lane_minion' | 'lane_elite';
+export type ForestMobArchetype = 'forest_stalker' | 'forest_golem' | 'forest_shaman' | 'apex_behemoth';
+
+export interface BushZone {
+  id: string;
+  x: number;
+  z: number;
+  radius: number;
+  zone: 'lane' | 'river' | 'forest';
 }
 
 export interface ChampionState {
@@ -167,9 +243,24 @@ export interface ChampionState {
   recentDamagers: Record<string, number>;
   radius: number;
   upgradesBought: number;
+  // --- Item shop ---
+  inventory: InventorySlot[];
+  itemBonuses: ItemBonuses;
+  computedStats: ComputedChampionStats;
+  rampAttackSpeedStacks: number;
+  /** Seconds since last auto-attack (ramp decay). */
+  timeSinceAttack: number;
+  activePotionEffects: ActivePotionEffect[];
+  /** Dedicated potion slots: [0] Health Potion, [1] Mana Potion. Never mixed into the 6 item slots. */
+  potionSlots: InventorySlot[];
+  // --- Stealth bushes ---
+  inBushId: string | null;
+  stealthed: boolean;
+  visibleToEnemy: boolean;
+  stealthRevealTimer: number;
 }
 
-export type MinionType = 'melee' | 'caster' | 'siege';
+export type MinionType = 'melee' | 'caster' | 'siege' | 'cannon';
 
 export interface MinionState {
   id: string;
@@ -192,6 +283,12 @@ export interface MinionState {
   alive: boolean;
   radius: number;
   lastHitBy: string | null;
+  archetype: LaneMobArchetype;
+  /** Model lookup key for assets/models/manifest.json (safe fallback if missing). */
+  modelKey: string;
+  scale: number;
+  goldBounty: number;
+  xpBounty: number;
 }
 
 export type TurretTier = 'outer' | 'inner' | 'base' | 'nexus';
@@ -251,18 +348,23 @@ export interface ConvoyState {
   radius: number;
   slowTimer: number;
   attackCooldown: number;
+  /** Armored hull damage mitigation. */
+  armor?: number;
+  mr?: number;
   /** Champions that damaged nearby monsters / escorted near the truck. */
   escorts: string[];
   wave: number;
 }
 
+/** Legacy visual type kept for existing renderer fallbacks. */
 export type MonsterType = 'briar_stalker' | 'timber_golem' | 'apex_behemoth';
 
 export interface ForestMonsterState {
   id: string;
   kind: 'monster';
   type: MonsterType;
-  team: 'neutral';
+  /** Neutral jungle mobs, or a side for lane guardian bosses. */
+  team: TeamId | 'neutral';
   denId: string;
   x: number;
   z: number;
@@ -284,6 +386,25 @@ export interface ForestMonsterState {
   aggroTimer: number;
   lastHitBy: string | null;
   recentDamagers: Record<string, number>;
+  archetype: ForestMobArchetype;
+  modelKey: string;
+  scale: number;
+  homePos: Vec2;
+  armor: number;
+  mr: number;
+  /** Lane guardian boss (stationary, team-aligned, never despawns). */
+  isLaneGuardian?: boolean;
+  guardianTier?: 'outer' | 'inner' | 'citadel';
+  guardianLane?: LaneId;
+  /** Jungle boss (apex behemoth) — persistent until slain. */
+  isJungleBoss?: boolean;
+  /** Never culled by the monster lifetime filter. */
+  persistent?: boolean;
+  goldBounty: number;
+  xpBounty: number;
+  attackStyle: 'melee' | 'ranged';
+  /** True while leashing back to the den after dropping aggro. */
+  returning: boolean;
 }
 
 export interface ProjectileState {
@@ -357,7 +478,8 @@ export type GameEventType =
   | 'turret_destroyed' | 'nexus_vulnerable' | 'nexus_destroyed'
   | 'convoy_spawned' | 'convoy_destroyed' | 'convoy_delivered' | 'salvage_dropped' | 'salvage_picked'
   | 'monster_warning' | 'monster_spawned' | 'monster_hunting_convoy' | 'monster_slain'
-  | 'buff_applied' | 'status';
+  | 'buff_applied' | 'status'
+  | 'item_purchased' | 'consumable_used' | 'elite_spawned' | 'stealth_changed';
 
 export interface GameEvent {
   type: GameEventType;

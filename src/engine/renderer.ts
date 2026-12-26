@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export interface RenderStats {
   /** Draw calls issued last frame. */
@@ -40,8 +41,25 @@ export class MobaRenderer {
   readonly ambient: THREE.AmbientLight;
 
   private readonly onResize = (): void => this.resize();
+  private readonly onOrientation = (): void => {
+    this.resize();
+    // iOS reports the new viewport a beat after orientationchange.
+    window.setTimeout(() => this.resize(), 120);
+    window.setTimeout(() => this.resize(), 400);
+  };
+
+  private desiredPixelRatio(): number {
+    const dpr = window.devicePixelRatio || 1;
+    // Crisp on high-DPR phones (3x) while capping very large desktop buffers.
+    return Math.max(1, Math.min(dpr, this.maxPixelRatio));
+  }
   private resizeObserver: ResizeObserver | null = null;
   private shadowExtent = 90;
+  private maxPixelRatio = 3;
+  private envTarget: THREE.WebGLRenderTarget | null = null;
+  readonly rim: THREE.DirectionalLight;
+  /** Max supported texture anisotropy (applied to GLB + terrain textures). */
+  readonly maxAnisotropy: number;
 
   constructor(options: MobaRendererOptions = {}) {
     this.container = options.container ?? document.getElementById('app') ?? document.body;
@@ -56,11 +74,12 @@ export class MobaRenderer {
     this.canvas.tabIndex = 0;
     this.container.appendChild(this.canvas);
 
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, options.maxPixelRatio ?? 2));
+    this.maxPixelRatio = options.maxPixelRatio ?? 3;
+    this.renderer.setPixelRatio(this.desiredPixelRatio());
     this.renderer.shadowMap.enabled = options.shadows ?? true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = options.exposure ?? 1.1;
+    this.renderer.toneMappingExposure = options.exposure ?? 1.25;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.scene = new THREE.Scene();
@@ -71,16 +90,16 @@ export class MobaRenderer {
     if (fog) this.scene.fog = new THREE.Fog(fog.color, fog.near, fog.far);
 
     // Sky/ground hemisphere fill keeps shadowed sides readable without washing out colors.
-    this.hemisphere = new THREE.HemisphereLight(0xbcd8ff, 0x3b4a2e, 0.9);
+    this.hemisphere = new THREE.HemisphereLight(0xcfe4ff, 0x4a5a36, 1.15);
     this.hemisphere.name = 'engine.hemisphere';
     this.scene.add(this.hemisphere);
 
-    this.ambient = new THREE.AmbientLight(0xffffff, 0.18);
+    this.ambient = new THREE.AmbientLight(0xffffff, 0.22);
     this.ambient.name = 'engine.ambient';
     this.scene.add(this.ambient);
 
     // Warm directional sun from the upper-left, like Summoner's Rift.
-    this.sun = new THREE.DirectionalLight(0xfff0d2, 2.4);
+    this.sun = new THREE.DirectionalLight(0xfff0d2, 2.6);
     this.sun.name = 'engine.sun';
     this.sun.position.set(-55, 110, 45);
     this.sun.castShadow = options.shadows ?? true;
@@ -93,8 +112,32 @@ export class MobaRenderer {
     this.scene.add(this.sun);
     this.scene.add(this.sun.target);
 
+    // Cool rim/fill from the opposite side so silhouettes read against the jungle.
+    this.rim = new THREE.DirectionalLight(0x9cc4ff, 0.75);
+    this.rim.name = 'engine.rim';
+    this.rim.position.set(60, 50, -70);
+    this.scene.add(this.rim);
+
+    // Image-based lighting: PBR Meshy materials (and any metallic ones) need an environment
+    // map or they render dark / grey, especially on mobile GPUs.
+    this.maxAnisotropy = this.renderer.capabilities.getMaxAnisotropy();
+    try {
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      const room = new RoomEnvironment();
+      this.envTarget = pmrem.fromScene(room, 0.04);
+      this.scene.environment = this.envTarget.texture;
+      this.scene.environmentIntensity = 0.85;
+      room.dispose?.();
+      pmrem.dispose();
+    } catch {
+      this.envTarget = null;
+    }
+    setGlobalAnisotropy(this.maxAnisotropy);
+
     this.resize();
     window.addEventListener('resize', this.onResize);
+    window.addEventListener('orientationchange', this.onOrientation);
+    window.visualViewport?.addEventListener('resize', this.onResize);
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(this.onResize);
       this.resizeObserver.observe(this.container);
@@ -116,6 +159,8 @@ export class MobaRenderer {
   resize(): void {
     const w = this.width;
     const h = this.height;
+    const pr = this.desiredPixelRatio();
+    if (Math.abs(this.renderer.getPixelRatio() - pr) > 1e-3) this.renderer.setPixelRatio(pr);
     this.renderer.setSize(w, h, false);
     this.canvas.style.width = '100%';
     this.canvas.style.height = '100%';
@@ -203,10 +248,80 @@ export class MobaRenderer {
 
   dispose(): void {
     window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('orientationchange', this.onOrientation);
+    window.visualViewport?.removeEventListener('resize', this.onResize);
+    this.envTarget?.dispose();
+    this.envTarget = null;
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
     this.sun.shadow.dispose();
     this.renderer.dispose();
     this.canvas.remove();
   }
+}
+
+// ---------------------------------------------------------------------------
+// Texture quality helpers
+// ---------------------------------------------------------------------------
+
+let globalAnisotropy = 8;
+
+export function setGlobalAnisotropy(value: number): void {
+  if (Number.isFinite(value) && value > 0) globalAnisotropy = value;
+}
+
+export function getGlobalAnisotropy(): number {
+  return globalAnisotropy;
+}
+
+const COLOR_MAP_KEYS = ['map', 'emissiveMap'] as const;
+const DATA_MAP_KEYS = ['normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'] as const;
+
+/**
+ * Make a loaded GLB material render in full colour: keep its albedo texture (sRGB),
+ * apply max anisotropy, and stop overly metallic exports from going black/grey.
+ */
+export function tuneMaterialForColor(material: THREE.Material): void {
+  const m = material as THREE.MeshStandardMaterial;
+  for (const key of COLOR_MAP_KEYS) {
+    const tex = m[key];
+    if (tex) {
+      if (tex.colorSpace !== THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+      if (tex.anisotropy !== globalAnisotropy) { tex.anisotropy = globalAnisotropy; tex.needsUpdate = true; }
+    }
+  }
+  for (const key of DATA_MAP_KEYS) {
+    const tex = m[key];
+    if (tex && tex.anisotropy !== globalAnisotropy) { tex.anisotropy = globalAnisotropy; tex.needsUpdate = true; }
+  }
+  if (m.isMeshStandardMaterial) {
+    if (m.map && m.color) {
+      // A tinted base colour multiplies the albedo; keep textured models bright.
+      if (m.color.r < 0.85 || m.color.g < 0.85 || m.color.b < 0.85) m.color.setRGB(1, 1, 1);
+    }
+    if (typeof m.metalness === 'number' && m.metalness > 0.45) m.metalness = 0.45;
+    if (typeof m.roughness === 'number' && m.roughness < 0.35) m.roughness = 0.35;
+    if ('envMapIntensity' in m && (m.envMapIntensity === undefined || m.envMapIntensity < 1)) m.envMapIntensity = 1;
+  }
+}
+
+/** Apply colour/anisotropy tuning to every mesh material under root. */
+export function tuneObjectForColor(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.material) return;
+    if (Array.isArray(mesh.material)) mesh.material.forEach(tuneMaterialForColor);
+    else tuneMaterialForColor(mesh.material);
+  });
+}
+
+/** Sharpen a canvas/data texture: sRGB, max anisotropy, mipmaps, trilinear filtering. */
+export function sharpenTexture(tex: THREE.Texture, srgb = true): THREE.Texture {
+  if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = globalAnisotropy;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
 }

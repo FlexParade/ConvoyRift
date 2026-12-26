@@ -59,12 +59,12 @@ interface ChampSeed {
 }
 
 const ROLE_BASE: Record<ChampionRole, ChampionStats> = {
-  Fighter: { hp: 640, mana: 320, ad: 64, ap: 0, armor: 34, mr: 32, moveSpeed: 6.6, attackRange: 2.2, attackSpeed: 0.72, hpPerLevel: 98, manaPerLevel: 40, adPerLevel: 3.6, armorPerLevel: 4.2, mrPerLevel: 2.0 },
-  Assassin: { hp: 590, mana: 300, ad: 66, ap: 0, armor: 30, mr: 32, moveSpeed: 6.8, attackRange: 2.2, attackSpeed: 0.74, hpPerLevel: 92, manaPerLevel: 38, adPerLevel: 3.4, armorPerLevel: 4.0, mrPerLevel: 2.0 },
-  Tank: { hp: 720, mana: 340, ad: 60, ap: 0, armor: 40, mr: 34, moveSpeed: 6.4, attackRange: 2.3, attackSpeed: 0.64, hpPerLevel: 110, manaPerLevel: 42, adPerLevel: 3.2, armorPerLevel: 4.8, mrPerLevel: 2.2 },
-  Mage: { hp: 560, mana: 420, ad: 52, ap: 18, armor: 24, mr: 30, moveSpeed: 6.4, attackRange: 8.5, attackSpeed: 0.64, hpPerLevel: 86, manaPerLevel: 55, adPerLevel: 2.6, armorPerLevel: 3.8, mrPerLevel: 1.6 },
-  Marksman: { hp: 570, mana: 300, ad: 62, ap: 0, armor: 26, mr: 30, moveSpeed: 6.5, attackRange: 9.0, attackSpeed: 0.70, hpPerLevel: 90, manaPerLevel: 36, adPerLevel: 3.2, armorPerLevel: 3.9, mrPerLevel: 1.6 },
-  Support: { hp: 600, mana: 400, ad: 54, ap: 12, armor: 30, mr: 32, moveSpeed: 6.5, attackRange: 7.5, attackSpeed: 0.64, hpPerLevel: 92, manaPerLevel: 50, adPerLevel: 2.8, armorPerLevel: 4.2, mrPerLevel: 1.8 },
+  Fighter: { hp: 640, mana: 320, ad: 64, ap: 0, armor: 34, mr: 32, moveSpeed: 6.6, attackRange: 2.2, attackSpeed: 0.72, hpPerLevel: 98, manaPerLevel: 40, adPerLevel: 3.8, apPerLevel: 0.4, armorPerLevel: 4.0, mrPerLevel: 1.9 },
+  Assassin: { hp: 590, mana: 300, ad: 66, ap: 0, armor: 30, mr: 32, moveSpeed: 6.8, attackRange: 2.2, attackSpeed: 0.74, hpPerLevel: 88, manaPerLevel: 38, adPerLevel: 4.2, apPerLevel: 0.9, armorPerLevel: 3.4, mrPerLevel: 1.6 },
+  Tank: { hp: 720, mana: 340, ad: 60, ap: 0, armor: 40, mr: 34, moveSpeed: 6.4, attackRange: 2.3, attackSpeed: 0.64, hpPerLevel: 108, manaPerLevel: 40, adPerLevel: 3.0, apPerLevel: 0.4, armorPerLevel: 4.6, mrPerLevel: 2.2 },
+  Mage: { hp: 560, mana: 420, ad: 52, ap: 18, armor: 24, mr: 30, moveSpeed: 6.4, attackRange: 8.5, attackSpeed: 0.64, hpPerLevel: 84, manaPerLevel: 58, adPerLevel: 2.4, apPerLevel: 3.2, armorPerLevel: 3.2, mrPerLevel: 1.7 },
+  Marksman: { hp: 570, mana: 300, ad: 62, ap: 0, armor: 26, mr: 30, moveSpeed: 6.5, attackRange: 9.0, attackSpeed: 0.70, hpPerLevel: 86, manaPerLevel: 36, adPerLevel: 4.0, apPerLevel: 0.3, armorPerLevel: 3.3, mrPerLevel: 1.5 },
+  Support: { hp: 600, mana: 400, ad: 54, ap: 12, armor: 30, mr: 32, moveSpeed: 6.5, attackRange: 7.5, attackSpeed: 0.64, hpPerLevel: 90, manaPerLevel: 54, adPerLevel: 2.6, apPerLevel: 2.2, armorPerLevel: 3.6, mrPerLevel: 1.8 },
 };
 
 const SEEDS: ChampSeed[] = [
@@ -250,6 +250,7 @@ function normalizeStats(raw: AnyRec, base: ChampionStats): ChampionStats {
     hpPerLevel: num(st.hpPerLevel, st.hpGrowth) ?? base.hpPerLevel,
     manaPerLevel: num(st.manaPerLevel, st.manaGrowth) ?? base.manaPerLevel,
     adPerLevel: num(st.adPerLevel, st.adGrowth) ?? base.adPerLevel,
+    apPerLevel: num(st.apPerLevel, st.apGrowth) ?? base.apPerLevel,
     armorPerLevel: num(st.armorPerLevel, st.armorGrowth) ?? base.armorPerLevel,
     mrPerLevel: num(st.mrPerLevel, st.mrGrowth) ?? base.mrPerLevel,
   };
@@ -418,12 +419,26 @@ export function normalizeChampionData(external: unknown): ChampionDef[] {
   return result;
 }
 
-let catalog: ChampionDef[] = FALLBACK_CHAMPIONS;
+/** Class growth (levels 1-15) is always role-driven so every champion of a class shares its growth identity. */
+function applyClassGrowth(list: ChampionDef[]): ChampionDef[] {
+  for (const c of list) {
+    const g = ROLE_BASE[c.role];
+    c.stats.hpPerLevel = g.hpPerLevel;
+    c.stats.manaPerLevel = g.manaPerLevel;
+    c.stats.adPerLevel = g.adPerLevel;
+    c.stats.apPerLevel = g.apPerLevel;
+    c.stats.armorPerLevel = g.armorPerLevel;
+    c.stats.mrPerLevel = g.mrPerLevel;
+  }
+  return list;
+}
+
+let catalog: ChampionDef[] = applyClassGrowth(FALLBACK_CHAMPIONS);
 let externalLoaded = false;
 
 /** Override the roster (e.g. pass the Game Director module exports directly). */
 export function setChampionData(external: unknown): ChampionDef[] {
-  catalog = normalizeChampionData(external);
+  catalog = applyClassGrowth(normalizeChampionData(external));
   externalLoaded = true;
   return catalog;
 }

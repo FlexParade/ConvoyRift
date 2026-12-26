@@ -12,14 +12,16 @@ import {
 import { ChampionSelect, type MatchStartConfig } from './ui/ChampionSelect';
 import { HudManager, type HudState } from './ui/HudManager';
 import { Minimap } from './ui/Minimap';
+import { resolveItemCatalog, tickFallbackInventory, type ShopItemDef } from './ui/ShopModal';
 // VFX + audio pods
 import { VfxSystem } from './vfx/VfxSystem';
 import { audioManager } from './audio/AudioManager';
 // Rigging / animation pod
 import { normalizeAndAdaptRig, type AdaptedRig, type RigCategory } from './animation/RigAdapter';
 import { AnimatorSystem } from './animation/AnimatorSystem';
+import { createClothAccent, updateClothAccent, type ClothAccent } from './animation/ClothWind';
 // Gameplay pod (src/game) and map/world pod (src/world)
-import { MatchEngine, fountainOf, type GameEvent, type GameMode, type ChampionState } from './game';
+import { MatchEngine, fountainOf, getChampionDef, type GameEvent, type GameMode, type ChampionState } from './game';
 import {
   buildArena,
   type createJungleMonster,
@@ -31,8 +33,21 @@ import {
   type JungleMonsterRig,
   type ConvoyVehicleRig,
 } from './world/index';
+import { StealthBushField, resolveBushZones, updateStealthVisuals } from './world/StealthBushes';
+import { applyStageModels } from './world/StageModels';
+// Mobile touch + console controller support
+import { TouchControls, type TouchAbility, type PotionKind } from './ui/TouchControls';
+import { GamepadControls } from './engine/gamepad';
+import { effectiveMoveSpeed, isStunned, hasEffect, isHiddenFromEnemies, openingSprintRemaining } from './game';
 
 type UnitKind = 'champion' | 'minion' | 'turret' | 'nexus' | 'convoy' | 'monster';
+
+/** Gameplay-provided model selection for lane mobs and forest monsters. */
+interface MobVisualSpec {
+  modelKey?: string;
+  archetype?: string;
+  scale?: number;
+}
 
 interface UnitVisual {
   id: string;
@@ -48,6 +63,9 @@ interface UnitVisual {
   lastZ: number;
   alive: boolean;
   animated: boolean;
+  cloth?: ClothAccent | null;
+  speed?: number;
+  championId?: string;
 }
 
 const TEAM_HEX: Record<Team, number> = { blue: 0x2f7dff, red: 0xe23b3b, neutral: 0xc9a24a };
@@ -76,6 +94,9 @@ async function boot(): Promise<void> {
   const pendingLoads = new Set<string>();
   const projectileMeshes = new Map<string, THREE.Mesh>();
   const zoneMeshes = new Map<string, THREE.Mesh>();
+  let bushField: StealthBushField | null = null;
+  let shopItems: ShopItemDef[] = resolveItemCatalog().items;
+  let hiddenEnemies = new Set<string>();
   const matchRoot = new THREE.Group();
   matchRoot.name = 'match.root';
   scene.add(matchRoot);
@@ -112,6 +133,22 @@ async function boot(): Promise<void> {
     match.startMatch({ mode, playerChampionId: championId, playerTeam: 'blue' });
     match.onEvent(handleEvent);
 
+    // Stealth bushes at MapConfig.bushes (falls back to arena brush patches if absent).
+    {
+      const resolved = resolveBushZones({
+        mapConfig: match.map ?? arena.layout.source,
+        match,
+        layoutBrushPatches: arena.layout.brushPatches,
+      });
+      // Render our tall-grass clusters only for gameplay bush zones; fallback brush patches are already drawn by the arena.
+      bushField = new StealthBushField({ zones: resolved.zones, render: resolved.fromMapConfig, parent: matchRoot });
+      const bf = bushField;
+      void bf.applyGlb(models).catch(() => false);
+      void applyStageModels(arena, models, matchRoot).then((h) => { matchRoot.userData.stageModels = h.stats; }).catch(() => undefined);
+      const catalog = resolveItemCatalog(match);
+      shopItems = catalog.items;
+    }
+
     hud = new HudManager(hudRoot, {
       mode,
       champion: championId,
@@ -134,6 +171,20 @@ async function boot(): Promise<void> {
         teardownMatch();
         select.show('mode');
       },
+      itemCatalog: shopItems,
+      onBuyItem: (itemId) => {
+        if (!match) return;
+        const res = match.buyItem(itemId) as { ok: boolean; reason?: string };
+        if (!res.ok && res.reason) hud?.showBanner('info', 'Cannot buy', res.reason.replace(/_/g, ' '));
+      },
+      onUseItemSlot: (slotIndex) => {
+        if (!match) return;
+        hud?.pressItemSlot(slotIndex);
+      },
+      onUsePotionSlot: (slotIndex) => {
+        if (!match) return;
+        match.usePotion(slotIndex === 1 ? 'mana' : 'health');
+      },
     });
     hud.show();
     // HudManager owns its embedded Minimap; keep a typed reference for integration checks.
@@ -148,6 +199,9 @@ async function boot(): Promise<void> {
   }
 
   function teardownMatch(): void {
+    bushField?.dispose();
+    bushField = null;
+    hiddenEnemies = new Set();
     for (const v of visuals.values()) removeVisual(v);
     visuals.clear();
     for (const m of projectileMeshes.values()) m.removeFromParent();
@@ -220,7 +274,14 @@ async function boot(): Promise<void> {
     onRecall: recall,
     onItem(slot) {
       if (!match) return;
-      if (match.buyStatUpgrade()) hud?.showBanner('info', 'Upgrade purchased', 'Item slot ' + slot);
+      // 1-6 are the equipment slots (no active use); 7 / 8 drink the Health / Mana potion.
+      if (slot >= 7) {
+        const res = match.usePotion(slot === 8 ? 'mana' : 'health');
+        hud?.pressPotionSlot(slot - 7);
+        if (!res.ok && res.reason === 'empty_slot') hud?.showBanner('info', slot === 8 ? 'No Mana Potion' : 'No Healing Potion', 'Buy one in the Shop');
+        return;
+      }
+      hud?.pressItemSlot(slot - 1);
     },
   });
 
@@ -229,6 +290,47 @@ async function boot(): Promise<void> {
     if (!id || !match) return null;
     const e = match.findEntity(id);
     return e ? { x: e.x, z: e.z } : null;
+  }
+
+  /** Per-champion signature palettes for weapon trails, muzzle flashes and cast bursts. */
+  const CHAMPION_FX: Record<string, number> = {
+    kaelen: 0xfbbf24, vespera: 0xa78bfa, bramwell: 0x94a3b8, sera: 0x7dd3fc, jettrix: 0xfb923c,
+    mordekai: 0xf97316, nyxia: 0xf0abfc, orin: 0x38bdf8, taliah: 0xa3e635, garrick: 0xf59e0b,
+    lyra: 0x67e8f9, zephyr: 0xc4b5fd, korr: 0xbae6fd, vexel: 0xbef264, solstice: 0xfef08a,
+  };
+  type FxStyle = 'slash' | 'cross' | 'slam' | 'shot' | 'bow' | 'cast';
+  const CHAMPION_ATTACK_FX: Record<string, FxStyle> = {
+    kaelen: 'cross', garrick: 'cross', vespera: 'slash', nyxia: 'cross', bramwell: 'slam', mordekai: 'slam', korr: 'slam',
+    orin: 'slash', taliah: 'slash', solstice: 'slash', jettrix: 'shot', vexel: 'shot', lyra: 'bow', sera: 'cast', zephyr: 'cast',
+  };
+  function spawnChampionAttackVfx(championId: string, src: { x: number; z: number }, tgt: { x: number; z: number }, fallback: number | string): void {
+    const col = CHAMPION_FX[championId] ?? fallback;
+    const style = CHAMPION_ATTACK_FX[championId] ?? 'slash';
+    const dir = { x: tgt.x - src.x, z: tgt.z - src.z };
+    switch (style) {
+      case 'cross':
+        vfx.spawnWeaponSwing(src, dir, col, 2.6, Math.PI * 0.8);
+        vfx.spawnWeaponSwing(src, { x: -dir.z, z: dir.x }, col, 2.2, Math.PI * 0.6);
+        break;
+      case 'slam':
+        vfx.spawnWeaponSwing(src, dir, col, 3.0, Math.PI * 0.45);
+        vfx.spawnAoERing({ x: tgt.x, z: tgt.z }, 1.6, col, 0.35);
+        break;
+      case 'shot':
+        vfx.spawnHitSpark({ x: src.x + dir.x * 0.12, y: 1.35, z: src.z + dir.z * 0.12 }, col);
+        vfx.spawnProjectile({ x: src.x, y: 1.3, z: src.z }, { x: tgt.x, y: 1.1, z: tgt.z }, col, 40, 0.16);
+        break;
+      case 'bow':
+        vfx.spawnProjectile({ x: src.x, y: 1.4, z: src.z }, { x: tgt.x, y: 1.1, z: tgt.z }, col, 30, 0.14);
+        vfx.spawnAoERing(src, 0.9, col, 0.25);
+        break;
+      case 'cast':
+        vfx.spawnAoERing(src, 1.3, col, 0.35);
+        vfx.spawnProjectile({ x: src.x, y: 1.6, z: src.z }, { x: tgt.x, y: 1.1, z: tgt.z }, col, 24, 0.24);
+        break;
+      default:
+        vfx.spawnWeaponSwing(src, dir, col, 2.5, Math.PI * 0.75);
+    }
   }
 
   function handleEvent(e: GameEvent): void {
@@ -243,6 +345,14 @@ async function boot(): Promise<void> {
         if (e.slot) audioManager.playSpellCast(e.slot);
         if (e.sourceId && visuals.get(e.sourceId)?.animated && e.slot) animator.triggerCast(e.sourceId, e.slot);
         if (src && e.slot === 'R') vfx.spawnAoERing(src, 4, color, 0.9);
+        if (src) {
+          const champ = match?.champions.find((c) => c.id === e.sourceId);
+          const pal = CHAMPION_FX[champ?.championId ?? ''];
+          if (pal) {
+            vfx.spawnAoERing(src, e.slot === 'R' ? 3.2 : 1.8, pal, e.slot === 'R' ? 0.8 : 0.45);
+            if (tgt && e.slot !== 'R') vfx.spawnProjectile({ x: src.x, y: 1.3, z: src.z }, { x: tgt.x, y: 1.1, z: tgt.z }, pal, 26, 0.18);
+          }
+        }
         break;
       }
       case 'auto_attack': {
@@ -250,7 +360,8 @@ async function boot(): Promise<void> {
         if (e.sourceId && visuals.get(e.sourceId)?.animated) animator.triggerAttack(e.sourceId);
         const v = e.sourceId ? visuals.get(e.sourceId) : undefined;
         if (src && tgt && v?.kind === 'champion') {
-          vfx.spawnWeaponSwing(src, { x: tgt.x - src.x, z: tgt.z - src.z }, color);
+          const champ = match?.champions.find((c) => c.id === e.sourceId);
+          spawnChampionAttackVfx(champ?.championId ?? '', src, tgt, color);
         } else if (src && tgt && v?.kind === 'turret') {
           audioManager.playTurretShot();
           vfx.spawnTurretBeam({ x: src.x, y: 3.6, z: src.z }, { x: tgt.x, y: 1, z: tgt.z }, v.team === 'blue' ? 0x55aaff : 0xff5555);
@@ -341,7 +452,58 @@ async function boot(): Promise<void> {
     return { bar, fill };
   }
 
-  function createVisual(id: string, kind: UnitKind, team: Team, championId?: string): UnitVisual {
+  /**
+   * Team readability for lane mobs: Meshy minion/elite textures are neutral, so tint cloned
+   * materials toward the team colour and add a team-coloured ground ring.
+   */
+  function applyTeamTint(obj: THREE.Object3D, team: Team): void {
+    const tint = new THREE.Color(TEAM_HEX[team]);
+    const seen = new Map<THREE.Material, THREE.Material>();
+    const cloneTint = (m: THREE.Material): THREE.Material => {
+      let c = seen.get(m);
+      if (!c) {
+        c = m.clone();
+        const std = c as THREE.MeshStandardMaterial;
+        // Gentle tint that multiplies the GLB albedo instead of washing it out; team ring carries readability.
+        if (std.color) std.color.lerp(tint, std.map ? 0.2 : 0.42);
+        if (std.emissive && !std.map) {
+          std.emissive.lerp(tint, 0.2);
+          std.emissiveIntensity = Math.max(std.emissiveIntensity ?? 1, 0.15);
+        }
+        seen.set(m, c);
+      }
+      return c;
+    };
+    obj.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.material) return;
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(cloneTint) : cloneTint(mesh.material);
+    });
+  }
+
+  function addTeamRing(root: THREE.Group, team: Team, radius: number): void {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(radius * 0.74, radius, 28),
+      new THREE.MeshBasicMaterial({ color: TEAM_HEX[team], transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.05;
+    ring.name = 'teamRing';
+    ring.renderOrder = 3;
+    root.add(ring);
+  }
+
+  /** First candidate model id registered in assets/models/manifest.json, else null (procedural fallback). */
+  async function firstRegisteredModel(candidates: (string | undefined | null)[]): Promise<string | null> {
+    for (const c of candidates) {
+      if (!c) continue;
+      const url = await models.resolveModel(c);
+      if (url) return c;
+    }
+    return null;
+  }
+
+  function createVisual(id: string, kind: UnitKind, team: Team, championId?: string, mob?: MobVisualSpec): UnitVisual {
     const root = new THREE.Group();
     root.name = kind + ':' + id;
     matchRoot.add(root);
@@ -354,18 +516,36 @@ async function boot(): Promise<void> {
     if (kind === 'monster' || kind === 'convoy') return v; // filled by caller with a specialized rig
 
     const fallbackKind = kind === 'champion' ? 'champion' : kind === 'minion' ? 'minion' : 'prop';
-    const modelId = kind === 'champion' && championId ? championId : kind;
+    const mobScale = kind === 'minion' && mob?.scale && mob.scale > 0 ? mob.scale : 1;
+    const isElite = kind === 'minion' && (mob?.archetype === 'lane_elite' || mob?.modelKey === 'lane_elite');
+    if (kind === 'minion') {
+      addTeamRing(root, team, (isElite ? 1.25 : 0.8) * mobScale);
+      root.userData.modelKey = mob?.modelKey ?? mob?.archetype ?? 'lane_minion';
+      root.userData.archetype = mob?.archetype ?? null;
+      root.userData.scale = mobScale;
+    }
     pendingLoads.add(id);
-    void models
+    const resolveId: Promise<string> = kind === 'champion' && championId
+      ? Promise.resolve(championId)
+      : kind === 'minion'
+        // Prefer the gameplay modelKey, then the archetype; caster minions use modelKey
+        // 'lane_minion_caster' (not shipped) and fall back to the lane_minion Meshy model.
+        ? firstRegisteredModel([mob?.modelKey, mob?.archetype, isElite ? 'lane_elite' : 'lane_minion']).then((k) => k ?? 'minion')
+        : Promise.resolve(kind);
+    void resolveId
+      .then((modelId) => models
       .load(modelId, {
         kind: fallbackKind,
         team,
-        targetHeight: kind === 'champion' ? 2.4 : kind === 'minion' ? 1.5 : 1,
+        targetHeight: kind === 'champion' ? 2.4 : kind === 'minion' ? (isElite ? 1.6 : 1.5) * mobScale : 1,
       })
       .then((loaded) => {
         pendingLoads.delete(id);
         if (visuals.get(id) !== v) return;
         root.userData.modelUrl = loaded.url;
+        root.userData.modelSource = loaded.source;
+        root.userData.resolvedModelKey = modelId;
+        if (kind === 'minion' && loaded.source === 'glb') applyTeamTint(loaded.root, team);
         if (kind === 'champion' || kind === 'minion') {
           const category: RigCategory = kind === 'champion' ? 'champion' : 'minion';
           const rig = normalizeAndAdaptRig(loaded.root, {
@@ -375,20 +555,28 @@ async function boot(): Promise<void> {
             sourceForward: '+z',
             forwardAxis: '+z',
           });
+          if (kind === 'minion' && mobScale !== 1) {
+            rig.root.scale.multiplyScalar(mobScale);
+          }
           v.rig = rig;
           root.add(rig.root);
           if (kind === 'champion') {
             animator.registerChampion(id, rig.root, championId);
             v.animated = true;
+            if (championId) {
+              const cloth = createClothAccent(championId);
+              root.add(cloth.group);
+              v.cloth = cloth;
+            }
           }
         } else {
           root.add(loaded.root);
         }
-      })
+      }))
       .catch(() => pendingLoads.delete(id));
 
     if (kind !== 'nexus') {
-      const { bar, fill } = makeHpBar(kind === 'champion' ? 1.8 : kind === 'turret' ? 2.2 : 1.1, kind === 'champion' ? 3.1 : kind === 'turret' ? 5.4 : 2.0, team);
+      const { bar, fill } = makeHpBar(kind === 'champion' ? 1.8 : kind === 'turret' ? 2.2 : isElite ? 1.45 : 1.1, kind === 'champion' ? 3.1 : kind === 'turret' ? 5.4 : 2.0 * mobScale, team);
       v.hpBar = bar;
       v.hpFill = fill;
       root.add(bar);
@@ -398,28 +586,37 @@ async function boot(): Promise<void> {
     return v;
   }
 
-  function ensureVisual(id: string, kind: UnitKind, team: Team, extra?: { championId?: string; monsterType?: string; convoyType?: 'supply' | 'tanker' | 'siege' }): UnitVisual {
+  function ensureVisual(id: string, kind: UnitKind, team: Team, extra?: { championId?: string; monsterType?: string; modelKey?: string; archetype?: string; scale?: number; convoyType?: 'supply' | 'tanker' | 'siege' }): UnitVisual {
     let v = visuals.get(id);
     if (v) return v;
     if (kind === 'monster') {
       const mv = createVisual(id, kind, 'neutral');
       v = mv;
       const monsterKind = (extra?.monsterType ?? 'wolf') as Parameters<typeof createJungleMonster>[0];
-      // Procedural fallback shows immediately; registered monsters swap in their GLB.
+      const mobScale = extra?.scale && extra.scale > 0 ? extra.scale : 1;
+      // Procedural fallback shows immediately; registered monsters swap in their Meshy GLB
+      // resolved by gameplay modelKey / archetype (legacy type names are the last resort).
       const rig = createJungleMonsterMesh(monsterKind);
-      void models.resolveModel(monsterKind).then(async (url) => {
-        if (!url || visuals.get(id) !== mv) return;
-        const loaded = await models.load(monsterKind, { kind: 'jungle', team: 'neutral' });
+      rig.group.scale.multiplyScalar(mobScale);
+      mv.root.userData.modelKey = extra?.modelKey ?? extra?.archetype ?? monsterKind;
+      mv.root.userData.archetype = extra?.archetype ?? null;
+      mv.root.userData.scale = mobScale;
+      mv.root.userData.modelSource = 'fallback';
+      void firstRegisteredModel([extra?.modelKey, extra?.archetype, monsterKind]).then(async (key) => {
+        if (!key || visuals.get(id) !== mv) return;
+        const loaded = await models.load(key, { kind: 'jungle', team: 'neutral' });
         if (visuals.get(id) === mv && loaded.source === 'glb') {
           rig.applyGlb(loaded.root);
           mv.root.userData.modelUrl = loaded.url;
+          mv.root.userData.modelSource = 'glb';
+          mv.root.userData.resolvedModelKey = key;
         }
       });
       v.monster = rig;
       v.root.add(rig.group);
       animator.registerMonster(id, rig.group, extra?.monsterType);
       v.animated = true;
-      const { bar, fill } = makeHpBar(2.0, rig.height + 0.6, 'neutral');
+      const { bar, fill } = makeHpBar(2.0 * Math.max(1, mobScale * 0.8), rig.height * mobScale + 0.6, 'neutral');
       v.hpBar = bar;
       v.hpFill = fill;
       v.root.add(bar);
@@ -432,14 +629,33 @@ async function boot(): Promise<void> {
       const rig = createConvoyVehicle({ variant: convoyVariantForType(extra?.convoyType ?? 'supply'), team });
       v.convoy = rig;
       v.root.add(rig.group);
-      void models.resolveModel('supply_truck').then(async (url) => {
-        if (!url || visuals.get(id) !== cv) return;
-        const loaded = await models.load('supply_truck', { kind: 'prop', team });
+      const ctype = extra?.convoyType ?? 'supply';
+      const convoyKey = ctype === 'siege' ? 'convoy_truck_heavy' : ctype === 'tanker' ? 'convoy_escort_apc' : 'supply_truck';
+      void firstRegisteredModel([convoyKey, 'supply_truck']).then(async (key) => {
+        if (!key || visuals.get(id) !== cv) return;
+        const loaded = await models.load(key, { kind: 'prop', team });
         if (visuals.get(id) === cv && loaded.source === 'glb') {
           rig.applyGlb(loaded.root);
           cv.root.userData.modelUrl = loaded.url;
+          cv.root.userData.resolvedModelKey = key;
+          cv.root.userData.modelSource = 'glb';
         }
       });
+      // Escort APC rides just behind the main convoy truck.
+      if (ctype !== 'tanker') {
+        void models.resolveModel('convoy_escort_apc').then(async (url) => {
+          if (!url || visuals.get(id) !== cv) return;
+          const apc = await models.load('convoy_escort_apc', { kind: 'prop', team });
+          if (visuals.get(id) !== cv || apc.source !== 'glb') return;
+          const box = new THREE.Box3().setFromObject(apc.root);
+          const size = box.getSize(new THREE.Vector3());
+          const longest = Math.max(size.x, size.z);
+          if (longest > 1e-4) apc.root.scale.multiplyScalar(4.2 / longest);
+          apc.root.position.set(0, 0, -6.2);
+          apc.root.name = 'ConvoyEscortAPC';
+          cv.root.add(apc.root);
+        });
+      }
       animator.registerTruck(id, rig.group);
       v.animated = true;
       const { bar, fill } = makeHpBar(2.6, rig.dimensions.height + 0.6, team);
@@ -449,13 +665,14 @@ async function boot(): Promise<void> {
       input.registerTarget(id, v.root, team);
       return v;
     }
-    return createVisual(id, kind, team, extra?.championId);
+    return createVisual(id, kind, team, extra?.championId, extra);
   }
 
   function placeVisual(v: UnitVisual, x: number, z: number, rotation: number | null, alive: boolean, hp: number, maxHp: number, dt: number): void {
     const dx = x - v.lastX;
     const dz = z - v.lastZ;
     const speed = dt > 0 ? Math.hypot(dx, dz) / dt : 0;
+    v.speed = speed > 40 ? 0 : speed;
     v.lastX = x;
     v.lastZ = z;
     v.root.position.set(x, 0, z);
@@ -492,7 +709,7 @@ async function boot(): Promise<void> {
       placeVisual(v, c.x, c.z, c.rotation, c.alive, c.hp, c.maxHp, dt);
     }
     for (const m of match.minions) {
-      const v = ensureVisual(m.id, 'minion', m.team);
+      const v = ensureVisual(m.id, 'minion', m.team, { modelKey: m.modelKey, archetype: m.archetype, scale: m.scale });
       seen.add(m.id);
       placeVisual(v, m.x, m.z, m.rotation, m.alive, m.hp, m.maxHp, dt);
     }
@@ -503,7 +720,15 @@ async function boot(): Promise<void> {
       placeVisual(v, c.x, c.z, c.rotation, c.alive, c.hp, c.maxHp, dt);
     }
     for (const m of match.monsters) {
-      const v = ensureVisual(m.id, 'monster', 'neutral', { monsterType: m.type });
+      const v = ensureVisual(m.id, 'monster', (m.team === 'blue' || m.team === 'red') ? m.team : 'neutral', { monsterType: m.type, modelKey: m.modelKey, archetype: m.archetype, scale: m.scale });
+      if ((m.isLaneGuardian || m.isJungleBoss) && !v.root.userData.bossRing) {
+        v.root.userData.bossRing = true;
+        const col = m.isJungleBoss ? 0xc084fc : m.team === 'blue' ? 0x2f7dff : 0xe23b3b;
+        const ring = new THREE.Mesh(new THREE.RingGeometry(1.7, 2.15, 36), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+        ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06; ring.name = 'bossRing';
+        v.root.add(ring);
+        v.root.userData.boss = m.isJungleBoss ? 'jungle' : 'lane';
+      }
       seen.add(m.id);
       placeVisual(v, m.x, m.z, m.rotation, m.alive, m.hp, m.maxHp, dt);
     }
@@ -532,6 +757,29 @@ async function boot(): Promise<void> {
       if (!seen.has(id)) {
         removeVisual(v);
         visuals.delete(id);
+      }
+    }
+
+    // Stealth bushes: tint the hidden local player, hide unseen stealthed enemies + their healthbars.
+    if (bushField) {
+      const stealth = updateStealthVisuals(match.champions, visuals, bushField.zones, match.playerTeam, match.getPlayer()?.id);
+      hiddenEnemies = stealth.hiddenEnemies;
+      hud?.setGeometricStealth(stealth.playerStealthed);
+      for (const id of hiddenEnemies) input.setTargetable(id, false);
+    }
+    // Crouch / crouch-walk while hidden in a bush (visual only, no speed penalty) + cloth wind.
+    {
+      const sprinting = openingSprintRemaining() > 0;
+      const tNow = performance.now() / 1000;
+      for (const c of match.champions) {
+        const v = visuals.get(c.id);
+        if (!v) continue;
+        if (v.animated) animator.setCrouch(c.id, c.alive && !!c.inBushId && c.stealthed);
+        if (v.animated) animator.setSprinting(c.id, sprinting && c.alive);
+        if (v.cloth) {
+          v.cloth.group.visible = v.root.visible && c.alive;
+          updateClothAccent(v.cloth, tNow, v.speed ?? 0, sprinting && c.alive, dt);
+        }
       }
     }
 
@@ -605,11 +853,11 @@ async function boot(): Promise<void> {
       playerTeam: match.playerTeam,
       playerId: p?.id,
       player: p ? { ...unit(p), ...p, isPlayer: true } : null,
-      champions: snap.champions.map((c: ChampionState) => ({ ...unit(c), ...c })),
+      champions: snap.champions.map((c: ChampionState) => ({ ...unit(c), ...c, visible: hiddenEnemies.has(c.id) ? false : undefined })),
       minions: snap.minions.map(unit),
       turrets: snap.turrets.map(unit),
       nexuses: snap.nexuses.map(unit),
-      monsters: snap.forestMonsters.map((m) => ({ ...unit(m), isBoss: m.type === 'apex_behemoth' })),
+      monsters: snap.forestMonsters.map((m) => ({ ...unit(m), isBoss: m.type === 'apex_behemoth' || !!(m as { isJungleBoss?: boolean }).isJungleBoss || !!(m as { isLaneGuardian?: boolean }).isLaneGuardian, type: (m as { isLaneGuardian?: boolean }).isLaneGuardian ? 'lane_guardian_boss' : m.type, team: m.team })),
       convoys: snap.convoys.map(unit),
       teamKills: { blue: snap.score.kills.blue, red: snap.score.kills.red },
       nextConvoyIn: snap.nextConvoyIn,
@@ -642,6 +890,19 @@ async function boot(): Promise<void> {
   };
   (window as unknown as { __MOBA_ENGINE__?: EngineContext; __MOBA_MATCH__?: () => MatchEngine | null }).__MOBA_ENGINE__ = ctx;
   (window as unknown as { __MOBA_MATCH__?: () => MatchEngine | null }).__MOBA_MATCH__ = () => match;
+  (window as unknown as { __MOBA_ANIM__?: unknown }).__MOBA_ANIM__ = {
+    info: (id: string) => animator.getClipInfo(id),
+    renderer: () => ({ pixelRatio: renderer.renderer.getPixelRatio(), dpr: window.devicePixelRatio, canvas: [renderer.canvas.width, renderer.canvas.height], css: [renderer.canvas.clientWidth, renderer.canvas.clientHeight], shadow: renderer.renderer.shadowMap.type, exposure: renderer.renderer.toneMappingExposure, env: !!scene.environment, anisotropy: renderer.maxAnisotropy }),
+    bones: (id: string) => {
+      const v = visuals.get(id);
+      const out: Record<string, number[]> = {};
+      v?.root.traverse((o) => { if ((o as THREE.Bone).isBone) out[o.name] = [...o.quaternion.toArray().map((n) => +n.toFixed(4)), +o.position.y.toFixed(4)]; });
+      return out;
+    },
+    stage: () => matchRoot.userData.stageModels ?? null,
+    bushes: () => bushField ? { glb: bushField.usesGlb, instances: bushField.instanceCount } : null,
+    models: () => [...visuals.values()].map((v) => ({ id: v.id, kind: v.kind, key: v.root.userData.resolvedModelKey ?? null, source: v.root.userData.modelSource ?? null })),
+  };
 
   // ------------------------------------------------------------------ loop
   const clock = new THREE.Timer();
@@ -662,9 +923,23 @@ async function boot(): Promise<void> {
       camera.resize(renderer.aspect);
     }
 
+    if (controlsReady) updateAltControls(dt);
     if (match) {
       if (!ended) match.update(dt);
       syncVisuals(dt);
+      if (controlsReady) { updateDestinationMarker(dt); updateSprintCue(dt); updateBossTimer(); }
+      if (bushField && match) {
+        const disturbers: { x: number; z: number }[] = [];
+        for (const c of match.champions) if (c.alive) disturbers.push({ x: c.x, z: c.z });
+        for (const m of match.minions) if (m.alive) disturbers.push({ x: m.x, z: m.z });
+        for (const m of match.monsters) if (m.alive) disturbers.push({ x: m.x, z: m.z });
+        for (const pr of match.projectiles) if (pr.alive) disturbers.push({ x: pr.x, z: pr.z });
+        const pl = match.getPlayer();
+        const viewer = pl && pl.alive && pl.inBushId ? { x: pl.x, z: pl.z } : null;
+        bushField.setDisturbers(disturbers, viewer);
+      }
+      bushField?.update(dt);
+      tickFallbackInventory(match.getPlayer(), dt);
       const p = match.getPlayer();
       if (p) {
         if (!camera.target) camera.setFollowTarget(null);
@@ -686,6 +961,489 @@ async function boot(): Promise<void> {
   });
 
   const followProxy = new THREE.Object3D();
+  let controlsReady = false;
+
+  // ================================================================== mobile touch + gamepad controls
+  type AltSlot = 'Q' | 'W' | 'E' | 'R';
+
+  /** Screen-space stick (x right+, y up+) -> world X/Z along the isometric camera's right/forward axes. */
+  function stickToWorld(sx: number, syUp: number): { x: number; z: number } {
+    const cy = Math.cos(camera.yaw), sy = Math.sin(camera.yaw);
+    // right = (cos yaw, -sin yaw), forward (screen up) = (-sin yaw, -cos yaw)
+    return { x: sx * cy + syUp * -sy, z: sx * -sy + syUp * -cy };
+  }
+
+  interface EnemyPick { id: string; x: number; z: number; d: number; kind: string }
+
+  function livingEnemies(p: ChampionState): EnemyPick[] {
+    if (!match) return [];
+    const out: EnemyPick[] = [];
+    for (const e of match.allTargets()) {
+      if (!match.isAlive(e) || match.entityTeam(e) === p.team) continue;
+      if (isHiddenFromEnemies(e)) continue;
+      const kind = match.entityKind(e);
+      if (kind === 'nexus' && !(e as { vulnerable?: boolean }).vulnerable) continue;
+      out.push({ id: e.id, x: e.x, z: e.z, d: Math.hypot(e.x - p.x, e.z - p.z), kind });
+    }
+    return out;
+  }
+
+  /** Nearest enemy champion, else nearest other enemy, within maxDist. */
+  function pickEnemy(p: ChampionState, maxDist: number, championsOnly = false): EnemyPick | null {
+    const list = livingEnemies(p).filter((e) => e.d <= maxDist && (!championsOnly || e.kind === 'champion'));
+    if (!list.length) return null;
+    const champs = list.filter((e) => e.kind === 'champion').sort((a, b) => a.d - b.d);
+    if (champs.length) return champs[0];
+    return list.sort((a, b) => a.d - b.d)[0];
+  }
+
+  function autoAttackNearest(): void {
+    const p = match?.getPlayer();
+    if (!match || !p || !p.alive || ended) return;
+    const reach = p.attackRange + p.radius;
+    // Enemy champions in attack range first, then anything in range, then nearest within aggro range.
+    const target = pickEnemy(p, reach + 3, true) ?? pickEnemy(p, reach + 3) ?? pickEnemy(p, Math.max(14, reach + 9));
+    if (target) {
+      match.issueAttack(target.id);
+      vfx.spawnAoERing({ x: target.x, z: target.z }, 1.4, 0xff5a4a, 0.45);
+    } else {
+      hud?.showBanner('info', 'No target', 'No enemy in range');
+    }
+  }
+
+  const aimDir = { x: 0, z: -1, valid: false };
+
+  /** Aim for touch/gamepad casts: right-stick aim > movement stick > nearest enemy > facing. */
+  function altAimPoint(slot: AltSlot): { x: number; z: number; targetId?: string } {
+    const p = match!.getPlayer()!;
+    let range = 8;
+    try {
+      const def = getChampionDef(p.championId);
+      const a = def?.abilities?.[slot];
+      if (a && a.range > 0) range = a.range;
+    } catch { /* fallback range */ }
+    if (gamepad.connected && gamepad.aim.active) {
+      const w = stickToWorld(gamepad.aim.x, gamepad.aim.y);
+      const l = Math.hypot(w.x, w.z) || 1;
+      return { x: p.x + (w.x / l) * range, z: p.z + (w.z / l) * range };
+    }
+    const near = pickEnemy(p, range + 2.5);
+    if (near) return { x: near.x, z: near.z, targetId: near.id };
+    return { x: p.x + Math.sin(p.rotation) * range, z: p.z + Math.cos(p.rotation) * range };
+  }
+
+  function altCast(slot: AltSlot): void {
+    const p = match?.getPlayer();
+    if (!match || !p) return;
+    const aim = altAimPoint(slot);
+    castSlot(slot, new THREE.Vector3(aim.x, 0, aim.z), aim.targetId ?? null);
+  }
+
+  function usePotion(kind: PotionKind): void {
+    const p = match?.getPlayer();
+    if (!match || !p) return;
+    const idx = kind === 'health' ? 0 : 1;
+    const res = match.usePotion(kind);
+    if (!res.ok) {
+      hud?.showBanner('info', kind === 'health' ? 'No Healing Potion' : 'No Mana Potion', 'Buy one in the Shop');
+      return;
+    }
+    hud?.pressPotionSlot(idx);
+  }
+
+  function potionCount(p: ChampionState | null, id: string): number {
+    if (!p) return 0;
+    const idx = id === 'mana_potion' ? 1 : 0;
+    return p.potionSlots?.[idx]?.quantity ?? 0;
+  }
+
+  const touch = new TouchControls(hudRoot, {
+    callbacks: {
+      onAutoAttack: () => autoAttackNearest(),
+      onCast: (slot: TouchAbility) => altCast(slot),
+      onUpgrade: (slot: TouchAbility) => { match?.upgradeAbility(slot); },
+      onShop: () => hud?.toggleShop(),
+      onPotion: (kind) => usePotion(kind),
+      onRecall: () => recall(),
+    },
+  });
+
+  const padToast = document.createElement('div');
+  padToast.className = 'cr-pad-toast';
+  padToast.hidden = true;
+  hudRoot.appendChild(padToast);
+  let padToastTimer = 0;
+  function showPadToast(text: string): void {
+    padToast.textContent = text;
+    padToast.hidden = false;
+    window.clearTimeout(padToastTimer);
+    padToastTimer = window.setTimeout(() => { padToast.hidden = true; }, 3200);
+  }
+
+  const gamepad = new GamepadControls({
+    isActive: () => !!match && !ended,
+    isShopOpen: () => !!hud?.isShopOpen,
+    onAutoAttack: () => autoAttackNearest(),
+    onCast: (slot) => altCast(slot),
+    onRecall: () => recall(),
+    onStop: () => stop(),
+    onToggleShop: () => hud?.toggleShop(),
+    onCloseShop: () => hud?.closeShop(),
+    onUseSlot: (i) => { if (!match) return; const k = i % 2; match.usePotion(k === 1 ? 'mana' : 'health'); hud?.pressPotionSlot(k); },
+    onShopNavigate: (dx, dy) => hud?.shopNavigate(dx, dy),
+    onShopBuy: () => { hud?.shopBuyHighlighted(); },
+    onConnectionChange: (connected, name) => {
+      document.body.classList.toggle('cr-gamepad-active', connected);
+      showPadToast(connected ? 'Controller Connected: ' + name : 'Controller Disconnected');
+    },
+  });
+
+  // Subtle ground aim indicator for the right stick.
+  const aimIndicator = new THREE.Mesh(
+    new THREE.RingGeometry(0.55, 0.8, 24),
+    new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  aimIndicator.rotation.x = -Math.PI / 2;
+  aimIndicator.visible = false;
+  aimIndicator.name = 'controls.aim';
+  scene.add(aimIndicator);
+  const aimLine = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.22, 1),
+    new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  aimLine.rotation.x = -Math.PI / 2;
+  aimLine.visible = false;
+  scene.add(aimLine);
+
+  let analogWasActive = false;
+  function updateAltControls(dt: number): void {
+    gamepad.update(dt);
+    const inMatch = !!match && !ended;
+    touch.setMatchActive(!!match && !hud?.isShopOpen);
+
+    const p = match?.getPlayer() ?? null;
+    // Movement: gamepad left stick (touch movement is tap/drag on the battlefield).
+    let sx = 0, sy = 0, mag = 0, active = false;
+    if (gamepad.connected && gamepad.move.active) { sx = gamepad.move.x; sy = gamepad.move.y; mag = gamepad.move.magnitude; active = true; }
+
+    if (inMatch && p && p.alive && active) {
+      const w = stickToWorld(sx, sy);
+      const l = Math.hypot(w.x, w.z) || 1;
+      const dx = w.x / l, dz = w.z / l;
+      p.moveTarget = null;
+      p.attackTargetId = null;
+      p.attackMoveTarget = null;
+      const blocked = isStunned(p) || hasEffect(p, 'root');
+      if (!blocked && match) {
+        const speed = effectiveMoveSpeed(p) * Math.max(0.35, mag);
+        p.x += dx * speed * dt;
+        p.z += dz * speed * dt;
+        const b = match.map.bounds;
+        p.x = Math.min(Math.max(p.x, b.minX + 1), b.maxX - 1);
+        p.z = Math.min(Math.max(p.z, b.minZ + 1), b.maxZ - 1);
+        if (!(gamepad.connected && gamepad.aim.active)) p.rotation = Math.atan2(dx, dz);
+      }
+      analogWasActive = true;
+    } else if (analogWasActive) {
+      analogWasActive = false;
+      if (p) { p.moveTarget = null; }
+    }
+
+    // Right stick aim: face aim direction when not steering.
+    aimDir.valid = false;
+    if (inMatch && p && p.alive && gamepad.connected && gamepad.aim.active) {
+      const w = stickToWorld(gamepad.aim.x, gamepad.aim.y);
+      const l = Math.hypot(w.x, w.z) || 1;
+      aimDir.x = w.x / l; aimDir.z = w.z / l; aimDir.valid = true;
+      p.rotation = Math.atan2(aimDir.x, aimDir.z);
+      const dist = 4.5;
+      aimIndicator.visible = true;
+      aimIndicator.position.set(p.x + aimDir.x * dist, 0.12, p.z + aimDir.z * dist);
+      aimLine.visible = true;
+      aimLine.position.set(p.x + aimDir.x * dist * 0.5, 0.1, p.z + aimDir.z * dist * 0.5);
+      aimLine.scale.set(1, dist, 1);
+      aimLine.rotation.set(-Math.PI / 2, 0, -Math.atan2(aimDir.x, aimDir.z));
+    } else {
+      aimIndicator.visible = false;
+      aimLine.visible = false;
+    }
+
+    // Mobile item slots (6 equipment) mirror the player's inventory.
+    if (touch.enabled && p) {
+      const cells = hudRoot.querySelectorAll<HTMLElement>('[data-touch-item]');
+      cells.forEach((el, i) => {
+        const slot = p!.inventory[i];
+        const item = slot ? shopItems.find((it) => it.id === slot.itemId) : undefined;
+        el.classList.toggle('filled', !!slot);
+        if (item) el.style.setProperty('--item', item.color);
+        el.title = item ? item.name : 'Empty item slot ' + (i + 1);
+      });
+    }
+
+    // Touch cluster state (cooldowns, mana, upgrades, potions).
+    if (touch.enabled && match && p) {
+      const abilities = {} as Record<AltSlot, { cooldown: number; maxCooldown: number; manaCost: number; rank: number; locked: boolean; canUpgrade: boolean }>;
+      let def: ReturnType<typeof getChampionDef> | null = null;
+      try { def = getChampionDef(p.championId); } catch { def = null; }
+      for (const k of ['Q', 'W', 'E', 'R'] as AltSlot[]) {
+        const rank = p.abilityRanks?.[k] ?? 0;
+        const maxRank = k === 'R' ? 3 : 5;
+        abilities[k] = {
+          cooldown: p.cooldowns?.[k] ?? 0,
+          maxCooldown: p.maxCooldowns?.[k] ?? 1,
+          manaCost: def?.abilities?.[k]?.manaCost ?? 0,
+          rank,
+          locked: rank <= 0,
+          canUpgrade: (p.skillPoints ?? 0) > 0 && rank < maxRank && (k !== 'R' || p.level >= (rank >= 2 ? 15 : 6 + rank * 5)),
+        };
+      }
+      touch.update({
+        abilities,
+        mana: p.mana,
+        alive: p.alive,
+        healthPotions: potionCount(p, 'health_potion'),
+        manaPotions: potionCount(p, 'mana_potion'),
+        skillPoints: p.skillPoints ?? 0,
+        shopOpen: !!hud?.isShopOpen,
+      });
+    }
+  }
+
+  // ------------------------------------------------ tap-to-move / drag-to-move destination marker
+  const destMarker = new THREE.Group();
+  destMarker.name = 'controls.destination';
+  destMarker.renderOrder = 20;
+  destMarker.visible = false;
+  {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.85, 1.15, 40),
+      new THREE.MeshBasicMaterial({ color: 0x5dff8f, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false, depthTest: false }),
+    );
+    ring.rotation.x = -Math.PI / 2;
+    const inner = new THREE.Mesh(
+      new THREE.RingGeometry(0.16, 0.3, 20),
+      new THREE.MeshBasicMaterial({ color: 0xd8ffe4, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false, depthTest: false }),
+    );
+    inner.rotation.x = -Math.PI / 2;
+    destMarker.add(ring, inner);
+    for (let i = 0; i < 4; i++) {
+      const chev = new THREE.Mesh(
+        new THREE.ConeGeometry(0.28, 0.6, 3),
+        new THREE.MeshBasicMaterial({ color: 0x5dff8f, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false }),
+      );
+      const a = (i * Math.PI) / 2;
+      chev.rotation.x = -Math.PI / 2;
+      chev.rotation.z = -a + Math.PI;
+      chev.position.set(Math.sin(a) * 1.5, 0, Math.cos(a) * 1.5);
+      destMarker.add(chev);
+    }
+  }
+  destMarker.position.y = 0.08;
+  scene.add(destMarker);
+  let destActive = false;
+  let destFade = 0;
+  const destPoint = { x: 0, z: 0 };
+
+  function showDestination(x: number, z: number): void {
+    destPoint.x = x; destPoint.z = z;
+    destActive = true;
+    destFade = 0;
+    destMarker.visible = true;
+    destMarker.position.set(x, 0.08, z);
+    destMarker.scale.setScalar(1);
+    destMarker.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+      if (m && 'opacity' in m) m.opacity = 0.95;
+    });
+  }
+  function clearDestination(): void {
+    destActive = false;
+    destMarker.visible = false;
+  }
+  function updateDestinationMarker(dt: number): void {
+    if (!destMarker.visible) return;
+    const p = match?.getPlayer();
+    if (destActive && p) {
+      const arrived = !p.moveTarget && Math.hypot(p.x - destPoint.x, p.z - destPoint.z) < 0.6;
+      const abandoned = !p.moveTarget && !arrived;
+      if (!p.alive || arrived || abandoned || p.attackTargetId) {
+        destActive = false;
+        destFade = 0.0001;
+        // Arrival: hide the destination marker promptly.
+        if (arrived || !p.alive) { destMarker.visible = false; destFade = 0; }
+      }
+      destMarker.rotation.y += dt * 1.6;
+    }
+    if (!destActive && destFade > 0) {
+      destFade += dt;
+      const k = Math.max(0, 1 - destFade / 0.35);
+      destMarker.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+        if (m && 'opacity' in m) m.opacity = 0.95 * k;
+      });
+      if (k <= 0) { destMarker.visible = false; destFade = 0; }
+    }
+  }
+
+  // Opening sprint visual: wind ring glow under the local champion.
+  const sprintRing = new THREE.Mesh(
+    new THREE.RingGeometry(1.05, 1.35, 40),
+    new THREE.MeshBasicMaterial({ color: 0x9ff3ff, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  sprintRing.rotation.x = -Math.PI / 2;
+  sprintRing.visible = false;
+  sprintRing.name = 'controls.sprint';
+  scene.add(sprintRing);
+  const sprintPill = document.createElement('div');
+  sprintPill.className = 'cr-sprint';
+  sprintPill.hidden = true;
+  hudRoot.appendChild(sprintPill);
+  let sprintPillText = '';
+
+  function updateSprintCue(dt: number): void {
+    const p = match?.getPlayer();
+    const remaining = openingSprintRemaining();
+    const on = !!match && !ended && !!p && p.alive && remaining > 0 && !hud?.isShopOpen;
+    sprintRing.visible = on;
+    if (on && p) {
+      sprintRing.position.set(p.x, 0.06, p.z);
+      sprintRing.rotation.z += dt * 3;
+      const pulse = 1 + Math.sin(performance.now() * 0.012) * 0.08;
+      sprintRing.scale.setScalar(pulse);
+    }
+    if (sprintPill.hidden === on) sprintPill.hidden = !on;
+    if (on) {
+      const txt = 'SPRINT ' + remaining.toFixed(1) + 's';
+      if (txt !== sprintPillText) { sprintPillText = txt; sprintPill.innerHTML = '<span>➤</span> ' + txt; }
+    }
+  }
+
+  // Jungle boss countdown pill (BOSS IN m:ss / BOSS ACTIVE).
+  const bossPill = document.createElement('div');
+  bossPill.className = 'cr-boss-timer';
+  bossPill.hidden = true;
+  hudRoot.appendChild(bossPill);
+  let bossPillText = '';
+  function updateBossTimer(): void {
+    if (!match || ended) { bossPill.hidden = true; return; }
+    const snap = match.getSnapshot();
+    const active = snap.forestMonsters.some((m) => m.alive && (m as { isJungleBoss?: boolean }).isJungleBoss);
+    const secs = Math.max(0, Math.ceil(snap.nextJungleBossIn ?? 0));
+    const txt = active ? 'JUNGLE BOSS ACTIVE' : 'BOSS IN ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+    bossPill.hidden = false;
+    bossPill.classList.toggle('is-active', active);
+    if (txt !== bossPillText) { bossPillText = txt; bossPill.textContent = txt; }
+  }
+
+  // Touch tap-to-move & drag-to-move on the battlefield canvas.
+  const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const touchRay = new THREE.Raycaster();
+  const touchNdc = new THREE.Vector2();
+  function groundAt(clientX: number, clientY: number): THREE.Vector3 | null {
+    const rect = renderer.canvas.getBoundingClientRect();
+    touchNdc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    touchRay.setFromCamera(touchNdc, camera.camera);
+    const hit = new THREE.Vector3();
+    return touchRay.ray.intersectPlane(groundPlane, hit) ? hit : null;
+  }
+  function enemyAt(clientX: number, clientY: number): string | null {
+    if (!match) return null;
+    const rect = renderer.canvas.getBoundingClientRect();
+    touchNdc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    touchRay.setFromCamera(touchNdc, camera.camera);
+    const p = match.getPlayer();
+    if (!p) return null;
+    const objs: THREE.Object3D[] = [];
+    scene.traverse((o) => { if (o.userData?.mobaTargetId && o.visible) objs.push(o); });
+    const hits = touchRay.intersectObjects(objs, true);
+    for (const h of hits) {
+      let o: THREE.Object3D | null = h.object;
+      while (o) {
+        const id = o.userData?.mobaTargetId as string | undefined;
+        if (id) {
+          const e = match.findEntity(id);
+          if (e && match.isAlive(e) && match.entityTeam(e) !== p.team && !isHiddenFromEnemies(e)) return id;
+          break;
+        }
+        o = o.parent;
+      }
+    }
+    // Forgiving touch radius: nearest enemy within ~2.2m of the tapped ground point.
+    const g = groundAt(clientX, clientY);
+    if (g) {
+      let best: string | null = null;
+      let bestD = 2.2;
+      for (const e of livingEnemies(p)) {
+        const d = Math.hypot(e.x - g.x, e.z - g.z);
+        if (d < bestD) { bestD = d; best = e.id; }
+      }
+      return best;
+    }
+    return null;
+  }
+
+  let touchPointer: number | null = null;
+  let touchStart = { x: 0, y: 0 };
+  let touchDragged = false;
+  let touchOnEnemy: string | null = null;
+  const canvas = renderer.canvas;
+  canvas.addEventListener('pointerdown', (e: PointerEvent) => {
+    if (e.pointerType === 'mouse' && !touch.enabled) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (!match || ended) return;
+    if (hud?.isShopOpen) return;
+    touchPointer = e.pointerId;
+    touchStart = { x: e.clientX, y: e.clientY };
+    touchDragged = false;
+    touchOnEnemy = enemyAt(e.clientX, e.clientY);
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('pointermove', (e: PointerEvent) => {
+    if (touchPointer !== e.pointerId || !match) return;
+    if (!touchDragged && Math.hypot(e.clientX - touchStart.x, e.clientY - touchStart.y) < 10) return;
+    touchDragged = true;
+    touchOnEnemy = null;
+    const g = groundAt(e.clientX, e.clientY);
+    const p = match.getPlayer();
+    if (!g || !p || !p.alive) return;
+    match.issueMove(g.x, g.z);
+    showDestination(g.x, g.z);
+    e.preventDefault();
+  }, { passive: false });
+  const endTouch = (e: PointerEvent) => {
+    if (touchPointer !== e.pointerId || !match) return;
+    touchPointer = null;
+    const p = match.getPlayer();
+    if (!p || !p.alive) return;
+    if (touchDragged) return; // destination already set live under the finger; champion continues to the final spot
+    if (touchOnEnemy) {
+      match.issueAttack(touchOnEnemy);
+      clearDestination();
+      const t = match.findEntity(touchOnEnemy);
+      if (t) vfx.spawnAoERing({ x: t.x, z: t.z }, 1.3, 0xff4d4d, 0.45);
+      return;
+    }
+    const g = groundAt(e.clientX, e.clientY);
+    if (!g) return;
+    match.issueMove(g.x, g.z);
+    showDestination(g.x, g.z);
+  };
+  canvas.addEventListener('pointerup', endTouch);
+  canvas.addEventListener('pointercancel', (e: PointerEvent) => { if (touchPointer === e.pointerId) touchPointer = null; });
+
+  const controlsApi = {
+    touch,
+    gamepad,
+    getDestinationMarker: () => ({ visible: destMarker.visible, x: destMarker.position.x, z: destMarker.position.z, active: destActive }),
+    setTouchEnabled: (on: boolean) => touch.setEnabled(on),
+    setSimulatedGamepad: (pad: Parameters<GamepadControls['setSimulatedGamepad']>[0]) => gamepad.setSimulatedGamepad(pad),
+    autoAttack: () => autoAttackNearest(),
+    cast: (slot: AltSlot) => altCast(slot),
+    stickToWorld,
+  };
+  (window as unknown as { __MOBA_CONTROLS__?: typeof controlsApi }).__MOBA_CONTROLS__ = controlsApi;
+  controlsReady = true;
 }
 
 boot().catch((err) => {

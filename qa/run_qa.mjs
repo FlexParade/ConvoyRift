@@ -440,8 +440,8 @@ async function performanceSample(duration = 2500) {
   }), duration);
 }
 
-async function startMatch(mode, champion) {
-  phase = mode;
+async function startMatch(mode, champion, label = mode) {
+  phase = label;
   await openGame();
   await click('[data-mode="' + mode + '"]');
   await click('[data-action="continue"]');
@@ -670,13 +670,18 @@ async function testMode(mode, champion, index) {
   await screenshot('0' + index + '_mode_' + mode + '.png');
 
   if (mode === '2v2') {
-    await focusPlayer();
+    // Move the player into open ground so the Nexus does not hide the close-up.
     await ev(() => {
-      const e = window.__MOBA_ENGINE__, p = window.__MOBA_MATCH__().getPlayer();
+      const m = window.__MOBA_MATCH__(), p = m.getPlayer(), e = window.__MOBA_ENGINE__;
+      p.x = -8; p.z = 8; p.moveTarget = null; p.attackTargetId = null;
       e.camera.focusPosition(p.x, p.z);
       e.camera.setZoom(e.camera.minZoom);
     });
     await waitFor(() => { const c = window.__MOBA_ENGINE__.camera; return Math.abs(c.zoom - c.minZoom) < 0.02; }, 10000);
+    await ev(() => {
+      const p = window.__MOBA_MATCH__().getPlayer();
+      window.__MOBA_ENGINE__.camera.focusPosition(p.x, p.z);
+    });
     await screenshot('07a_meshy_champion_closeup.png');
     await ev(() => window.__MOBA_ENGINE__.camera.setZoom(1));
   }
@@ -700,7 +705,7 @@ async function testMode(mode, champion, index) {
 async function testSiege() {
   phase = 'convoy-siege';
   // Use a fresh 2v2 match: the smallest map reaches the first siege soonest.
-  await startMatch('2v2', 'kaelen');
+  await startMatch('2v2', 'kaelen', 'convoy-siege');
   phase = 'convoy-siege';
   const s = results.siege = { mode: '2v2', samples: [], accelerated: false };
   const start = Date.now();
@@ -821,7 +826,7 @@ async function testSiege() {
 async function testBehemoth() {
   phase = 'apex-behemoth';
   // The apex behemoth naturally spawns at 180 seconds. Use 5v5, which tends to last longer.
-  await startMatch('5v5', 'kaelen');
+  await startMatch('5v5', 'kaelen', 'apex-behemoth');
   phase = 'apex-behemoth';
   const b = results.behemoth = {};
   b.spawn = await ev(() => {

@@ -6,7 +6,8 @@ import type { AbilityDef, AbilitySlot, AoeZoneState, ChampionState, DamageType, 
 import { clamp, dist } from './types';
 import type { TargetEntity, World } from './World';
 import { getChampionDef } from './ChampionCatalog';
-import { clampToBounds, damageMultiplier, faceToward, hasEffect, isStunned, lifestealFraction } from './ChampionController';
+import { revealBushesAt } from './BushSystem';
+import { clampToBounds, damageMultiplier, faceToward, hasEffect, isHiddenFromEnemies, isStunned, revealChampion } from './ChampionController';
 
 export function getAbilityDef(championId: string, slot: AbilitySlot): AbilityDef {
   return getChampionDef(championId).abilities[slot];
@@ -27,7 +28,7 @@ function isEnemy(world: World, team: string, e: TargetEntity): boolean {
 }
 
 function enemiesInRadius(world: World, team: string, x: number, z: number, r: number): TargetEntity[] {
-  return world.allTargets().filter((e) => world.isAlive(e) && isEnemy(world, team, e) && dist(x, z, e.x, e.z) <= r + ((e as { radius?: number }).radius ?? 0.6)
+  return world.allTargets().filter((e) => world.isAlive(e) && isEnemy(world, team, e) && !isHiddenFromEnemies(e) && dist(x, z, e.x, e.z) <= r + ((e as { radius?: number }).radius ?? 0.6)
     && !(world.entityKind(e) === 'nexus' && !(e as { vulnerable: boolean }).vulnerable));
 }
 
@@ -70,9 +71,7 @@ export function hitWithAbility(world: World, c: ChampionState, a: AbilityDef, ta
     let dmg = abilityDamage(c, a) * scale;
     if (a.executeBonus && target.hp / Math.max(1, (target as { maxHp?: number }).maxHp ?? target.hp) < 0.35) dmg *= 1 + a.executeBonus;
     if (dmg > 0) {
-      const dealt = world.dealDamage(c.id, target.id, dmg, dmgType(a), a.id);
-      const ls = lifestealFraction(c);
-      if (ls > 0 && dealt > 0) world.heal(c.id, dealt * ls);
+      world.dealDamage(c.id, target.id, dmg, dmgType(a), a.id);
     }
   }
   if (a.dotDamage && world.entityKind(target) === 'champion') {
@@ -106,6 +105,7 @@ function spawnZone(world: World, c: ChampionState, a: AbilityDef, x: number, z: 
     shield: a.shield, color: a.vfxColor, alive: true, instant: duration <= 0,
   };
   world.zones.push(zone);
+  revealBushesAt(world, x, z, a.radius, c.team);
   applyZoneTick(world, zone, true);
   world.emit('aoe_triggered', { sourceId: c.id, team: c.team, slot: a.slot, abilityId: a.id, x, z, amount: a.radius, color: a.vfxColor, data: { duration } });
 }
@@ -154,12 +154,13 @@ function spawnSkillshot(world: World, c: ChampionState, a: AbilityDef, tx: numbe
 function nearestEnemy(world: World, c: ChampionState, x: number, z: number, r: number, preferId?: string | null): TargetEntity | null {
   if (preferId) {
     const t = world.findEntity(preferId);
-    if (t && world.isAlive(t) && isEnemy(world, c.team, t) && dist(c.x, c.z, t.x, t.z) <= r + ((t as { radius?: number }).radius ?? 0.6) + 1.5) return t;
+    if (t && world.isAlive(t) && isEnemy(world, c.team, t) && !isHiddenFromEnemies(t) && dist(c.x, c.z, t.x, t.z) <= r + ((t as { radius?: number }).radius ?? 0.6) + 1.5) return t;
   }
   let best: TargetEntity | null = null;
   let bd = Infinity;
   for (const e of world.allTargets()) {
     if (!world.isAlive(e) || !isEnemy(world, c.team, e)) continue;
+    if (isHiddenFromEnemies(e)) continue;
     if (world.entityKind(e) === 'nexus' && !(e as { vulnerable: boolean }).vulnerable) continue;
     const d = dist(x, z, e.x, e.z);
     if (d > r) continue;
@@ -189,6 +190,10 @@ export function castAbility(
   const tx = Number.isFinite(targetX) ? targetX : c.x + Math.sin(c.rotation);
   const tz = Number.isFinite(targetZ) ? targetZ : c.z + Math.cos(c.rotation);
   faceToward(c, tx, tz);
+  revealChampion(c);
+  // Casting at/into a bush reveals hidden enemies inside it.
+  if (a.targeting !== 'self') revealBushesAt(world, tx, tz, Math.max(0.8, a.radius * 0.5), c.team);
+  else revealBushesAt(world, c.x, c.z, Math.max(1.5, a.radius), c.team);
 
   switch (a.targeting) {
     case 'skillshot':
@@ -338,8 +343,7 @@ function projectileHits(world: World, p: ProjectileState): void {
       const a = getAbilityDef(owner.championId, p.slot);
       hitWithAbility(world, owner, a, e);
     } else {
-      const dealt = world.dealDamage(p.ownerId, e.id, p.damage, p.damageType, p.source);
-      if (owner) { const ls = lifestealFraction(owner); if (ls > 0 && dealt > 0) world.heal(owner.id, dealt * ls); }
+      world.dealDamage(p.ownerId, e.id, p.damage, p.damageType, p.source);
     }
     world.emit('projectile_hit', { sourceId: p.ownerId, targetId: e.id, team: p.team, slot: p.slot, abilityId: p.abilityId, x: p.x, z: p.z, color: p.color, data: { source: p.source } });
     if (!p.pierce) { p.alive = false; return; }
@@ -349,6 +353,8 @@ function projectileHits(world: World, p: ProjectileState): void {
 export function updateProjectilesAndZones(world: World, dt: number): void {
   for (const p of world.projectiles) {
     if (!p.alive) continue;
+    // A projectile travelling through a bush reveals hidden enemies inside that bush.
+    revealBushesAt(world, p.x, p.z, Math.max(0.4, p.radius), p.team);
     if (p.homing && p.targetId) {
       const t = world.findEntity(p.targetId);
       if (!t || !world.isAlive(t)) { p.alive = false; continue; }
@@ -358,9 +364,7 @@ export function updateProjectilesAndZones(world: World, dt: number): void {
       const step = p.speed * dt;
       if (step >= d - 0.3) {
         p.x = t.x; p.z = t.z;
-        const owner = world.champions.find((c) => c.id === p.ownerId);
-        const dealt = world.dealDamage(p.ownerId, t.id, p.damage, p.damageType, p.source);
-        if (owner) { const ls = lifestealFraction(owner); if (ls > 0 && dealt > 0) world.heal(owner.id, dealt * ls); }
+        world.dealDamage(p.ownerId, t.id, p.damage, p.damageType, p.source);
         world.emit('projectile_hit', { sourceId: p.ownerId, targetId: t.id, team: p.team, x: p.x, z: p.z, color: p.color, data: { source: p.source } });
         p.alive = false;
         continue;
@@ -395,6 +399,7 @@ export function updateProjectilesAndZones(world: World, dt: number): void {
       z.tickTimer = 0;
       applyZoneTick(world, z, false);
     }
+    revealBushesAt(world, z.x, z.z, z.radius, z.team);
     if (z.remaining <= 0) z.alive = false;
   }
   world.zones = world.zones.filter((z) => z.alive);

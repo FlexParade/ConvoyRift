@@ -3,6 +3,11 @@ import { CHAMPIONS } from '../data/champions';
 import type { GameMode as SharedGameMode } from '../game/types';
 
 export type GameMode = SharedGameMode;
+
+/** Level 1 travel speed actually used in matches (0.5x authored, clamped to the 2.6-3.1 band). */
+export function scaledTravelSpeed(authored: number): number {
+  return Math.round(Math.min(3.1, Math.max(2.6, authored * 0.5)) * 10) / 10;
+}
 export type AbilityKey = 'Q' | 'W' | 'E' | 'R';
 export const ABILITY_KEYS: readonly AbilityKey[] = ['Q', 'W', 'E', 'R'];
 
@@ -478,7 +483,7 @@ export class ChampionSelect {
     const s = c.stats;
     const stats: [string, string | number][] = [
       ['Health', s.hp], ['Attack Damage', s.ad], ['Ability Power', s.ap],
-      ['Armor', s.armor], ['Move Speed', s.moveSpeed], ['Range', s.range]
+      ['Armor', s.armor], ['Move Speed', scaledTravelSpeed(s.moveSpeed)], ['Range', s.range]
     ];
     detail.style.setProperty('--accent', c.color);
     detail.innerHTML = '<div class="cr-detail-hero">' + portraitMarkup(c) + '<div><div class="cr-eyebrow">' + escapeHtml(c.role) + '</div><h2>' + escapeHtml(c.name) + '</h2><div class="cr-detail-title">' + escapeHtml(c.title) + '</div><div class="cr-weapon"><span>WEAPON</span>' + escapeHtml(c.weapon) + '</div></div></div>' +

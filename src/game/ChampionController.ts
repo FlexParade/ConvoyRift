@@ -5,15 +5,17 @@ import type { ChampionDef, ChampionState, LaneId, StatusEffect, StatusKind, Team
 import { clamp, dist } from './types';
 import type { TargetEntity, World } from './World';
 import { fountainOf } from './MapConfig';
+import { revealBushesAt } from './BushSystem';
+import { emptyItemBonuses, emptyPotionSlots, refreshComputedStats, updateItemTimers } from './ItemSystem';
 
-export const MAX_LEVEL = 18;
+export const MAX_LEVEL = 15;
 export const xpForLevel = (level: number): number => 180 + (level - 1) * 100;
 
 export function createChampion(
   id: string, def: ChampionDef, team: TeamId, isPlayer: boolean, lane: LaneId, spawn: Vec2,
 ): ChampionState {
   const s = def.stats;
-  return {
+  const c: ChampionState = {
     id, championId: def.id, name: def.name, team, isPlayer, isBot: !isPlayer,
     role: def.role, attackType: def.attackType, lane,
     x: spawn.x, z: spawn.z,
@@ -30,7 +32,12 @@ export function createChampion(
     maxCooldowns: { Q: 0, W: 0, E: 0, R: 0 },
     attackCooldown: 0, respawnTimer: 0, alive: true,
     effects: [], recentDamagers: {}, radius: 0.8, upgradesBought: 0,
+    inventory: [], potionSlots: emptyPotionSlots(), itemBonuses: emptyItemBonuses(), computedStats: null as unknown as ChampionState['computedStats'],
+    rampAttackSpeedStacks: 0, timeSinceAttack: 99, activePotionEffects: [],
+    inBushId: null, stealthed: false, visibleToEnemy: true, stealthRevealTimer: 0,
   };
+  refreshComputedStats(c);
+  return c;
 }
 
 export function hasEffect(c: { effects: StatusEffect[] }, kind: StatusKind): boolean {
@@ -47,8 +54,30 @@ export function isStunned(c: ChampionState): boolean {
   return hasEffect(c, 'stun');
 }
 
+/**
+ * Low-level travel speed: Level 1 base move speed is scaled to ~50% of the authored value
+ * (lands in ~2.6-3.1 u/s) so travel feels deliberate. Leveling never adds move speed.
+ * Item bonuses (e.g. Windstrider Boots) are added AFTER scaling, so shop speed is full value.
+ */
+export const BASE_TRAVEL_SPEED_SCALE = 0.5;
+export const OPENING_SPRINT_SECONDS = 4;
+export const OPENING_SPRINT_MULTIPLIER = 1.7;
+let championMatchTime = 0;
+/** Called by MatchEngine each step so champion speed can apply the opening sprint. */
+export function setChampionMatchTime(t: number): void { championMatchTime = t; }
+export function getChampionMatchTime(): number { return championMatchTime; }
+/** Seconds of opening sprint remaining (0 when expired). */
+export function openingSprintRemaining(): number {
+  return Math.max(0, OPENING_SPRINT_SECONDS - championMatchTime);
+}
+export function baseTravelSpeed(authored: number): number {
+  // ~50% of authored speed, kept inside the deliberate 2.6-3.1 u/s low-level travel band.
+  return Math.min(3.1, Math.max(2.6, authored * BASE_TRAVEL_SPEED_SCALE));
+}
+
 export function effectiveMoveSpeed(c: ChampionState): number {
-  let ms = c.moveSpeed;
+  let ms = baseTravelSpeed(c.moveSpeed) * (1 + (c.itemBonuses?.moveSpeedPct ?? 0)) + (c.itemBonuses?.moveSpeed ?? 0);
+  if (championMatchTime < OPENING_SPRINT_SECONDS) ms *= OPENING_SPRINT_MULTIPLIER;
   const slow = effectPower(c, 'slow');
   if (slow > 0) ms *= 1 - clamp(slow, 0, 0.9);
   const haste = effectPower(c, 'haste');
@@ -58,7 +87,8 @@ export function effectiveMoveSpeed(c: ChampionState): number {
 }
 
 export function effectiveAttackSpeed(c: ChampionState): number {
-  let as = c.attackSpeed;
+  let as = c.attackSpeed * (1 + (c.itemBonuses?.attackSpeedPct ?? 0));
+  if (c.itemBonuses?.rampPassive && c.rampAttackSpeedStacks > 0) as *= 1 + 0.08 * c.rampAttackSpeedStacks;
   const haste = effectPower(c, 'haste');
   if (haste > 0) as *= 1 + haste;
   if (hasEffect(c, 'convoy_buff')) as *= 1.2;
@@ -73,7 +103,33 @@ export function damageMultiplier(c: ChampionState): number {
 }
 
 export function lifestealFraction(c: ChampionState): number {
-  return hasEffect(c, 'monster_buff') ? 0.12 : 0;
+  return (hasEffect(c, 'monster_buff') ? 0.12 : 0) + (c.itemBonuses?.lifestealPct ?? 0);
+}
+
+export function omnivampFraction(c: ChampionState): number {
+  return c.itemBonuses?.omnivampPct ?? 0;
+}
+
+export const STEALTH_REVEAL_SEC = 2.2;
+
+/** Mark a champion as revealed (attacking/casting) for the combat reveal window. */
+export function revealChampion(c: ChampionState): void {
+  c.stealthRevealTimer = STEALTH_REVEAL_SEC;
+}
+
+/** Hidden from the opposing team (bush stealth or stealth ability). */
+export function isHiddenFromEnemies(e: unknown): boolean {
+  const c = e as Partial<ChampionState>;
+  if (!c || typeof c.championId !== 'string') return false;
+  if (c.visibleToEnemy === false) return true;
+  return !!c.effects?.some((s) => s.kind === 'stealth' && s.remaining > 0);
+}
+
+/** Record an auto-attack for ramp-up attack speed stacks. */
+export function noteAutoAttack(c: ChampionState): void {
+  c.timeSinceAttack = 0;
+  revealChampion(c);
+  if (c.itemBonuses?.rampPassive) c.rampAttackSpeedStacks = Math.min(8, c.rampAttackSpeedStacks + 1);
 }
 
 export function faceToward(c: ChampionState, x: number, z: number): void {
@@ -134,6 +190,7 @@ function acquireAttackMoveTarget(world: World, c: ChampionState): TargetEntity |
   let bestScore = Infinity;
   for (const e of world.allTargets()) {
     if (!world.isAlive(e) || !isEnemyOf(world, c, e)) continue;
+    if (isHiddenFromEnemies(e)) continue;
     const kind = world.entityKind(e);
     if (kind === 'nexus' && !(e as { vulnerable: boolean }).vulnerable) continue;
     const d = dist(c.x, c.z, e.x, e.z);
@@ -145,6 +202,7 @@ function acquireAttackMoveTarget(world: World, c: ChampionState): TargetEntity |
 }
 
 export function performAutoAttack(world: World, c: ChampionState, target: TargetEntity): void {
+  noteAutoAttack(c);
   c.attackCooldown = 1 / Math.max(0.2, effectiveAttackSpeed(c));
   faceToward(c, target.x, target.z);
   let dmg = c.ad * damageMultiplier(c);
@@ -160,9 +218,8 @@ export function performAutoAttack(world: World, c: ChampionState, target: Target
       color: crit ? '#fde047' : c.team === 'blue' ? '#93c5fd' : '#fca5a5', alive: true, originX: c.x, originZ: c.z,
     });
   } else {
-    const dealt = world.dealDamage(c.id, target.id, dmg, 'physical', 'auto');
-    const ls = lifestealFraction(c);
-    if (ls > 0 && dealt > 0) world.heal(c.id, dealt * ls);
+    world.dealDamage(c.id, target.id, dmg, 'physical', 'auto');
+    revealBushesAt(world, target.x, target.z, 0.8, c.team);
   }
   world.emit('auto_attack', { sourceId: c.id, targetId: target.id, team: c.team, x: c.x, z: c.z, amount: dmg, data: { crit, ranged: c.attackType === 'ranged' } });
 }
@@ -188,6 +245,9 @@ export function updateChampion(world: World, c: ChampionState, dt: number): void
   }
   c.effects = c.effects.filter((e) => e.remaining > 0 && !(e.kind === 'shield' && e.power <= 0));
 
+  updateItemTimers(world, c, dt);
+  c.stealthRevealTimer = Math.max(0, c.stealthRevealTimer - dt);
+
   // Passive regen
   c.hp = Math.min(c.maxHp, c.hp + (1.2 + c.level * 0.25) * dt);
   c.mana = Math.min(c.maxMana, c.mana + (1.5 + c.level * 0.3) * dt);
@@ -209,7 +269,7 @@ export function updateChampion(world: World, c: ChampionState, dt: number): void
   // Attack target logic
   if (c.attackTargetId) {
     const t = world.findEntity(c.attackTargetId);
-    if (!t || !world.isAlive(t) || !isEnemyOf(world, c, t) || (world.entityKind(t) === 'nexus' && !(t as { vulnerable: boolean }).vulnerable)) {
+    if (!t || !world.isAlive(t) || !isEnemyOf(world, c, t) || isHiddenFromEnemies(t) || (world.entityKind(t) === 'nexus' && !(t as { vulnerable: boolean }).vulnerable)) {
       c.attackTargetId = null;
     } else {
       const reach = c.attackRange + targetRadius(t) + c.radius;
@@ -287,19 +347,20 @@ function levelUp(world: World, c: ChampionState): void {
   c.xpToNext = xpForLevel(c.level);
   c.skillPoints += 1;
   // Growth derived from current base via role-neutral percentages stored implicitly:
-  const g = GROWTH.get(c.championId) ?? { hp: 95, mana: 42, ad: 3.2, armor: 4, mr: 1.8 };
+  const g = GROWTH.get(c.championId) ?? { hp: 95, mana: 42, ad: 3.2, ap: 0.6, armor: 4, mr: 1.8 };
   c.maxHp += g.hp; c.hp += g.hp;
   c.maxMana += g.mana; c.mana += g.mana;
   c.ad += g.ad;
+  c.ap += g.ap;
   c.armor += g.armor;
   c.mr += g.mr;
-  if (c.level === 6 || c.level === 11 || c.level === 16) c.abilityRanks.R = Math.min(3, c.abilityRanks.R + 1);
+  if (c.level === 6 || c.level === 11 || c.level === 15) c.abilityRanks.R = Math.min(3, c.abilityRanks.R + 1);
   world.emit('level_up', { sourceId: c.id, team: c.team, championId: c.championId, amount: c.level });
 }
 
-const GROWTH = new Map<string, { hp: number; mana: number; ad: number; armor: number; mr: number }>();
+const GROWTH = new Map<string, { hp: number; mana: number; ad: number; ap: number; armor: number; mr: number }>();
 export function registerGrowth(def: ChampionDef): void {
-  GROWTH.set(def.id, { hp: def.stats.hpPerLevel, mana: def.stats.manaPerLevel, ad: def.stats.adPerLevel, armor: def.stats.armorPerLevel, mr: def.stats.mrPerLevel });
+  GROWTH.set(def.id, { hp: def.stats.hpPerLevel, mana: def.stats.manaPerLevel, ad: def.stats.adPerLevel, ap: def.stats.apPerLevel, armor: def.stats.armorPerLevel, mr: def.stats.mrPerLevel });
 }
 
 export function upgradeAbility(world: World, c: ChampionState, slot: 'Q' | 'W' | 'E' | 'R'): boolean {

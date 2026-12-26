@@ -11,14 +11,18 @@ import { fountainOf, getMapConfig, type MapConfig } from './MapConfig';
 import { getChampionCatalog, getChampionDef, loadChampionData, setChampionData } from './ChampionCatalog';
 import {
   addXp, buyUpgrade, createChampion, issueAttack, issueAttackMove, issueMove, registerGrowth, respawnDelay, upgradeAbility,
-  type ShopStat,
+  type ShopStat, lifestealFraction,
+  setChampionMatchTime,
 } from './ChampionController';
 import { castAbility, updateProjectilesAndZones } from './AbilitySystem';
 import { checkVictory, createMinionTurretRuntime, updateNexusVulnerability, isTurretProtected, spawnStructures, updateMinionTurretSystem, type MinionTurretRuntime } from './MinionTurretSystem';
 import {
-  createConvoyMonsterRuntime, onConvoyDestroyed, onMonsterSlain, updateConvoyMonsterSystem, type ConvoyMonsterRuntime,
+  createConvoyMonsterRuntime, spawnLaneGuardians, onConvoyDestroyed, onMonsterSlain, updateConvoyMonsterSystem, type ConvoyMonsterRuntime,
 } from './ConvoyMonsterSystem';
 import { assignLanes, createBrains, updateBots, type BotBrain } from './BotAI';
+import { buyItem, refreshComputedStats, useConsumable, usePotion, type BuyResult, type UseResult } from './ItemSystem';
+import { getShopItems as shopItems, type ShopItem } from '../data/items';
+import type { ComputedChampionStats, InventorySlot } from './types';
 
 export interface MatchEngineConfig {
   mode?: GameMode;
@@ -62,6 +66,7 @@ export interface MatchSnapshot {
   result: 'victory' | 'defeat' | null;
   alerts: GameEvent[];
   nextConvoyIn: number;
+  nextJungleBossIn: number;
 }
 
 const FIXED_DT = 1 / 30;
@@ -115,6 +120,7 @@ export class MatchEngine implements World {
     this.mode = opts.mode;
     this.map = getMapConfig(opts.mode);
     this.time = 0;
+    setChampionMatchTime(0);
     this.winner = null;
     this.accumulator = 0;
     this.nextId = 1;
@@ -168,6 +174,7 @@ export class MatchEngine implements World {
       });
     }
     spawnStructures(this);
+    spawnLaneGuardians(this);
     this.brains = createBrains(this);
     this.started = true;
     this.emit('match_started', { message: `Match started: ${opts.mode}`, data: { mode: opts.mode, lanes } });
@@ -189,11 +196,12 @@ export class MatchEngine implements World {
 
   private step(dt: number): void {
     this.time += dt;
+    setChampionMatchTime(this.time);
     if (!this.disableBots) updateBots(this, this.brains, dt);
     for (const c of this.champions) {
-      // import lazily avoided: direct call
       championUpdate(this, c, dt);
     }
+    updateBushStealth(this, dt);
     updateMinionTurretSystem(this, this.minionRt, dt);
     updateConvoyMonsterSystem(this, this.convoyRt, dt);
     updateProjectilesAndZones(this, dt);
@@ -242,6 +250,43 @@ export class MatchEngine implements World {
   }
 
   /** Recall-free helper: send the player back toward its fountain. */
+  // ---------------------------------------------------------------- item shop
+  private resolveChampion(champId?: string): ChampionState | null {
+    if (!champId) return this.getPlayer();
+    return this.champions.find((c) => c.id === champId) ?? this.champions.find((c) => c.championId === champId && c.isPlayer) ?? null;
+  }
+
+  buyItem(itemId: string, champId?: string): BuyResult {
+    const c = this.resolveChampion(champId);
+    if (!c) return { ok: false, reason: 'no_champion' };
+    return buyItem(this, c, itemId);
+  }
+
+  useConsumable(slotIndex: number, champId?: string): UseResult {
+    const c = this.resolveChampion(champId);
+    if (!c) return { ok: false, reason: 'no_champion' };
+    return useConsumable(this, c, slotIndex);
+  }
+
+  usePotion(kind: 'health' | 'mana', champId?: string): UseResult {
+    const c = this.resolveChampion(champId);
+    if (!c) return { ok: false, reason: 'no_champion' };
+    return usePotion(this, c, kind);
+  }
+
+  getShopItems(): ShopItem[] { return shopItems(); }
+
+  getInventory(champId?: string): InventorySlot[] {
+    const c = this.resolveChampion(champId);
+    return c ? c.inventory.map((s) => ({ ...s })) : [];
+  }
+
+  getComputedStats(champId?: string): ComputedChampionStats | null {
+    const c = this.resolveChampion(champId);
+    if (!c) return null;
+    return { ...refreshComputedStats(c) };
+  }
+
   // ---------------------------------------------------------------- state access
   getState(): MatchSnapshot { return this.getSnapshot(); }
 
@@ -274,6 +319,7 @@ export class MatchEngine implements World {
       result: this.winner ? (this.winner === this.playerTeam ? 'victory' : 'defeat') : null,
       alerts: this.alerts.slice(-12),
       nextConvoyIn: Math.max(0, this.convoyRt.nextConvoyAt - this.time),
+      nextJungleBossIn: Math.max(0, this.convoyRt.nextBehemothAt - this.time),
     };
   }
 
@@ -343,9 +389,17 @@ export class MatchEngine implements World {
     if (kind === 'nexus' && !(t as WorldState['nexuses'][number]).vulnerable) return 0;
 
     if (type !== 'true') {
-      const armor = kind === 'champion' ? (t as ChampionState).armor : kind === 'turret' || kind === 'nexus' ? 40 : kind === 'convoy' ? 30 : 15;
-      const mr = kind === 'champion' ? (t as ChampionState).mr : kind === 'turret' || kind === 'nexus' ? 40 : kind === 'convoy' ? 30 : 15;
-      const resist = type === 'physical' ? armor : mr;
+      let armor = kind === 'champion' ? (t as ChampionState).armor : kind === 'turret' || kind === 'nexus' ? 40 : kind === 'convoy' ? ((t as WorldState['convoys'][number]).armor ?? 50) : 15;
+      let mr = kind === 'champion' ? (t as ChampionState).mr : kind === 'turret' || kind === 'nexus' ? 40 : kind === 'convoy' ? ((t as WorldState['convoys'][number]).mr ?? 50) : 15;
+      if (kind === 'monster') {
+        armor = (t as WorldState['monsters'][number]).armor ?? armor;
+        mr = (t as WorldState['monsters'][number]).mr ?? mr;
+      }
+      let resist = type === 'physical' ? armor : mr;
+      if (sourceChamp) {
+        const pen = type === 'physical' ? (sourceChamp.itemBonuses?.armorPenPct ?? 0) : (sourceChamp.itemBonuses?.magicPenPct ?? 0);
+        if (resist > 0 && pen > 0) resist *= 1 - Math.min(0.6, pen);
+      }
       amount *= 100 / (100 + Math.max(0, resist));
     }
 
@@ -368,13 +422,20 @@ export class MatchEngine implements World {
       m.recentDamagers[sourceChamp.id] = this.time;
       m.lastHitBy = sourceChamp.id;
       // Monsters fight back against champions attacking them (aggro leash 10m design -> generous 14m)
-      if (dist(m.x, m.z, sourceChamp.x, sourceChamp.z) < 14) { m.aggroTimer = 4; m.targetId = sourceChamp.id; }
+      if (dist(m.x, m.z, sourceChamp.x, sourceChamp.z) < 14 && sourceChamp.inBushId == null) { m.aggroTimer = 4; m.targetId = sourceChamp.id; m.returning = false; }
     }
     if (kind === 'minion' && sourceChamp) (t as WorldState['minions'][number]).lastHitBy = sourceChamp.id;
 
     const before = t.hp;
     t.hp = Math.max(0, t.hp - amount);
     const dealt = before - t.hp;
+    if (sourceChamp && dealt > 0 && sourceChamp.alive && sourceChamp.id !== t.id) {
+      const isAuto = tag === 'auto';
+      const omni = sourceChamp.itemBonuses?.omnivampPct ?? 0;
+      const ls = isAuto ? lifestealFraction(sourceChamp) : 0;
+      const frac = omni + ls;
+      if (frac > 0 && tag !== 'burn') this.heal(sourceChamp.id, dealt * frac, sourceChamp.id);
+    }
     if (tag !== 'burn') this.emit('damage', { sourceId: sourceId ?? undefined, targetId, amount: dealt, data: { type, tag, kind } });
 
     if (t.hp <= 0) this.handleDeath(t, sourceId);
@@ -419,13 +480,13 @@ export class MatchEngine implements World {
         const m = t as WorldState['minions'][number];
         if (!m.alive) return;
         m.alive = false;
-        const gold = m.type === 'siege' ? 60 : m.type === 'caster' ? 14 : 21;
+        const gold = m.goldBounty ?? (m.type === 'siege' ? 60 : m.type === 'caster' ? 14 : 21);
         const killerMinionOwner = killerChamp;
         if (killerMinionOwner && killerMinionOwner.team !== m.team) {
           this.grantGold(killerMinionOwner.id, gold + 4);
           killerMinionOwner.cs += 1;
         }
-        const xp = m.type === 'siege' ? 92 : m.type === 'caster' ? 30 : 60;
+        const xp = m.xpBounty ?? (m.type === 'siege' ? 92 : m.type === 'caster' ? 30 : 60);
         for (const c of this.champions) if (c.alive && c.team !== m.team && dist(c.x, c.z, m.x, m.z) < 16) this.grantXp(c.id, xp);
         this.emit('minion_killed', { sourceId: sourceId ?? undefined, targetId: m.id, team: m.team, x: m.x, z: m.z, amount: gold });
         break;
@@ -520,6 +581,7 @@ const BANNER_EVENTS = new Set<GameEventType>([
 
 // Imported at bottom to keep the class body readable.
 import { updateChampion as championUpdate } from './ChampionController';
+import { updateBushStealth } from './BushSystem';
 
 export function createMatchEngine(config?: MatchEngineConfig): MatchEngine {
   return new MatchEngine(config);

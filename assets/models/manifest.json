@@ -438,6 +438,356 @@
       "aliases": [
         "assets/models/props/convoys/supply_truck.glb"
       ]
+    },
+    {
+      "id": "lane_minion",
+      "name": "Lane Minion",
+      "kind": "mob",
+      "path": "assets/models/mobs/lane_minion.glb",
+      "triangles": 7351,
+      "sizeBytes": 540328,
+      "height": 1.2,
+      "length": 0.407,
+      "bboxMin": [
+        -0.2974,
+        0.0,
+        -0.2033
+      ],
+      "bboxMax": [
+        0.2974,
+        1.2,
+        0.2033
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Lane Minion",
+      "forward": "+Z",
+      "notes": "Standard armored lane minion: hooded helm with glowing cyan visor, plate pauldrons, glowing short blade/halberd and buckler shield. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode so weapons stay intact; normalized to minion preset height 1.2 m; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    {
+      "id": "lane_elite",
+      "name": "Lane Elite Siege Brute",
+      "kind": "mob",
+      "path": "assets/models/mobs/lane_elite.glb",
+      "triangles": 7067,
+      "sizeBytes": 559236,
+      "height": 1.7,
+      "length": 1.03,
+      "bboxMin": [
+        -0.4209,
+        0.0,
+        -0.5152
+      ],
+      "bboxMax": [
+        0.4209,
+        1.7,
+        0.5152
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Lane Elite (siege, every 3rd wave)",
+      "forward": "+Z",
+      "notes": "Heavy armored siege brute with horned helm and war axe/hammer; a pole rises behind the shoulder but no distinct cloth banner or shoulder cannon is visible. Generated without pose-mode; normalized to 1.7 m; texture downscaled to 1024 JPEG."
+    },
+    {
+      "id": "forest_stalker",
+      "name": "Forest Stalker",
+      "kind": "mob",
+      "path": "assets/models/mobs/forest_stalker.glb",
+      "triangles": 7241,
+      "sizeBytes": 452864,
+      "height": 1.4,
+      "length": 2.405,
+      "bboxMin": [
+        -0.8368,
+        0.0,
+        -1.2026
+      ],
+      "bboxMax": [
+        0.8368,
+        1.4,
+        1.2026
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Forest Monster (stalker pack)",
+      "forward": "+Z",
+      "notes": "Quadrupedal shadow-timber wolf with jagged dark fur, glowing green eyes, spine ridges, claws and fangs. Generated without pose-mode; normalized to 1.4 m tall (2.4 m long); texture downscaled to 1024 JPEG."
+    },
+    {
+      "id": "forest_golem",
+      "name": "Forest Golem",
+      "kind": "mob",
+      "path": "assets/models/mobs/forest_golem.glb",
+      "triangles": 7362,
+      "sizeBytes": 489864,
+      "height": 2.8,
+      "length": 1.636,
+      "bboxMin": [
+        -1.048,
+        0.0,
+        -0.8179
+      ],
+      "bboxMax": [
+        1.048,
+        2.8,
+        0.8179
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Forest Monster (golem brute)",
+      "forward": "+Z",
+      "notes": "Broad moss-and-stone forest golem with glowing amber/cyan crystals. Generated without pose-mode; normalized to golem preset height 2.8 m; texture downscaled to 1024 JPEG."
+    },
+    {
+      "id": "forest_shaman",
+      "name": "Forest Shaman",
+      "kind": "mob",
+      "path": "assets/models/mobs/forest_shaman.glb",
+      "triangles": 6691,
+      "sizeBytes": 508984,
+      "height": 2.6,
+      "length": 1.248,
+      "bboxMin": [
+        -0.7346,
+        0.0,
+        -0.624
+      ],
+      "bboxMax": [
+        0.7346,
+        2.6,
+        0.624
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Forest Monster (elder shaman)",
+      "forward": "+Z",
+      "notes": "Tall antlered forest elder with skull/bark mask, glowing cyan eyes and a carved runic staff. Generated without pose-mode; normalized to 2.6 m; texture downscaled to 1024 JPEG."
+    },
+    {
+      "id": "convoy_truck_heavy",
+      "name": "Heavy Armored Convoy Truck",
+      "kind": "vehicle",
+      "path": "assets/models/vehicles/convoy_truck_heavy.glb",
+      "triangles": 6601,
+      "sizeBytes": 504448,
+      "height": 2.4828,
+      "length": 6.5,
+      "bboxMin": [
+        -1.1266,
+        0,
+        -3.25
+      ],
+      "bboxMax": [
+        1.1266,
+        2.4828,
+        3.25
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Armored Transport Convoy Truck",
+      "forward": "+Z",
+      "notes": "Six-wheel heavy armored sci-fi fantasy supply hauler with sloped front cab, amber headlights and armored cargo container with orange runic trim. Length aligned to +Z (front = cab). Normalized to 6.5 m long (height 2.48 m). Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    {
+      "id": "convoy_escort_apc",
+      "name": "Convoy Escort APC",
+      "kind": "vehicle",
+      "path": "assets/models/vehicles/convoy_escort_apc.glb",
+      "triangles": 6803,
+      "sizeBytes": 499672,
+      "height": 2.4457,
+      "length": 4.2,
+      "bboxMin": [
+        -1.2486,
+        0,
+        -2.1
+      ],
+      "bboxMax": [
+        1.2486,
+        2.4457,
+        2.1
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Armored Convoy Escort Carrier",
+      "forward": "+Z",
+      "notes": "Compact four-wheel armored escort APC with sloped steel plates, roof cargo rack, sensor beacon and cyan headlights; rear spare wheel. Length aligned to +Z (front = hood). Normalized to 4.2 m long (height 2.45 m). Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    {
+      "id": "stealth_bush",
+      "name": "Stealth Grass",
+      "kind": "environment",
+      "path": "assets/models/environment/stealth_bush.glb",
+      "triangles": 4273,
+      "sizeBytes": 444168,
+      "height": 1.4,
+      "length": 2.2345,
+      "bboxMin": [
+        -1.1052,
+        0,
+        -1.1173
+      ],
+      "bboxMax": [
+        1.1052,
+        1.4,
+        1.1173
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Stealth Grass (hiding / de-aggro)",
+      "forward": "+Z",
+      "notes": "Dense clump of tall pointed individual grass blades and wild tufts fanning outward, emerald green with lime-yellow tips; grassy, not a hedge or shrub blob. Normalized to 1.4 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    {
+      "id": "lane_turret",
+      "name": "Lane Defense Turret",
+      "kind": "environment",
+      "path": "assets/models/environment/lane_turret.glb",
+      "triangles": 6788,
+      "sizeBytes": 516264,
+      "height": 5.5,
+      "length": 3.662,
+      "bboxMin": [
+        -1.9354,
+        0,
+        -1.831
+      ],
+      "bboxMax": [
+        1.9354,
+        5.5,
+        1.831
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Lane Defense Tower",
+      "forward": "+Z",
+      "notes": "Ornate stone-and-bronze turret on a tiered base with a glowing cyan crystal emitter held between two curved prongs. Normalized to 5.5 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    {
+      "id": "base_nexus",
+      "name": "Base Nexus",
+      "kind": "environment",
+      "path": "assets/models/environment/base_nexus.glb",
+      "triangles": 6978,
+      "sizeBytes": 515252,
+      "height": 6,
+      "length": 8.4758,
+      "bboxMin": [
+        -4.2996,
+        0,
+        -4.2379
+      ],
+      "bboxMax": [
+        4.2996,
+        6,
+        4.2379
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Team Base Nexus",
+      "forward": "+Z",
+      "notes": "Faceted glowing cyan crystal spire rising from concentric bronze and carved-stone rings on a stepped octagonal dais. Normalized to 6.0 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    {
+      "id": "spawn_fountain",
+      "name": "Spawn Fountain Shrine",
+      "kind": "environment",
+      "path": "assets/models/environment/spawn_fountain.glb",
+      "triangles": 6959,
+      "sizeBytes": 634760,
+      "height": 3.5,
+      "length": 2.41,
+      "bboxMin": [
+        -1.222,
+        0,
+        -1.205
+      ],
+      "bboxMax": [
+        1.222,
+        3.5,
+        1.205
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Base Spawn / Healing Shrine",
+      "forward": "+Z",
+      "notes": "Ornate carved stone and golden-bronze shrine with columns, a domed bronze canopy and a glowing cyan pool at the center. First generation came out as a flat disc, so it was regenerated once; normalized to 3.5 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    {
+      "id": "jungle_tree",
+      "name": "Jungle Canopy Tree",
+      "kind": "environment",
+      "path": "assets/models/environment/jungle_tree.glb",
+      "triangles": 6316,
+      "sizeBytes": 470884,
+      "height": 6.5,
+      "length": 4.4245,
+      "bboxMin": [
+        -2.2857,
+        0,
+        -2.2123
+      ],
+      "bboxMax": [
+        2.2857,
+        6.5,
+        2.2123
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Jungle Tree",
+      "forward": "+Z",
+      "notes": "Gnarled dark-bark fantasy tree with exposed roots and a layered faceted emerald canopy. Normalized to 6.5 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    {
+      "id": "jungle_ruin_rock",
+      "name": "Jungle Ruin Rock",
+      "kind": "environment",
+      "path": "assets/models/environment/jungle_ruin_rock.glb",
+      "triangles": 7116,
+      "sizeBytes": 443984,
+      "height": 2.8,
+      "length": 2.9714,
+      "bboxMin": [
+        -1.5851,
+        0,
+        -1.4857
+      ],
+      "bboxMax": [
+        1.5851,
+        2.8,
+        1.4857
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Jungle Rock / Monolith",
+      "forward": "+Z",
+      "notes": "Mossy boulder cluster with a dark hollow and faint cyan glow inside. Normalized to 2.8 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    {
+      "id": "highway_pylon",
+      "name": "Highway Waystone Pylon",
+      "kind": "environment",
+      "path": "assets/models/environment/highway_pylon.glb",
+      "triangles": 7290,
+      "sizeBytes": 610392,
+      "height": 2.6,
+      "length": 0.4898,
+      "bboxMin": [
+        -0.2449,
+        0,
+        -0.2449
+      ],
+      "bboxMax": [
+        0.2449,
+        2.6,
+        0.2449
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Convoy Road Lamp / Waystone",
+      "forward": "+Z",
+      "notes": "Dark-iron and carved-stone lamp post with glowing amber lanterns on a stepped base. Normalized to 2.6 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
     }
   ],
   "champions": {
@@ -877,10 +1227,589 @@
       "aliases": [
         "assets/models/props/convoys/supply_truck.glb"
       ]
+    },
+    "lane_minion": {
+      "id": "lane_minion",
+      "name": "Lane Minion",
+      "kind": "mob",
+      "path": "assets/models/mobs/lane_minion.glb",
+      "triangles": 7351,
+      "sizeBytes": 540328,
+      "height": 1.2,
+      "length": 0.407,
+      "bboxMin": [
+        -0.2974,
+        0.0,
+        -0.2033
+      ],
+      "bboxMax": [
+        0.2974,
+        1.2,
+        0.2033
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Lane Minion",
+      "forward": "+Z",
+      "notes": "Standard armored lane minion: hooded helm with glowing cyan visor, plate pauldrons, glowing short blade/halberd and buckler shield. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode so weapons stay intact; normalized to minion preset height 1.2 m; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "lane_elite": {
+      "id": "lane_elite",
+      "name": "Lane Elite Siege Brute",
+      "kind": "mob",
+      "path": "assets/models/mobs/lane_elite.glb",
+      "triangles": 7067,
+      "sizeBytes": 559236,
+      "height": 1.7,
+      "length": 1.03,
+      "bboxMin": [
+        -0.4209,
+        0.0,
+        -0.5152
+      ],
+      "bboxMax": [
+        0.4209,
+        1.7,
+        0.5152
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Lane Elite (siege, every 3rd wave)",
+      "forward": "+Z",
+      "notes": "Heavy armored siege brute with horned helm and war axe/hammer; a pole rises behind the shoulder but no distinct cloth banner or shoulder cannon is visible. Generated without pose-mode; normalized to 1.7 m; texture downscaled to 1024 JPEG."
+    },
+    "forest_stalker": {
+      "id": "forest_stalker",
+      "name": "Forest Stalker",
+      "kind": "mob",
+      "path": "assets/models/mobs/forest_stalker.glb",
+      "triangles": 7241,
+      "sizeBytes": 452864,
+      "height": 1.4,
+      "length": 2.405,
+      "bboxMin": [
+        -0.8368,
+        0.0,
+        -1.2026
+      ],
+      "bboxMax": [
+        0.8368,
+        1.4,
+        1.2026
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Forest Monster (stalker pack)",
+      "forward": "+Z",
+      "notes": "Quadrupedal shadow-timber wolf with jagged dark fur, glowing green eyes, spine ridges, claws and fangs. Generated without pose-mode; normalized to 1.4 m tall (2.4 m long); texture downscaled to 1024 JPEG."
+    },
+    "forest_golem": {
+      "id": "forest_golem",
+      "name": "Forest Golem",
+      "kind": "mob",
+      "path": "assets/models/mobs/forest_golem.glb",
+      "triangles": 7362,
+      "sizeBytes": 489864,
+      "height": 2.8,
+      "length": 1.636,
+      "bboxMin": [
+        -1.048,
+        0.0,
+        -0.8179
+      ],
+      "bboxMax": [
+        1.048,
+        2.8,
+        0.8179
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Forest Monster (golem brute)",
+      "forward": "+Z",
+      "notes": "Broad moss-and-stone forest golem with glowing amber/cyan crystals. Generated without pose-mode; normalized to golem preset height 2.8 m; texture downscaled to 1024 JPEG."
+    },
+    "forest_shaman": {
+      "id": "forest_shaman",
+      "name": "Forest Shaman",
+      "kind": "mob",
+      "path": "assets/models/mobs/forest_shaman.glb",
+      "triangles": 6691,
+      "sizeBytes": 508984,
+      "height": 2.6,
+      "length": 1.248,
+      "bboxMin": [
+        -0.7346,
+        0.0,
+        -0.624
+      ],
+      "bboxMax": [
+        0.7346,
+        2.6,
+        0.624
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Forest Monster (elder shaman)",
+      "forward": "+Z",
+      "notes": "Tall antlered forest elder with skull/bark mask, glowing cyan eyes and a carved runic staff. Generated without pose-mode; normalized to 2.6 m; texture downscaled to 1024 JPEG."
+    },
+    "convoy_truck_heavy": {
+      "id": "convoy_truck_heavy",
+      "name": "Heavy Armored Convoy Truck",
+      "kind": "vehicle",
+      "path": "assets/models/vehicles/convoy_truck_heavy.glb",
+      "triangles": 6601,
+      "sizeBytes": 504448,
+      "height": 2.4828,
+      "length": 6.5,
+      "bboxMin": [
+        -1.1266,
+        0,
+        -3.25
+      ],
+      "bboxMax": [
+        1.1266,
+        2.4828,
+        3.25
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Armored Transport Convoy Truck",
+      "forward": "+Z",
+      "notes": "Six-wheel heavy armored sci-fi fantasy supply hauler with sloped front cab, amber headlights and armored cargo container with orange runic trim. Length aligned to +Z (front = cab). Normalized to 6.5 m long (height 2.48 m). Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "convoy_escort_apc": {
+      "id": "convoy_escort_apc",
+      "name": "Convoy Escort APC",
+      "kind": "vehicle",
+      "path": "assets/models/vehicles/convoy_escort_apc.glb",
+      "triangles": 6803,
+      "sizeBytes": 499672,
+      "height": 2.4457,
+      "length": 4.2,
+      "bboxMin": [
+        -1.2486,
+        0,
+        -2.1
+      ],
+      "bboxMax": [
+        1.2486,
+        2.4457,
+        2.1
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Armored Convoy Escort Carrier",
+      "forward": "+Z",
+      "notes": "Compact four-wheel armored escort APC with sloped steel plates, roof cargo rack, sensor beacon and cyan headlights; rear spare wheel. Length aligned to +Z (front = hood). Normalized to 4.2 m long (height 2.45 m). Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "stealth_bush": {
+      "id": "stealth_bush",
+      "name": "Stealth Grass",
+      "kind": "environment",
+      "path": "assets/models/environment/stealth_bush.glb",
+      "triangles": 4273,
+      "sizeBytes": 444168,
+      "height": 1.4,
+      "length": 2.2345,
+      "bboxMin": [
+        -1.1052,
+        0,
+        -1.1173
+      ],
+      "bboxMax": [
+        1.1052,
+        1.4,
+        1.1173
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Stealth Grass (hiding / de-aggro)",
+      "forward": "+Z",
+      "notes": "Dense clump of tall pointed individual grass blades and wild tufts fanning outward, emerald green with lime-yellow tips; grassy, not a hedge or shrub blob. Normalized to 1.4 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "lane_turret": {
+      "id": "lane_turret",
+      "name": "Lane Defense Turret",
+      "kind": "environment",
+      "path": "assets/models/environment/lane_turret.glb",
+      "triangles": 6788,
+      "sizeBytes": 516264,
+      "height": 5.5,
+      "length": 3.662,
+      "bboxMin": [
+        -1.9354,
+        0,
+        -1.831
+      ],
+      "bboxMax": [
+        1.9354,
+        5.5,
+        1.831
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Lane Defense Tower",
+      "forward": "+Z",
+      "notes": "Ornate stone-and-bronze turret on a tiered base with a glowing cyan crystal emitter held between two curved prongs. Normalized to 5.5 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "base_nexus": {
+      "id": "base_nexus",
+      "name": "Base Nexus",
+      "kind": "environment",
+      "path": "assets/models/environment/base_nexus.glb",
+      "triangles": 6978,
+      "sizeBytes": 515252,
+      "height": 6,
+      "length": 8.4758,
+      "bboxMin": [
+        -4.2996,
+        0,
+        -4.2379
+      ],
+      "bboxMax": [
+        4.2996,
+        6,
+        4.2379
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Team Base Nexus",
+      "forward": "+Z",
+      "notes": "Faceted glowing cyan crystal spire rising from concentric bronze and carved-stone rings on a stepped octagonal dais. Normalized to 6.0 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "spawn_fountain": {
+      "id": "spawn_fountain",
+      "name": "Spawn Fountain Shrine",
+      "kind": "environment",
+      "path": "assets/models/environment/spawn_fountain.glb",
+      "triangles": 6959,
+      "sizeBytes": 634760,
+      "height": 3.5,
+      "length": 2.41,
+      "bboxMin": [
+        -1.222,
+        0,
+        -1.205
+      ],
+      "bboxMax": [
+        1.222,
+        3.5,
+        1.205
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Base Spawn / Healing Shrine",
+      "forward": "+Z",
+      "notes": "Ornate carved stone and golden-bronze shrine with columns, a domed bronze canopy and a glowing cyan pool at the center. First generation came out as a flat disc, so it was regenerated once; normalized to 3.5 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "jungle_tree": {
+      "id": "jungle_tree",
+      "name": "Jungle Canopy Tree",
+      "kind": "environment",
+      "path": "assets/models/environment/jungle_tree.glb",
+      "triangles": 6316,
+      "sizeBytes": 470884,
+      "height": 6.5,
+      "length": 4.4245,
+      "bboxMin": [
+        -2.2857,
+        0,
+        -2.2123
+      ],
+      "bboxMax": [
+        2.2857,
+        6.5,
+        2.2123
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Jungle Tree",
+      "forward": "+Z",
+      "notes": "Gnarled dark-bark fantasy tree with exposed roots and a layered faceted emerald canopy. Normalized to 6.5 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "jungle_ruin_rock": {
+      "id": "jungle_ruin_rock",
+      "name": "Jungle Ruin Rock",
+      "kind": "environment",
+      "path": "assets/models/environment/jungle_ruin_rock.glb",
+      "triangles": 7116,
+      "sizeBytes": 443984,
+      "height": 2.8,
+      "length": 2.9714,
+      "bboxMin": [
+        -1.5851,
+        0,
+        -1.4857
+      ],
+      "bboxMax": [
+        1.5851,
+        2.8,
+        1.4857
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Jungle Rock / Monolith",
+      "forward": "+Z",
+      "notes": "Mossy boulder cluster with a dark hollow and faint cyan glow inside. Normalized to 2.8 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "highway_pylon": {
+      "id": "highway_pylon",
+      "name": "Highway Waystone Pylon",
+      "kind": "environment",
+      "path": "assets/models/environment/highway_pylon.glb",
+      "triangles": 7290,
+      "sizeBytes": 610392,
+      "height": 2.6,
+      "length": 0.4898,
+      "bboxMin": [
+        -0.2449,
+        0,
+        -0.2449
+      ],
+      "bboxMax": [
+        0.2449,
+        2.6,
+        0.2449
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Convoy Road Lamp / Waystone",
+      "forward": "+Z",
+      "notes": "Dark-iron and carved-stone lamp post with glowing amber lanterns on a stepped base. Normalized to 2.6 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
     }
   },
   "summary": {
-    "ready": 17,
-    "total": 17
+    "ready": 31,
+    "total": 31
+  },
+  "vehicles": {
+    "convoy_truck_heavy": {
+      "id": "convoy_truck_heavy",
+      "name": "Heavy Armored Convoy Truck",
+      "kind": "vehicle",
+      "path": "assets/models/vehicles/convoy_truck_heavy.glb",
+      "triangles": 6601,
+      "sizeBytes": 504448,
+      "height": 2.4828,
+      "length": 6.5,
+      "bboxMin": [
+        -1.1266,
+        0,
+        -3.25
+      ],
+      "bboxMax": [
+        1.1266,
+        2.4828,
+        3.25
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Armored Transport Convoy Truck",
+      "forward": "+Z",
+      "notes": "Six-wheel heavy armored sci-fi fantasy supply hauler with sloped front cab, amber headlights and armored cargo container with orange runic trim. Length aligned to +Z (front = cab). Normalized to 6.5 m long (height 2.48 m). Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "convoy_escort_apc": {
+      "id": "convoy_escort_apc",
+      "name": "Convoy Escort APC",
+      "kind": "vehicle",
+      "path": "assets/models/vehicles/convoy_escort_apc.glb",
+      "triangles": 6803,
+      "sizeBytes": 499672,
+      "height": 2.4457,
+      "length": 4.2,
+      "bboxMin": [
+        -1.2486,
+        0,
+        -2.1
+      ],
+      "bboxMax": [
+        1.2486,
+        2.4457,
+        2.1
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Armored Convoy Escort Carrier",
+      "forward": "+Z",
+      "notes": "Compact four-wheel armored escort APC with sloped steel plates, roof cargo rack, sensor beacon and cyan headlights; rear spare wheel. Length aligned to +Z (front = hood). Normalized to 4.2 m long (height 2.45 m). Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    }
+  },
+  "environment": {
+    "stealth_bush": {
+      "id": "stealth_bush",
+      "name": "Stealth Grass",
+      "kind": "environment",
+      "path": "assets/models/environment/stealth_bush.glb",
+      "triangles": 4273,
+      "sizeBytes": 444168,
+      "height": 1.4,
+      "length": 2.2345,
+      "bboxMin": [
+        -1.1052,
+        0,
+        -1.1173
+      ],
+      "bboxMax": [
+        1.1052,
+        1.4,
+        1.1173
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Stealth Grass (hiding / de-aggro)",
+      "forward": "+Z",
+      "notes": "Dense clump of tall pointed individual grass blades and wild tufts fanning outward, emerald green with lime-yellow tips; grassy, not a hedge or shrub blob. Normalized to 1.4 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "lane_turret": {
+      "id": "lane_turret",
+      "name": "Lane Defense Turret",
+      "kind": "environment",
+      "path": "assets/models/environment/lane_turret.glb",
+      "triangles": 6788,
+      "sizeBytes": 516264,
+      "height": 5.5,
+      "length": 3.662,
+      "bboxMin": [
+        -1.9354,
+        0,
+        -1.831
+      ],
+      "bboxMax": [
+        1.9354,
+        5.5,
+        1.831
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Lane Defense Tower",
+      "forward": "+Z",
+      "notes": "Ornate stone-and-bronze turret on a tiered base with a glowing cyan crystal emitter held between two curved prongs. Normalized to 5.5 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "base_nexus": {
+      "id": "base_nexus",
+      "name": "Base Nexus",
+      "kind": "environment",
+      "path": "assets/models/environment/base_nexus.glb",
+      "triangles": 6978,
+      "sizeBytes": 515252,
+      "height": 6,
+      "length": 8.4758,
+      "bboxMin": [
+        -4.2996,
+        0,
+        -4.2379
+      ],
+      "bboxMax": [
+        4.2996,
+        6,
+        4.2379
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Team Base Nexus",
+      "forward": "+Z",
+      "notes": "Faceted glowing cyan crystal spire rising from concentric bronze and carved-stone rings on a stepped octagonal dais. Normalized to 6.0 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "spawn_fountain": {
+      "id": "spawn_fountain",
+      "name": "Spawn Fountain Shrine",
+      "kind": "environment",
+      "path": "assets/models/environment/spawn_fountain.glb",
+      "triangles": 6959,
+      "sizeBytes": 634760,
+      "height": 3.5,
+      "length": 2.41,
+      "bboxMin": [
+        -1.222,
+        0,
+        -1.205
+      ],
+      "bboxMax": [
+        1.222,
+        3.5,
+        1.205
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Base Spawn / Healing Shrine",
+      "forward": "+Z",
+      "notes": "Ornate carved stone and golden-bronze shrine with columns, a domed bronze canopy and a glowing cyan pool at the center. First generation came out as a flat disc, so it was regenerated once; normalized to 3.5 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "jungle_tree": {
+      "id": "jungle_tree",
+      "name": "Jungle Canopy Tree",
+      "kind": "environment",
+      "path": "assets/models/environment/jungle_tree.glb",
+      "triangles": 6316,
+      "sizeBytes": 470884,
+      "height": 6.5,
+      "length": 4.4245,
+      "bboxMin": [
+        -2.2857,
+        0,
+        -2.2123
+      ],
+      "bboxMax": [
+        2.2857,
+        6.5,
+        2.2123
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Jungle Tree",
+      "forward": "+Z",
+      "notes": "Gnarled dark-bark fantasy tree with exposed roots and a layered faceted emerald canopy. Normalized to 6.5 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "jungle_ruin_rock": {
+      "id": "jungle_ruin_rock",
+      "name": "Jungle Ruin Rock",
+      "kind": "environment",
+      "path": "assets/models/environment/jungle_ruin_rock.glb",
+      "triangles": 7116,
+      "sizeBytes": 443984,
+      "height": 2.8,
+      "length": 2.9714,
+      "bboxMin": [
+        -1.5851,
+        0,
+        -1.4857
+      ],
+      "bboxMax": [
+        1.5851,
+        2.8,
+        1.4857
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Jungle Rock / Monolith",
+      "forward": "+Z",
+      "notes": "Mossy boulder cluster with a dark hollow and faint cyan glow inside. Normalized to 2.8 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    },
+    "highway_pylon": {
+      "id": "highway_pylon",
+      "name": "Highway Waystone Pylon",
+      "kind": "environment",
+      "path": "assets/models/environment/highway_pylon.glb",
+      "triangles": 7290,
+      "sizeBytes": 610392,
+      "height": 2.6,
+      "length": 0.4898,
+      "bboxMin": [
+        -0.2449,
+        0,
+        -0.2449
+      ],
+      "bboxMax": [
+        0.2449,
+        2.6,
+        0.2449
+      ],
+      "valid": true,
+      "status": "ready",
+      "role": "Convoy Road Lamp / Waystone",
+      "forward": "+Z",
+      "notes": "Dark-iron and carved-stone lamp post with glowing amber lanterns on a stepped base. Normalized to 2.6 m tall. Generated with Meshy text-to-3d (meshy-t2.5, ~7k faces, meshy-7 2K texture) without pose-mode; pivot grounded to bottom-center Y=0; texture downscaled to 1024 JPEG to match existing assets."
+    }
   }
 }

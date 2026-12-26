@@ -265,6 +265,11 @@ export class MobaCamera {
     });
 
     on(this.dom, 'pointermove', (e: PointerEvent) => {
+      // Touch fingers never drive desktop edge-pan.
+      if (e.pointerType === 'touch') {
+        this.pointerInside = false;
+        return;
+      }
       const rect = this.dom.getBoundingClientRect();
       this.pointerX = e.clientX - rect.left;
       this.pointerY = e.clientY - rect.top;

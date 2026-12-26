@@ -121,11 +121,11 @@ function findObjective(world: World, c: ChampionState): { id: string; x: number;
   for (const cv of world.convoys) {
     if (!cv.alive || cv.team !== c.team) continue;
     const threatened = world.monsters.some((m) => m.alive && dist(m.x, m.z, cv.x, cv.z) < 22) ||
-      world.champions.some((e) => e.alive && e.team !== c.team && dist(e.x, e.z, cv.x, cv.z) < 14);
+      world.champions.some((e) => e.alive && e.team !== c.team && e.visibleToEnemy !== false && dist(e.x, e.z, cv.x, cv.z) < 14);
     if (threatened && dist(c.x, c.z, cv.x, cv.z) < 45) {
       const m = world.monsters.filter((mm) => mm.alive && dist(mm.x, mm.z, cv.x, cv.z) < 22).sort((a, b) => dist(c.x, c.z, a.x, a.z) - dist(c.x, c.z, b.x, b.z))[0];
       if (m) return { id: m.id, x: m.x, z: m.z };
-      const e = world.champions.find((en) => en.alive && en.team !== c.team && dist(en.x, en.z, cv.x, cv.z) < 14);
+      const e = world.champions.find((en) => en.alive && en.team !== c.team && en.visibleToEnemy !== false && dist(en.x, en.z, cv.x, cv.z) < 14);
       if (e) return { id: e.id, x: e.x, z: e.z };
     }
   }
@@ -177,7 +177,7 @@ export function updateBots(world: World, brains: BotBrain[], dt: number): void {
     b.mode = 'lane';
 
     // Lane behaviour
-    const enemies = world.champions.filter((e) => e.alive && e.team !== c.team && !hasEffect(e, 'stealth'));
+    const enemies = world.champions.filter((e) => e.alive && e.team !== c.team && !hasEffect(e, 'stealth') && e.visibleToEnemy !== false);
     const nearEnemy = enemies.filter((e) => dist(e.x, e.z, c.x, c.z) < Math.max(9, c.attackRange + 3)).sort((p, q) => dist(p.x, p.z, c.x, c.z) - dist(q.x, q.z, c.x, c.z))[0] ?? null;
 
     // Turret safety: don't stand under enemy turret without friendly minions

@@ -84,7 +84,8 @@ export class AudioManager {
   private duck: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
 
-  private baseUrl = '/assets/audio/';
+  // Relative to the Vite base so audio resolves both at the site root and under a subpath (e.g. GitHub Pages /ConvoyRift/).
+  private baseUrl = new URL(import.meta.env.BASE_URL + 'assets/audio/', document.baseURI).href;
   private buffers = new Map<SoundId, AudioBuffer>();
   private raw = new Map<SoundId, { data: ArrayBuffer; format: 'ogg' | 'wav' }>();
   private loading: Promise<void> | null = null;

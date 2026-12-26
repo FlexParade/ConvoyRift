@@ -3,7 +3,7 @@ import { isTyping } from './camera';
 
 export type Team = 'blue' | 'red' | 'neutral';
 export type AbilitySlot = 'Q' | 'W' | 'E' | 'R' | 'D' | 'F';
-export type ItemSlot = 1 | 2 | 3 | 4 | 5 | 6;
+export type ItemSlot = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export interface RegisteredTarget {
   id: string;
@@ -288,7 +288,7 @@ export class MobaInput {
       this.armedSlot = null;
       return;
     }
-    const digit = /^Digit([1-6])$/.exec(code) ?? /^Numpad([1-6])$/.exec(code);
+    const digit = /^Digit([1-8])$/.exec(code) ?? /^Numpad([1-8])$/.exec(code);
     if (digit) {
       this.handlers.onItem?.(Number(digit[1]) as ItemSlot);
     }

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { tuneMaterialForColor } from './renderer';
 
 export type ModelTeam = 'blue' | 'red' | 'neutral';
 export type FallbackKind = 'champion' | 'minion' | 'turret' | 'nexus' | 'jungle' | 'prop';
@@ -75,7 +76,22 @@ function getModelManifest(): Promise<ModelManifest> {
       try {
         const base = new URL(import.meta.env.BASE_URL, document.baseURI);
         const manifestUrl = new URL('assets/models/manifest.json', base);
-        const res = await fetch(manifestUrl, { cache: 'no-store' });
+        // Retry transient network failures so one dropped request cannot pin the whole
+        // session to procedural fallbacks (a failed manifest is otherwise cached forever).
+        let res: Response | null = null;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          try {
+            res = await fetch(manifestUrl, { cache: 'no-store' });
+            if (res.ok || res.status === 404) break;
+          } catch {
+            res = null;
+          }
+          await new Promise((r) => setTimeout(r, 150 * (attempt + 1)));
+        }
+        if (!res) {
+          manifestPromise = null; // allow a later load() to retry
+          return manifest;
+        }
         if (!res.ok) return manifest;
         const data = await res.json() as {
           models?: unknown;
@@ -283,6 +299,11 @@ export class MobaModelLoader {
         m.castShadow = options.castShadow ?? true;
         m.receiveShadow = options.receiveShadow ?? true;
         if ((m as THREE.SkinnedMesh).isSkinnedMesh) m.frustumCulled = false;
+        // Preserve the Meshy albedo texture (sRGB) + max anisotropy; keep PBR from going grey.
+        if (m.material) {
+          if (Array.isArray(m.material)) m.material.forEach(tuneMaterialForColor);
+          else tuneMaterialForColor(m.material);
+        }
       }
     });
   }

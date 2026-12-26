@@ -7,6 +7,10 @@ import type { AbilityKey, ChampionDefinition, GameMode } from './ChampionSelect'
 import { Minimap } from './Minimap';
 import type { MinimapState, MinimapUnit } from './Minimap';
 import type { GameEvent } from '../game/types';
+import {
+  ShopModal, buildShopView, resolveItemCatalog, INVENTORY_SIZE,
+  type ShopItemDef, type ShopViewModel
+} from './ShopModal';
 
 export type HudAction = AbilityKey | 'recall' | 'attack' | 'passive';
 export type BannerType =
@@ -102,6 +106,13 @@ export interface HudState extends Omit<MinimapState, 'player' | 'champions'> {
   recall?: HudAbility & { progress?: number; channeling?: boolean };
   attack?: HudAbility;
   passive?: HudAbility;
+  /** Gameplay item catalog (array or id-keyed record). */
+  itemCatalog?: unknown;
+  /** Explicit shop view-model from the integration layer (inventory, ramp stacks, stealth). */
+  shop?: ShopViewModel;
+  /** Local player hidden in a bush (fallback when shop view-model absent). */
+  stealthed?: boolean;
+  shopAvailable?: boolean;
 }
 
 export interface EndStats {
@@ -132,6 +143,15 @@ export interface HudOptions {
   onPing?: (worldX: number, worldZ: number) => void;
   onRestart?: () => void;
   onExit?: () => void;
+  /** Shop purchase request (item id from the item catalog). */
+  onBuyItem?: (itemId: string) => void;
+  /** Dedicated potion slot activation: 0 = Health Potion (7), 1 = Mana Potion (8). */
+  onUsePotionSlot?: (slotIndex: number) => void;
+  /** Item slot activation. slotIndex is 0-based (hotkeys 1-6). */
+  onUseItemSlot?: (slotIndex: number) => void;
+  onShopToggle?: (open: boolean) => void;
+  /** Optional explicit item catalog; otherwise resolved from HudState.itemCatalog or the fallback catalog. */
+  itemCatalog?: readonly unknown[];
 }
 
 interface SlotView {
@@ -185,6 +205,13 @@ export class HudManager {
   private lastChampionId = '';
   private convoyRows: HTMLElement[] = [];
   private mapState: MinimapState = {};
+  private shop: ShopModal | null = null;
+  private itemSlots: HTMLElement[] = [];
+  private potionSlotEls: HTMLElement[] = [];
+  private catalogItems: ShopItemDef[] = resolveItemCatalog().items;
+  private catalogSourceInput: unknown = undefined;
+  private shopView: ShopViewModel | null = null;
+  private geometricStealth = false;
 
   constructor(container?: HTMLElement | string | null, options?: HudOptions);
   constructor(options: HudOptions);
@@ -224,6 +251,14 @@ export class HudManager {
       });
     }
     this.convoyRows = Array.from(this.element.querySelectorAll<HTMLElement>('[data-convoy]'));
+    this.itemSlots = Array.from(this.element.querySelectorAll<HTMLElement>('[data-item-slot]'));
+    this.potionSlotEls = Array.from(this.element.querySelectorAll<HTMLElement>('[data-potion-slot]'));
+    if (options.itemCatalog?.length) this.catalogItems = resolveItemCatalog(options.itemCatalog).items;
+    this.shop = new ShopModal(this.element, {
+      onBuyItem: (id) => this.options.onBuyItem?.(id),
+      onUseItemSlot: (i) => this.useItemSlot(i),
+      onUsePotionSlot: (i) => { if (!this.ended) { this.pressPotionSlot(i); this.options.onUsePotionSlot?.(i); } },
+    });
     this.element.addEventListener('click', this.onClick);
     this.element.addEventListener('contextmenu', this.stopContext);
     this.renderChampion();
@@ -250,6 +285,7 @@ export class HudManager {
     this.minimap.resize();
   }
   hide(): void {
+    this.closeShop();
     this.element.hidden = true;
     this.setScoreboard(false);
   }
@@ -264,6 +300,8 @@ export class HudManager {
     this.element.removeEventListener('click', this.onClick);
     this.element.removeEventListener('contextmenu', this.stopContext);
     this.minimap.destroy();
+    this.shop?.destroy();
+    this.shop = null;
     this.element.remove();
     this.mounted = false;
     this.destroyed = true;
@@ -278,6 +316,7 @@ export class HudManager {
 
   reset(): void {
     this.ended = false;
+    this.closeShop();
     this.ref('end').hidden = true;
     this.ref('play').hidden = false;
     this.clearBanners();
@@ -385,7 +424,7 @@ export class HudManager {
         if (pip.hidden !== (j >= maxRank)) pip.hidden = j >= maxRank;
       }
       const upgrade = !dead && !!this.options.onUpgradeAbility && (a?.canUpgrade ?? ((p.skillPoints ?? 0) > 0 && rank < maxRank &&
-        (key !== 'R' || level >= 6 + rank * 5)));
+        (key !== 'R' || level >= (rank >= 2 ? 15 : 6 + rank * 5))));
       if (slot.upgrade.hidden === upgrade) slot.upgrade.hidden = !upgrade;
       const signature = (a?.name ?? def.name) + '|' + (a?.description ?? def.description) + '|' + cost + '|' + total + '|' + rank;
       if (signature !== slot.tooltipSignature) {
@@ -435,7 +474,120 @@ export class HudManager {
     this.minimap.update(m);
 
     this.updateConvoys(m, state);
+    this.updateShopUi(p, state);
     if (this.scoreboardOpen) this.renderScoreboard();
+  }
+
+  get isShopOpen(): boolean { return !!this.shop?.isOpen; }
+
+  /** Supplies the geometric bush-stealth result computed by the 3D stealth system. */
+  setGeometricStealth(value: boolean): void { this.geometricStealth = value; }
+
+  setItemCatalog(catalog: unknown): void {
+    this.catalogSourceInput = catalog;
+    this.catalogItems = resolveItemCatalog(catalog).items;
+  }
+
+  toggleShop(force?: boolean): void {
+    if (!this.shop || this.destroyed) return;
+    const open = force ?? !this.shop.isOpen;
+    if (open && (this.ended || this.element.hidden || this.state.shopAvailable === false)) return;
+    if (open === this.shop.isOpen) return;
+    if (open) { this.shop.open(); this.refreshShop(); } else this.shop.close();
+    this.toggle(this.ref('shop-button'), 'is-open', this.shop.isOpen);
+    this.options.onShopToggle?.(this.shop.isOpen);
+  }
+  closeShop(): void { if (this.shop?.isOpen) this.toggleShop(false); }
+
+  /** Controller navigation inside the open shop. */
+  shopNavigate(dx: number, dy: number): void { if (this.shop?.isOpen) this.shop.navigate(dx, dy); }
+  /** Controller buy of the highlighted shop item. */
+  shopBuyHighlighted(): string | null { return this.shop?.isOpen ? this.shop.buyHighlighted() : null; }
+
+  private useItemSlot(index: number): void {
+    if (this.ended || index < 0 || index >= INVENTORY_SIZE) return;
+    this.pressItemSlot(index);
+    this.options.onUseItemSlot?.(index);
+  }
+
+  pressPotionSlot(index: number): void {
+    const el = this.potionSlotEls[index];
+    if (!el) return;
+    el.classList.remove('is-pressed');
+    void el.offsetWidth;
+    el.classList.add('is-pressed');
+    window.setTimeout(() => el.classList.remove('is-pressed'), 180);
+  }
+
+  pressItemSlot(index: number): void {
+    const el = this.itemSlots[index];
+    if (!el) return;
+    const old = this.pressTimers.get(el);
+    if (old !== undefined) window.clearTimeout(old);
+    el.classList.remove('is-pressed');
+    void el.offsetWidth;
+    el.classList.add('is-pressed');
+    this.pressTimers.set(el, window.setTimeout(() => {
+      el.classList.remove('is-pressed');
+      this.pressTimers.delete(el);
+    }, 180));
+  }
+
+  private refreshShop(): void {
+    if (this.shopView) this.shop?.update(this.shopView);
+  }
+
+  private updateShopUi(p: HudPlayer, state: HudState): void {
+    if (state.itemCatalog !== undefined && state.itemCatalog !== this.catalogSourceInput) this.setItemCatalog(state.itemCatalog);
+    const vm = state.shop ?? buildShopView(p === EMPTY_PLAYER ? null : p, this.catalogItems, this.geometricStealth);
+    if (state.stealthed !== undefined && !state.shop) vm.stealthed = state.stealthed;
+    this.shopView = vm;
+    this.refreshShop();
+
+    for (let i = 0; i < this.itemSlots.length; i++) {
+      const el = this.itemSlots[i];
+      const slot = vm.slots[i];
+      const item = slot?.itemId ? vm.items.find(it => it.id === slot.itemId) ?? this.catalogItems.find(it => it.id === slot.itemId) : undefined;
+      const sig = item ? item.id + '|' + slot!.count + '|' + (slot!.cooldown ?? 0) + '|' + (slot!.active ? 1 : 0) : '';
+      if (this.changed(el, 'sig', sig)) {
+        const icon = el.querySelector<HTMLElement>('.cr-item-icon')!;
+        const count = el.querySelector<HTMLElement>('.cr-item-count')!;
+        icon.textContent = item ? item.icon : '';
+        count.textContent = item && item.consumable ? String(slot!.count) : '';
+        el.style.setProperty('--item', item?.color ?? '#c8aa6e');
+        el.title = item ? item.name + (item.consumable ? ' ×' + slot!.count : '') + ' — ' + (item.passive ?? item.description) : 'Empty slot (' + (i + 1) + ')';
+      }
+      this.toggle(el, 'filled', !!item);
+      this.toggle(el, 'is-consumable', !!item?.consumable);
+      this.toggle(el, 'is-active', !!slot?.active);
+      this.toggle(el, 'is-cooling', (slot?.cooldown ?? 0) > 0);
+    }
+
+    const pots = Array.isArray((p as unknown as { potionSlots?: unknown[] }).potionSlots) ? (p as unknown as { potionSlots: { itemId?: string; quantity?: number }[] }).potionSlots : [];
+    const active = Array.isArray((p as unknown as { activePotionEffects?: { itemId?: string }[] }).activePotionEffects) ? (p as unknown as { activePotionEffects: { itemId?: string }[] }).activePotionEffects : [];
+    for (let i = 0; i < this.potionSlotEls.length; i++) {
+      const el = this.potionSlotEls[i];
+      const ps = pots[i];
+      const qty = ps?.quantity ?? 0;
+      const count = el.querySelector<HTMLElement>('.cr-item-count');
+      if (count) count.textContent = qty > 0 ? String(qty) : '';
+      this.toggle(el, 'filled', qty > 0);
+      this.toggle(el, 'is-active', !!ps?.itemId && active.some(a => a.itemId === ps.itemId));
+      el.title = (i === 0 ? 'Health Potion' : 'Mana Potion') + ' x' + qty + ' (' + (i + 7) + ')';
+    }
+
+    const ramp = this.ref('ramp');
+    const showRamp = vm.ramp.stacks > 0;
+    if (ramp.hidden === showRamp) ramp.hidden = !showRamp;
+    if (showRamp) {
+      this.text('ramp-count', 'x' + vm.ramp.stacks);
+      this.style(this.ref('ramp-fill'), 'width', (Math.max(0, Math.min(1, vm.ramp.remaining / Math.max(0.001, vm.ramp.duration))) * 100).toFixed(1) + '%');
+      this.prop(ramp, '--stacks', String(vm.ramp.stacks));
+    }
+
+    const stealth = this.ref('stealth');
+    if (stealth.hidden === vm.stealthed) stealth.hidden = !vm.stealthed;
+    this.toggle(this.element, 'cr-stealthed', vm.stealthed);
   }
 
   showBanner(type: BannerType, title: string, subtitle = ''): void {
@@ -491,6 +643,7 @@ export class HudManager {
   showEndScreen(victory: boolean, stats: EndStats = {}): void {
     if (this.destroyed) return;
     this.ended = true;
+    this.closeShop();
     this.setScoreboard(false);
     this.clearBanners();
     const p = this.state.player ?? EMPTY_PLAYER;
@@ -549,8 +702,17 @@ export class HudManager {
       '<div class="cr-bar cr-hp"><div class="cr-bar-fill" data-ref="hp-fill"></div><div class="cr-shield" data-ref="shield"></div><span data-ref="hp-text"></span></div>' +
       '<div class="cr-bar cr-mana"><div class="cr-bar-fill" data-ref="mana-fill"></div><span data-ref="mana-text"></span></div>' +
       '<div class="cr-bar cr-xp" title="Experience"><div class="cr-bar-fill" data-ref="xp-fill"></div><span data-ref="xp-text"></span></div>' +
+      '<div class="cr-itembar" data-ref="itembar" aria-label="Items and potions">' +
+      Array.from({ length: INVENTORY_SIZE }, (_, i) => '<button type="button" class="cr-item-slot" data-item-slot="' + i + '" aria-label="Item slot ' + (i + 1) + '"><span class="cr-item-icon"></span><b class="cr-item-count"></b><kbd>' + (i + 1) + '</kbd></button>').join('') +
+      '<span class="cr-item-sep" aria-hidden="true"></span>' +
+      '<button type="button" class="cr-item-slot cr-potion-slot cr-potion-hp" data-potion-slot="0" aria-label="Health Potion (7)"><span class="cr-item-icon">&#9829;</span><b class="cr-item-count"></b><kbd>7</kbd></button>' +
+      '<button type="button" class="cr-item-slot cr-potion-slot cr-potion-mp" data-potion-slot="1" aria-label="Mana Potion (8)"><span class="cr-item-icon">&#10022;</span><b class="cr-item-count"></b><kbd>8</kbd></button>' +
+      '</div>' +
+      '<div class="cr-ramp" data-ref="ramp" hidden title="Ramp-Up Attack Speed stacks"><span class="cr-ramp-icon">⚡</span><b data-ref="ramp-count">x0</b><small>RAMP</small><i><em data-ref="ramp-fill"></em></i></div>' +
       '</div></div></div></section>' +
-      '<section class="cr-player-stats"><div class="cr-gold"><span class="cr-coin">◆</span><b data-ref="gold">0</b><small>GOLD</small></div>' +
+      '<div class="cr-stealth" data-ref="stealth" hidden><span>◉</span> STEALTHED <small>hidden in bush</small></div>' +
+      '<section class="cr-player-stats"><div class="cr-gold"><span class="cr-coin">◆</span><b data-ref="gold">0</b><small>GOLD</small>' +
+      '<button type="button" class="cr-shop-button" data-ref="shop-button" data-action="shop" title="Item Shop (P)">SHOP <kbd>P</kbd></button></div>' +
       '<div class="cr-stat-line"><span>K / D / A</span><b data-ref="kda">0 / 0 / 0</b></div><div class="cr-stat-line"><span>CS</span><b data-ref="cs">0</b></div></section>' +
       '<div class="cr-minimap-wrap" data-ref="minimap"></div></div><div class="cr-end" data-ref="end" hidden></div>';
   }
@@ -654,6 +816,10 @@ export class HudManager {
   }
 
   private onClick = (e: MouseEvent): void => {
+    const potEl = (e.target as HTMLElement).closest<HTMLElement>('[data-potion-slot]');
+    if (potEl && this.element.contains(potEl)) { const i = Number(potEl.dataset.potionSlot); if (!this.ended) { this.pressPotionSlot(i); this.options.onUsePotionSlot?.(i); } return; }
+    const slotEl = (e.target as HTMLElement).closest<HTMLElement>('[data-item-slot]');
+    if (slotEl && this.element.contains(slotEl)) { this.useItemSlot(Number(slotEl.dataset.itemSlot)); return; }
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
     if (!b || !this.element.contains(b)) return;
     b.blur();
@@ -668,6 +834,7 @@ export class HudManager {
     if (upgrade) { this.options.onUpgradeAbility?.(upgrade); return; }
     const action = b.dataset.action;
     if (action === 'scoreboard') { this.setScoreboard(!this.scoreboardOpen); return; }
+    if (action === 'shop') { this.toggleShop(); return; }
     if (action === 'Q' || action === 'W' || action === 'E' || action === 'R') {
       this.press(action);
       const slot = this.slots.find(s => s.key === action);
@@ -683,6 +850,13 @@ export class HudManager {
     if (this.element.hidden || this.ended) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (e.key === 'Escape' && this.shop?.isOpen) { this.closeShop(); return; }
+    if ((e.key === 'p' || e.key === 'P') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      this.toggleShop();
+      return;
+    }
+    if (/^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) this.pressItemSlot(Number(e.key) - 1);
     if (e.key === 'Tab') {
       e.preventDefault();
       this.setScoreboard(true);
@@ -700,7 +874,7 @@ export class HudManager {
   };
   private onBlur = (): void => { this.setScoreboard(false); };
   private stopContext = (e: Event): void => {
-    if ((e.target as HTMLElement).closest('.cr-bottom,.cr-minimap-wrap,.cr-topbar,.cr-player-stats,.cr-scoreboard')) {
+    if ((e.target as HTMLElement).closest('.cr-bottom,.cr-minimap-wrap,.cr-topbar,.cr-player-stats,.cr-scoreboard,.cr-shop')) {
       e.preventDefault(); e.stopPropagation();
     }
   };

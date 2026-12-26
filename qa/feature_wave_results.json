@@ -1,0 +1,6611 @@
+{
+  "startedAt": "2026-12-26T12:04:13.381Z",
+  "checks": {
+    "manifest declares 22 Meshy models": {
+      "pass": true,
+      "detail": {
+        "count": 22,
+        "unique": 22
+      }
+    },
+    "P opens shop with items and potions": {
+      "pass": true,
+      "detail": {
+        "open": true,
+        "cards": [
+          "Zeal Blades",
+          "Titan Plate",
+          "Aether Codex",
+          "Aegis Bastion",
+          "Rift Piercer",
+          "Windstrider Boots",
+          "Crimson Siphon",
+          "Overdrive Capacitor",
+          "Healing Potion",
+          "Mana Potion"
+        ],
+        "startingGold": 502.1999999999999
+      }
+    },
+    "purchase item and potions deducts gold": {
+      "pass": true,
+      "detail": [
+        {
+          "id": "windstrider_boots",
+          "cost": 700,
+          "before": 2000.999999999999,
+          "after": 1301.3999999999987,
+          "delta": 699.6,
+          "inventory": [
+            {
+              "slotIndex": 0,
+              "itemId": "windstrider_boots",
+              "quantity": 1
+            }
+          ],
+          "hudGold": "1301"
+        },
+        {
+          "id": "health_potion",
+          "cost": 50,
+          "before": 1301.3999999999987,
+          "after": 1251.7999999999984,
+          "delta": 49.6,
+          "inventory": [
+            {
+              "slotIndex": 0,
+              "itemId": "windstrider_boots",
+              "quantity": 1
+            },
+            {
+              "slotIndex": 1,
+              "itemId": "health_potion",
+              "quantity": 1
+            }
+          ],
+          "hudGold": "1251"
+        },
+        {
+          "id": "health_potion",
+          "cost": 50,
+          "before": 1251.7999999999984,
+          "after": 1202.199999999998,
+          "delta": 49.6,
+          "inventory": [
+            {
+              "slotIndex": 0,
+              "itemId": "windstrider_boots",
+              "quantity": 1
+            },
+            {
+              "slotIndex": 1,
+              "itemId": "health_potion",
+              "quantity": 2
+            }
+          ],
+          "hudGold": "1202"
+        }
+      ]
+    },
+    "six-slot HUD bar shows purchases": {
+      "pass": true,
+      "detail": [
+        {
+          "index": 0,
+          "text": "👢 1",
+          "title": "Windstrider Boots — +3.2 Move Speed, +10% Attack Speed.",
+          "aria": "Item slot 1",
+          "className": "cr-item-slot filled",
+          "visible": true,
+          "rect": {
+            "x": 496,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 1,
+          "text": "🧪 2 2",
+          "title": "Healing Potion ×2 — Restores 100 HP instantly and 150 HP over 4 seconds. Stacks up to 5.",
+          "aria": "Item slot 2",
+          "className": "cr-item-slot filled is-consumable",
+          "visible": true,
+          "rect": {
+            "x": 536,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 2,
+          "text": "3",
+          "title": "Empty slot (3)",
+          "aria": "Item slot 3",
+          "className": "cr-item-slot",
+          "visible": true,
+          "rect": {
+            "x": 576,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 3,
+          "text": "4",
+          "title": "Empty slot (4)",
+          "aria": "Item slot 4",
+          "className": "cr-item-slot",
+          "visible": true,
+          "rect": {
+            "x": 616,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 4,
+          "text": "5",
+          "title": "Empty slot (5)",
+          "aria": "Item slot 5",
+          "className": "cr-item-slot",
+          "visible": true,
+          "rect": {
+            "x": 656,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 5,
+          "text": "6",
+          "title": "Empty slot (6)",
+          "aria": "Item slot 6",
+          "className": "cr-item-slot",
+          "visible": true,
+          "rect": {
+            "x": 696,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        }
+      ]
+    },
+    "screenshot 09_shop_and_items.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "P closes shop": {
+      "pass": true
+    },
+    "potion hotkey consumes potion and heals": {
+      "pass": true,
+      "detail": {
+        "key": 2,
+        "before": {
+          "hp": 272,
+          "inventory": [
+            {
+              "slotIndex": 0,
+              "itemId": "windstrider_boots",
+              "quantity": 1
+            },
+            {
+              "slotIndex": 1,
+              "itemId": "health_potion",
+              "quantity": 2
+            }
+          ]
+        },
+        "immediate": {
+          "hp": 372,
+          "inventory": [
+            {
+              "slotIndex": 0,
+              "itemId": "windstrider_boots",
+              "quantity": 1
+            },
+            {
+              "slotIndex": 1,
+              "itemId": "health_potion",
+              "quantity": 1
+            }
+          ],
+          "effects": [
+            {
+              "itemId": "health_potion",
+              "kind": "health",
+              "remaining": 4,
+              "remainingAmount": 150,
+              "duration": 4
+            }
+          ]
+        },
+        "after": {
+          "hp": 680,
+          "maxHp": 680,
+          "inventory": [
+            {
+              "slotIndex": 0,
+              "itemId": "windstrider_boots",
+              "quantity": 1
+            },
+            {
+              "slotIndex": 1,
+              "itemId": "health_potion",
+              "quantity": 1
+            }
+          ],
+          "effects": [],
+          "slots": [
+            "👢 1",
+            "🧪 1 2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "used": [
+          {
+            "time": 2.200000000000002,
+            "sourceId": "blue-0",
+            "itemId": "health_potion",
+            "remaining": 1
+          }
+        ]
+      }
+    },
+    "screenshot 10_lane_mobs_meshy.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "third-wave lane minions and elites use Meshy models": {
+      "pass": true,
+      "detail": {
+        "time": 54.53,
+        "waves": [
+          {
+            "time": 3.0333333333333323,
+            "wave": 1
+          },
+          {
+            "time": 28.00000000000055,
+            "wave": 2
+          },
+          {
+            "time": 53.033333333332884,
+            "wave": 3
+          }
+        ],
+        "regular": 36,
+        "elite": 6,
+        "blue": 21,
+        "red": 21,
+        "regularHeight": 1.2,
+        "eliteHeight": 1.2,
+        "heightRatio": 1,
+        "eliteScales": [
+          1.45
+        ],
+        "regularScales": [
+          1
+        ]
+      }
+    },
+    "screenshot 11_forest_mobs_meshy.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "three forest mob types use Meshy models and expected scales": {
+      "pass": true,
+      "detail": {
+        "forest_stalker": {
+          "count": 9,
+          "firstSeen": 54.57,
+          "scales": [
+            1.5
+          ],
+          "visualScales": [
+            1.5
+          ],
+          "heights": [
+            4.8
+          ],
+          "allGlb": true,
+          "expectedScale": 1.5,
+          "onScreen": true
+        },
+        "forest_golem": {
+          "count": 2,
+          "firstSeen": 93.03,
+          "scales": [
+            1.95
+          ],
+          "visualScales": [
+            1.95
+          ],
+          "heights": [
+            6.04
+          ],
+          "allGlb": true,
+          "expectedScale": 1.95,
+          "onScreen": true
+        },
+        "forest_shaman": {
+          "count": 4,
+          "firstSeen": 54.57,
+          "scales": [
+            1.65
+          ],
+          "visualScales": [
+            1.65
+          ],
+          "heights": [
+            5.28
+          ],
+          "allGlb": true,
+          "expectedScale": 1.65,
+          "onScreen": true
+        }
+      }
+    },
+    "map config contains bushes": {
+      "pass": true,
+      "detail": {
+        "count": 16,
+        "selected": {
+          "id": "bush-river-se",
+          "x": 15,
+          "z": 15,
+          "radius": 4.125,
+          "zone": "river"
+        }
+      }
+    },
+    "player enters bush and becomes stealthed": {
+      "pass": true,
+      "detail": {
+        "walk": {
+          "target": {
+            "x": 15.000000149892367,
+            "z": 14.999999999999986
+          },
+          "steps": 37,
+          "distance": 0.1203800578078914
+        },
+        "player": {
+          "id": "blue-0",
+          "team": "blue",
+          "alive": true,
+          "x": 15.12,
+          "z": 15.03,
+          "inBushId": "bush-river-se",
+          "stealthed": true,
+          "visibleToEnemy": false,
+          "visible": true,
+          "hpBarVisible": true,
+          "materials": [
+            {
+              "opacity": 0.48,
+              "transparent": true,
+              "textured": true
+            }
+          ]
+        },
+        "badge": true,
+        "badgeText": "◉ STEALTHED hidden in bush"
+      }
+    },
+    "screenshot 12_stealth_bushes.png": {
+      "pass": true,
+      "detail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "enemy in bush is hidden from player outside": {
+      "pass": true,
+      "detail": {
+        "player": {
+          "id": "blue-0",
+          "team": "blue",
+          "alive": true,
+          "x": 22.13,
+          "z": 17,
+          "inBushId": null,
+          "stealthed": false,
+          "visibleToEnemy": true,
+          "visible": true,
+          "hpBarVisible": true,
+          "materials": [
+            {
+              "opacity": 1,
+              "transparent": false,
+              "textured": true
+            }
+          ]
+        },
+        "enemy": {
+          "id": "red-0",
+          "team": "red",
+          "alive": true,
+          "x": 15,
+          "z": 15,
+          "inBushId": "bush-river-se",
+          "stealthed": true,
+          "visibleToEnemy": false,
+          "visible": false,
+          "hpBarVisible": false,
+          "materials": [
+            {
+              "opacity": 1,
+              "transparent": false,
+              "textured": true
+            }
+          ]
+        },
+        "badge": false
+      }
+    },
+    "entering same bush reveals enemy": {
+      "pass": true,
+      "detail": {
+        "player": {
+          "id": "blue-0",
+          "team": "blue",
+          "alive": true,
+          "x": 16,
+          "z": 16,
+          "inBushId": "bush-river-se",
+          "stealthed": false,
+          "visibleToEnemy": true,
+          "visible": true,
+          "hpBarVisible": true,
+          "materials": [
+            {
+              "opacity": 0.48,
+              "transparent": true,
+              "textured": true
+            }
+          ]
+        },
+        "enemy": {
+          "id": "red-0",
+          "team": "red",
+          "alive": true,
+          "x": 15,
+          "z": 15,
+          "inBushId": "bush-river-se",
+          "stealthed": false,
+          "visibleToEnemy": true,
+          "visible": true,
+          "hpBarVisible": true,
+          "materials": [
+            {
+              "opacity": 1,
+              "transparent": false,
+              "textured": true
+            }
+          ]
+        }
+      }
+    },
+    "leaving bush restores visibility and opacity": {
+      "pass": true,
+      "detail": {
+        "player": {
+          "id": "blue-0",
+          "team": "blue",
+          "alive": true,
+          "x": 22.13,
+          "z": 17,
+          "inBushId": null,
+          "stealthed": false,
+          "visibleToEnemy": true,
+          "visible": true,
+          "hpBarVisible": true,
+          "materials": [
+            {
+              "opacity": 1,
+              "transparent": false,
+              "textured": true
+            }
+          ]
+        },
+        "enemy": {
+          "id": "red-0",
+          "team": "red",
+          "alive": true,
+          "x": 7.88,
+          "z": 13,
+          "inBushId": null,
+          "stealthed": false,
+          "visibleToEnemy": true,
+          "visible": true,
+          "hpBarVisible": true,
+          "materials": [
+            {
+              "opacity": 1,
+              "transparent": false,
+              "textured": true
+            }
+          ]
+        },
+        "badge": false
+      }
+    },
+    "five new mob GLBs return HTTP 200": {
+      "pass": true,
+      "detail": {
+        "lane_minion": {
+          "http200": 2,
+          "completed": 2,
+          "statuses": [
+            200,
+            200
+          ]
+        },
+        "lane_elite": {
+          "http200": 1,
+          "completed": 1,
+          "statuses": [
+            200
+          ]
+        },
+        "forest_stalker": {
+          "http200": 1,
+          "completed": 1,
+          "statuses": [
+            200
+          ]
+        },
+        "forest_golem": {
+          "http200": 1,
+          "completed": 1,
+          "statuses": [
+            200
+          ]
+        },
+        "forest_shaman": {
+          "http200": 1,
+          "completed": 1,
+          "statuses": [
+            200
+          ]
+        }
+      }
+    },
+    "zero console, page, and network errors": {
+      "pass": true,
+      "detail": {
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "browserLogErrors": 0,
+        "notFound": 0,
+        "httpErrors": 0,
+        "failedRequests": 0,
+        "glb200": 22,
+        "uniqueGlb200": 11
+      }
+    },
+    "lane elite rendered 1.45x larger than regular minion": {
+      "pass": false,
+      "detail": {
+        "regularHeight": 1.2,
+        "eliteHeight": 1.2,
+        "heightRatio": 1
+      }
+    }
+  },
+  "modes": {},
+  "screenshots": [
+    {
+      "file": "/workspace/MOBA/qa/09_shop_and_items.png",
+      "width": 1280,
+      "height": 720,
+      "models": [
+        {
+          "id": "blue-0",
+          "kind": "champion",
+          "type": "kaelen",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:34791/assets/models/champions/kaelen.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 8000,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            1.35,
+            1.89,
+            1.35
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "blue-1",
+          "kind": "champion",
+          "type": "bramwell",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:34791/assets/models/champions/bramwell.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7340,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            1.24,
+            1.88,
+            1.24
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "blue-2",
+          "kind": "champion",
+          "type": "jettrix",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:34791/assets/models/champions/jettrix.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7302,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            0.56,
+            1.88,
+            0.97
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "red-0",
+          "kind": "champion",
+          "type": "jettrix",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:34791/assets/models/champions/jettrix.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7302,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            0.56,
+            1.89,
+            0.97
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "red-1",
+          "kind": "champion",
+          "type": "nyxia",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:34791/assets/models/champions/nyxia.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6973,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            0.82,
+            1.91,
+            0.82
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "red-2",
+          "kind": "champion",
+          "type": "taliah",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:34791/assets/models/champions/taliah.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6118,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            1.03,
+            1.9,
+            1.16
+          ],
+          "expectedGlb": true
+        }
+      ],
+      "pendingGlb": 0,
+      "modelWaitMs": 792
+    },
+    {
+      "file": "/workspace/MOBA/qa/10_lane_mobs_meshy.png",
+      "width": 1280,
+      "height": 720,
+      "models": [
+        {
+          "id": "blue-0",
+          "kind": "champion",
+          "type": "kaelen",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/champions/kaelen.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 8000,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            1.35,
+            1.9,
+            1.35
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "blue-1",
+          "kind": "champion",
+          "type": "bramwell",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/champions/bramwell.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7340,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            1.23,
+            1.9,
+            1.23
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "blue-2",
+          "kind": "champion",
+          "type": "jettrix",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/champions/jettrix.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7302,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            0.8,
+            1.89,
+            1.08
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "red-0",
+          "kind": "champion",
+          "type": "jettrix",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/champions/jettrix.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7302,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            0.95,
+            1.89,
+            1.11
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "red-1",
+          "kind": "champion",
+          "type": "nyxia",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/champions/nyxia.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6973,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            0.82,
+            1.89,
+            0.82
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "red-2",
+          "kind": "champion",
+          "type": "taliah",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/champions/taliah.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6118,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            1.94,
+            1.13,
+            2.19
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "monster-294",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            9.94,
+            4.8,
+            9.82
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-295",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            9.94,
+            4.8,
+            9.82
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-297",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            9.92,
+            4.8,
+            9.85
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-298",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            9.92,
+            4.8,
+            9.85
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-300",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6691,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            3.9,
+            5.28,
+            3.9
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-302",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            9.94,
+            4.8,
+            9.82
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-303",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            9.94,
+            4.8,
+            9.83
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-304",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            9.92,
+            4.8,
+            9.85
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-305",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            9.92,
+            4.8,
+            9.85
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-306",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            9.92,
+            4.8,
+            9.85
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-307",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6691,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            3.9,
+            5.28,
+            3.9
+          ],
+          "expectedGlb": false
+        }
+      ],
+      "pendingGlb": 0,
+      "modelWaitMs": 1958
+    },
+    {
+      "file": "/workspace/MOBA/qa/11_forest_mobs_meshy.png",
+      "width": 1280,
+      "height": 720,
+      "models": [
+        {
+          "id": "blue-0",
+          "kind": "champion",
+          "type": "kaelen",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/champions/kaelen.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 8000,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            1.35,
+            1.9,
+            1.35
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "blue-1",
+          "kind": "champion",
+          "type": "bramwell",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/champions/bramwell.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7340,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            1.23,
+            1.91,
+            1.23
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "blue-2",
+          "kind": "champion",
+          "type": "jettrix",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/champions/jettrix.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7302,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            1,
+            1.91,
+            1.11
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "red-0",
+          "kind": "champion",
+          "type": "jettrix",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/champions/jettrix.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7302,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            0.95,
+            1.92,
+            1.11
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "red-1",
+          "kind": "champion",
+          "type": "nyxia",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/champions/nyxia.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6973,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            0.82,
+            1.91,
+            0.82
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "red-2",
+          "kind": "champion",
+          "type": "taliah",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/champions/taliah.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6118,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            1.94,
+            1.13,
+            2.19
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "monster-300",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6691,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            2.98,
+            5.28,
+            2.53
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-304",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            5.74,
+            4.8,
+            8.25
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-305",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            9.93,
+            4.8,
+            9.85
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-306",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            9.93,
+            4.8,
+            9.85
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-1414",
+          "kind": "monster",
+          "type": "timber_golem",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_golem.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7362,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            4.53,
+            6.04,
+            3.53
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-1415",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6691,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            3.59,
+            5.28,
+            3.29
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-1416",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            9.85,
+            4.8,
+            8.55
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-1417",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            9.91,
+            4.8,
+            8.72
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-1418",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            9.96,
+            4.8,
+            8.89
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-1419",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6691,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            3.65,
+            5.28,
+            3.83
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-1420",
+          "kind": "monster",
+          "type": "timber_golem",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_golem.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7362,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            5.13,
+            6.04,
+            5.6
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-1421",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6691,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            3.49,
+            5.28,
+            3.73
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-1422",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            7.81,
+            4.8,
+            9.52
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-1423",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            7.64,
+            4.8,
+            9.43
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-1424",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7241,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            7.48,
+            4.8,
+            9.34
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "monster-1425",
+          "kind": "monster",
+          "type": "briar_stalker",
+          "team": "neutral",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6691,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            3.46,
+            5.28,
+            3.12
+          ],
+          "expectedGlb": false
+        },
+        {
+          "id": "convoy-1352",
+          "kind": "convoy",
+          "type": "tanker",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/vehicles/supply_truck.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6500,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            7.45,
+            4.21,
+            7.45
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "convoy-1353",
+          "kind": "convoy",
+          "type": "tanker",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:37397/assets/models/vehicles/supply_truck.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6500,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            7.45,
+            4.21,
+            7.45
+          ],
+          "expectedGlb": true
+        }
+      ],
+      "pendingGlb": 0,
+      "modelWaitMs": 1948
+    },
+    {
+      "file": "/workspace/MOBA/qa/12_stealth_bushes.png",
+      "width": 1280,
+      "height": 720,
+      "models": [
+        {
+          "id": "blue-0",
+          "kind": "champion",
+          "type": "kaelen",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:34791/assets/models/champions/kaelen.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 8000,
+          "textured": 1,
+          "onScreen": true,
+          "size": [
+            0.87,
+            1.88,
+            1.49
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "blue-1",
+          "kind": "champion",
+          "type": "bramwell",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:34791/assets/models/champions/bramwell.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7340,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            1.23,
+            1.9,
+            1.23
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "blue-2",
+          "kind": "champion",
+          "type": "jettrix",
+          "team": "blue",
+          "alive": true,
+          "url": "http://127.0.0.1:34791/assets/models/champions/jettrix.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7302,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            0.56,
+            1.91,
+            0.96
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "red-0",
+          "kind": "champion",
+          "type": "jettrix",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:34791/assets/models/champions/jettrix.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 7302,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            0.55,
+            1.91,
+            0.96
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "red-1",
+          "kind": "champion",
+          "type": "nyxia",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:34791/assets/models/champions/nyxia.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6973,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            0.82,
+            1.91,
+            0.82
+          ],
+          "expectedGlb": true
+        },
+        {
+          "id": "red-2",
+          "kind": "champion",
+          "type": "taliah",
+          "team": "red",
+          "alive": true,
+          "url": "http://127.0.0.1:34791/assets/models/champions/taliah.glb",
+          "glb": true,
+          "meshes": 1,
+          "triangles": 6118,
+          "textured": 1,
+          "onScreen": false,
+          "size": [
+            1.03,
+            1.91,
+            1.16
+          ],
+          "expectedGlb": true
+        }
+      ],
+      "pendingGlb": 0,
+      "modelWaitMs": 957
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "browserLogErrors": [],
+  "consoleWarnings": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "failedRequests": [],
+  "glbLoads": [
+    {
+      "phase": "shop",
+      "status": 200,
+      "url": "/assets/models/champions/bramwell.glb",
+      "finished": true,
+      "bytes": 558409
+    },
+    {
+      "phase": "shop",
+      "status": 200,
+      "url": "/assets/models/champions/jettrix.glb",
+      "finished": true,
+      "bytes": 537129
+    },
+    {
+      "phase": "shop",
+      "status": 200,
+      "url": "/assets/models/champions/nyxia.glb",
+      "finished": true,
+      "bytes": 536357
+    },
+    {
+      "phase": "shop",
+      "status": 200,
+      "url": "/assets/models/champions/kaelen.glb",
+      "finished": true,
+      "bytes": 756517
+    },
+    {
+      "phase": "shop",
+      "status": 200,
+      "url": "/assets/models/champions/taliah.glb",
+      "finished": true,
+      "bytes": 483113
+    },
+    {
+      "phase": "shop",
+      "status": 200,
+      "url": "/assets/models/mobs/lane_minion.glb",
+      "finished": true,
+      "bytes": 540513
+    },
+    {
+      "phase": "mobs",
+      "status": 200,
+      "url": "/assets/models/champions/kaelen.glb",
+      "finished": true,
+      "bytes": 756517
+    },
+    {
+      "phase": "mobs",
+      "status": 200,
+      "url": "/assets/models/champions/bramwell.glb",
+      "finished": true,
+      "bytes": 558409
+    },
+    {
+      "phase": "mobs",
+      "status": 200,
+      "url": "/assets/models/champions/jettrix.glb",
+      "finished": true,
+      "bytes": 537129
+    },
+    {
+      "phase": "mobs",
+      "status": 200,
+      "url": "/assets/models/champions/nyxia.glb",
+      "finished": true,
+      "bytes": 536357
+    },
+    {
+      "phase": "mobs",
+      "status": 200,
+      "url": "/assets/models/champions/taliah.glb",
+      "finished": true,
+      "bytes": 483113
+    },
+    {
+      "phase": "mobs",
+      "status": 200,
+      "url": "/assets/models/mobs/forest_stalker.glb",
+      "finished": true,
+      "bytes": 453049
+    },
+    {
+      "phase": "mobs",
+      "status": 200,
+      "url": "/assets/models/mobs/forest_shaman.glb",
+      "finished": true,
+      "bytes": 509169
+    },
+    {
+      "phase": "mobs",
+      "status": 200,
+      "url": "/assets/models/mobs/lane_minion.glb",
+      "finished": true,
+      "bytes": 540513
+    },
+    {
+      "phase": "mobs",
+      "status": 200,
+      "url": "/assets/models/mobs/lane_elite.glb",
+      "finished": true,
+      "bytes": 559421
+    },
+    {
+      "phase": "mobs",
+      "status": 200,
+      "url": "/assets/models/vehicles/supply_truck.glb",
+      "finished": true,
+      "bytes": 486169
+    },
+    {
+      "phase": "mobs",
+      "status": 200,
+      "url": "/assets/models/mobs/forest_golem.glb",
+      "finished": true,
+      "bytes": 490049
+    },
+    {
+      "phase": "stealth",
+      "status": 200,
+      "url": "/assets/models/champions/kaelen.glb",
+      "finished": true,
+      "bytes": 756517
+    },
+    {
+      "phase": "stealth",
+      "status": 200,
+      "url": "/assets/models/champions/bramwell.glb",
+      "finished": true,
+      "bytes": 558409
+    },
+    {
+      "phase": "stealth",
+      "status": 200,
+      "url": "/assets/models/champions/jettrix.glb",
+      "finished": true,
+      "bytes": 537129
+    },
+    {
+      "phase": "stealth",
+      "status": 200,
+      "url": "/assets/models/champions/nyxia.glb",
+      "finished": true,
+      "bytes": 536357
+    },
+    {
+      "phase": "stealth",
+      "status": 200,
+      "url": "/assets/models/champions/taliah.glb",
+      "finished": true,
+      "bytes": 483113
+    }
+  ],
+  "manifest": {
+    "count": 22,
+    "unique": 22,
+    "summary": {
+      "ready": 22,
+      "total": 22
+    },
+    "entries": [
+      {
+        "id": "kaelen",
+        "path": "assets/models/champions/kaelen.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "vespera",
+        "path": "assets/models/champions/vespera.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "bramwell",
+        "path": "assets/models/champions/bramwell.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "sera",
+        "path": "assets/models/champions/sera.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "jettrix",
+        "path": "assets/models/champions/jettrix.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "mordekai",
+        "path": "assets/models/champions/mordekai.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "nyxia",
+        "path": "assets/models/champions/nyxia.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "orin",
+        "path": "assets/models/champions/orin.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "taliah",
+        "path": "assets/models/champions/taliah.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "garrick",
+        "path": "assets/models/champions/garrick.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "lyra",
+        "path": "assets/models/champions/lyra.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "zephyr",
+        "path": "assets/models/champions/zephyr.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "korr",
+        "path": "assets/models/champions/korr.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "vexel",
+        "path": "assets/models/champions/vexel.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "solstice",
+        "path": "assets/models/champions/solstice.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "apex_behemoth",
+        "path": "assets/models/monsters/apex_behemoth.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "supply_truck",
+        "path": "assets/models/vehicles/supply_truck.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "lane_minion",
+        "path": "assets/models/mobs/lane_minion.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "lane_elite",
+        "path": "assets/models/mobs/lane_elite.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "forest_stalker",
+        "path": "assets/models/mobs/forest_stalker.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "forest_golem",
+        "path": "assets/models/mobs/forest_golem.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      },
+      {
+        "id": "forest_shaman",
+        "path": "assets/models/mobs/forest_shaman.glb",
+        "valid": true,
+        "sourceExists": true,
+        "distExists": true,
+        "inDistManifest": true
+      }
+    ]
+  },
+  "shop": {
+    "initial": {
+      "gold": 502.1999999999999,
+      "hp": 680,
+      "maxHp": 680,
+      "mana": 320,
+      "ad": 68,
+      "moveSpeed": 5.6,
+      "inventory": [],
+      "activePotionEffects": [],
+      "hudGold": "502",
+      "shopOpen": false,
+      "cards": [],
+      "slots": [
+        {
+          "index": 0,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "1",
+          "title": "Empty slot (1)",
+          "aria": "Item slot 1",
+          "icon": "",
+          "rect": {
+            "x": 496,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 1,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "2",
+          "title": "Empty slot (2)",
+          "aria": "Item slot 2",
+          "icon": "",
+          "rect": {
+            "x": 536,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 2,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "3",
+          "title": "Empty slot (3)",
+          "aria": "Item slot 3",
+          "icon": "",
+          "rect": {
+            "x": 576,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 3,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "4",
+          "title": "Empty slot (4)",
+          "aria": "Item slot 4",
+          "icon": "",
+          "rect": {
+            "x": 616,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 4,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "5",
+          "title": "Empty slot (5)",
+          "aria": "Item slot 5",
+          "icon": "",
+          "rect": {
+            "x": 656,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 5,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "6",
+          "title": "Empty slot (6)",
+          "aria": "Item slot 6",
+          "icon": "",
+          "rect": {
+            "x": 696,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        }
+      ],
+      "purchases": [],
+      "used": []
+    },
+    "opened": {
+      "gold": 502.1999999999999,
+      "hp": 680,
+      "maxHp": 680,
+      "mana": 320,
+      "ad": 68,
+      "moveSpeed": 5.6,
+      "inventory": [],
+      "activePotionEffects": [],
+      "hudGold": "502",
+      "shopOpen": true,
+      "cards": [
+        {
+          "name": "Zeal Blades",
+          "id": "zeal_blades",
+          "disabled": true,
+          "text": "🗡 Zeal Blades +15 Attack Damage +30% Attack Speed +30% Attack Speed, +15 Attack Damage. ◆ 900 NOT ENOUGH GOLD",
+          "visible": true,
+          "rect": {
+            "x": 229,
+            "y": 162,
+            "w": 402,
+            "h": 118
+          }
+        },
+        {
+          "name": "Titan Plate",
+          "id": "titan_plate",
+          "disabled": true,
+          "text": "🛡 Titan Plate +450 Health +4 HP Regen / s +450 Max HP, +4 HP regen per second. ◆ 1000 NOT ENOUGH GOLD",
+          "visible": true,
+          "rect": {
+            "x": 639,
+            "y": 162,
+            "w": 402,
+            "h": 118
+          }
+        },
+        {
+          "name": "Aether Codex",
+          "id": "aether_codex",
+          "disabled": true,
+          "text": "📘 Aether Codex +75 Ability Power +150 Mana +75 Ability Power, +150 Max Mana. ◆ 1050 NOT ENOUGH GOLD",
+          "visible": true,
+          "rect": {
+            "x": 229,
+            "y": 287,
+            "w": 402,
+            "h": 118
+          }
+        },
+        {
+          "name": "Aegis Bastion",
+          "id": "aegis_bastion",
+          "disabled": true,
+          "text": "⛨ Aegis Bastion +150 Health +40 Armor +40 Magic Resist +40 Armor, +40 Magic Resist, +150 Max HP. ◆ 1100 NOT ENOUGH GOLD",
+          "visible": true,
+          "rect": {
+            "x": 639,
+            "y": 287,
+            "w": 402,
+            "h": 118
+          }
+        },
+        {
+          "name": "Rift Piercer",
+          "id": "rift_piercer",
+          "disabled": true,
+          "text": "➶ Rift Piercer +35 Attack Damage +25% Piercing Damage +35 Attack Damage, +25% Armor Penetration, +25% Magic Penetration. ◆ 1200 NOT ENOUGH GOLD",
+          "visible": true,
+          "rect": {
+            "x": 229,
+            "y": 413,
+            "w": 402,
+            "h": 132
+          }
+        },
+        {
+          "name": "Windstrider Boots",
+          "id": "windstrider_boots",
+          "disabled": true,
+          "text": "👢 Windstrider Boots +10% Attack Speed +3.2 Movement Speed +3.2 Move Speed, +10% Attack Speed. ◆ 700 NOT ENOUGH GOLD",
+          "visible": true,
+          "rect": {
+            "x": 639,
+            "y": 413,
+            "w": 402,
+            "h": 132
+          }
+        },
+        {
+          "name": "Crimson Siphon",
+          "id": "crimson_siphon",
+          "disabled": true,
+          "text": "🩸 Crimson Siphon +30 Attack Damage +18% Lifesteal +15% Omnivamp +30 Attack Damage, +18% Lifesteal, +15% Omnivamp. ◆ 1250 NOT ENOUGH GOLD",
+          "visible": true,
+          "rect": {
+            "x": 229,
+            "y": 553,
+            "w": 402,
+            "h": 139
+          }
+        },
+        {
+          "name": "Overdrive Capacitor",
+          "id": "overdrive_capacitor",
+          "disabled": true,
+          "text": "⚡ Overdrive Capacitor +10 Attack Damage +20% Attack Speed Ramp-Up +8% AS / hit Auto-attacks ramp attack speed. ◆ 1150 NOT ENOUGH GOLD",
+          "visible": true,
+          "rect": {
+            "x": 639,
+            "y": 553,
+            "w": 402,
+            "h": 139
+          }
+        },
+        {
+          "name": "Healing Potion",
+          "id": "health_potion",
+          "disabled": false,
+          "text": "🧪 Healing Potion Restores 250 Health Restores 100 HP instantly and 150 HP over 4 seconds. Stacks up to 5. ◆ 50 BUY",
+          "visible": true,
+          "rect": {
+            "x": 229,
+            "y": 701,
+            "w": 402,
+            "h": 96
+          }
+        },
+        {
+          "name": "Mana Potion",
+          "id": "mana_potion",
+          "disabled": false,
+          "text": "💧 Mana Potion Restores 180 Mana Restores 180 Mana over 4 seconds. Stacks up to 5. ◆ 50 BUY",
+          "visible": true,
+          "rect": {
+            "x": 639,
+            "y": 701,
+            "w": 402,
+            "h": 96
+          }
+        }
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "1",
+          "title": "Empty slot (1)",
+          "aria": "Item slot 1",
+          "icon": "",
+          "rect": {
+            "x": 496,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 1,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "2",
+          "title": "Empty slot (2)",
+          "aria": "Item slot 2",
+          "icon": "",
+          "rect": {
+            "x": 536,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 2,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "3",
+          "title": "Empty slot (3)",
+          "aria": "Item slot 3",
+          "icon": "",
+          "rect": {
+            "x": 576,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 3,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "4",
+          "title": "Empty slot (4)",
+          "aria": "Item slot 4",
+          "icon": "",
+          "rect": {
+            "x": 616,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 4,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "5",
+          "title": "Empty slot (5)",
+          "aria": "Item slot 5",
+          "icon": "",
+          "rect": {
+            "x": 656,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 5,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "6",
+          "title": "Empty slot (6)",
+          "aria": "Item slot 6",
+          "icon": "",
+          "rect": {
+            "x": 696,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        }
+      ],
+      "purchases": [],
+      "used": []
+    },
+    "purchases": [
+      {
+        "id": "windstrider_boots",
+        "cost": 700,
+        "before": 2000.999999999999,
+        "after": 1301.3999999999987,
+        "delta": 699.6,
+        "inventory": [
+          {
+            "slotIndex": 0,
+            "itemId": "windstrider_boots",
+            "quantity": 1
+          }
+        ],
+        "hudGold": "1301"
+      },
+      {
+        "id": "health_potion",
+        "cost": 50,
+        "before": 1301.3999999999987,
+        "after": 1251.7999999999984,
+        "delta": 49.6,
+        "inventory": [
+          {
+            "slotIndex": 0,
+            "itemId": "windstrider_boots",
+            "quantity": 1
+          },
+          {
+            "slotIndex": 1,
+            "itemId": "health_potion",
+            "quantity": 1
+          }
+        ],
+        "hudGold": "1251"
+      },
+      {
+        "id": "health_potion",
+        "cost": 50,
+        "before": 1251.7999999999984,
+        "after": 1202.199999999998,
+        "delta": 49.6,
+        "inventory": [
+          {
+            "slotIndex": 0,
+            "itemId": "windstrider_boots",
+            "quantity": 1
+          },
+          {
+            "slotIndex": 1,
+            "itemId": "health_potion",
+            "quantity": 2
+          }
+        ],
+        "hudGold": "1202"
+      }
+    ],
+    "bought": {
+      "gold": 1202.199999999998,
+      "hp": 680,
+      "maxHp": 680,
+      "mana": 320,
+      "ad": 68,
+      "moveSpeed": 5.6,
+      "inventory": [
+        {
+          "slotIndex": 0,
+          "itemId": "windstrider_boots",
+          "quantity": 1
+        },
+        {
+          "slotIndex": 1,
+          "itemId": "health_potion",
+          "quantity": 2
+        }
+      ],
+      "activePotionEffects": [],
+      "hudGold": "1202",
+      "shopOpen": true,
+      "cards": [
+        {
+          "name": "Zeal Blades",
+          "id": "zeal_blades",
+          "disabled": false,
+          "text": "🗡 Zeal Blades +15 Attack Damage +30% Attack Speed +30% Attack Speed, +15 Attack Damage. ◆ 900 BUY",
+          "visible": true,
+          "rect": {
+            "x": 229,
+            "y": 162,
+            "w": 402,
+            "h": 81
+          }
+        },
+        {
+          "name": "Titan Plate",
+          "id": "titan_plate",
+          "disabled": false,
+          "text": "🛡 Titan Plate +450 Health +4 HP Regen / s +450 Max HP, +4 HP regen per second. ◆ 1000 BUY",
+          "visible": true,
+          "rect": {
+            "x": 639,
+            "y": 162,
+            "w": 402,
+            "h": 81
+          }
+        },
+        {
+          "name": "Aether Codex",
+          "id": "aether_codex",
+          "disabled": false,
+          "text": "📘 Aether Codex +75 Ability Power +150 Mana +75 Ability Power, +150 Max Mana. ◆ 1050 BUY",
+          "visible": true,
+          "rect": {
+            "x": 229,
+            "y": 251,
+            "w": 402,
+            "h": 118
+          }
+        },
+        {
+          "name": "Aegis Bastion",
+          "id": "aegis_bastion",
+          "disabled": false,
+          "text": "⛨ Aegis Bastion +150 Health +40 Armor +40 Magic Resist +40 Armor, +40 Magic Resist, +150 Max HP. ◆ 1100 BUY",
+          "visible": true,
+          "rect": {
+            "x": 639,
+            "y": 251,
+            "w": 402,
+            "h": 118
+          }
+        },
+        {
+          "name": "Rift Piercer",
+          "id": "rift_piercer",
+          "disabled": false,
+          "text": "➶ Rift Piercer +35 Attack Damage +25% Piercing Damage +35 Attack Damage, +25% Armor Penetration, +25% Magic Penetration. ◆ 1200 BUY",
+          "visible": true,
+          "rect": {
+            "x": 229,
+            "y": 377,
+            "w": 402,
+            "h": 118
+          }
+        },
+        {
+          "name": "Windstrider BootsOWNED",
+          "id": "windstrider_boots",
+          "disabled": false,
+          "text": "👢 Windstrider Boots OWNED +10% Attack Speed +3.2 Movement Speed +3.2 Move Speed, +10% Attack Speed. ◆ 700 BUY",
+          "visible": true,
+          "rect": {
+            "x": 639,
+            "y": 377,
+            "w": 402,
+            "h": 118
+          }
+        },
+        {
+          "name": "Crimson Siphon",
+          "id": "crimson_siphon",
+          "disabled": true,
+          "text": "🩸 Crimson Siphon +30 Attack Damage +18% Lifesteal +15% Omnivamp +30 Attack Damage, +18% Lifesteal, +15% Omnivamp. ◆ 1250 NOT ENOUGH GOLD",
+          "visible": true,
+          "rect": {
+            "x": 229,
+            "y": 502,
+            "w": 402,
+            "h": 139
+          }
+        },
+        {
+          "name": "Overdrive Capacitor",
+          "id": "overdrive_capacitor",
+          "disabled": false,
+          "text": "⚡ Overdrive Capacitor +10 Attack Damage +20% Attack Speed Ramp-Up +8% AS / hit Auto-attacks ramp attack speed. ◆ 1150 BUY",
+          "visible": true,
+          "rect": {
+            "x": 639,
+            "y": 502,
+            "w": 402,
+            "h": 139
+          }
+        },
+        {
+          "name": "Healing Potion×2",
+          "id": "health_potion",
+          "disabled": false,
+          "text": "🧪 Healing Potion ×2 Restores 250 Health Restores 100 HP instantly and 150 HP over 4 seconds. Stacks up to 5. ◆ 50 BUY",
+          "visible": true,
+          "rect": {
+            "x": 229,
+            "y": 649,
+            "w": 402,
+            "h": 96
+          }
+        },
+        {
+          "name": "Mana Potion",
+          "id": "mana_potion",
+          "disabled": false,
+          "text": "💧 Mana Potion Restores 180 Mana Restores 180 Mana over 4 seconds. Stacks up to 5. ◆ 50 BUY",
+          "visible": true,
+          "rect": {
+            "x": 639,
+            "y": 649,
+            "w": 402,
+            "h": 96
+          }
+        }
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "visible": true,
+          "className": "cr-item-slot filled",
+          "text": "👢 1",
+          "title": "Windstrider Boots — +3.2 Move Speed, +10% Attack Speed.",
+          "aria": "Item slot 1",
+          "icon": "👢",
+          "rect": {
+            "x": 496,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 1,
+          "visible": true,
+          "className": "cr-item-slot filled is-consumable",
+          "text": "🧪 2 2",
+          "title": "Healing Potion ×2 — Restores 100 HP instantly and 150 HP over 4 seconds. Stacks up to 5.",
+          "aria": "Item slot 2",
+          "icon": "🧪",
+          "rect": {
+            "x": 536,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 2,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "3",
+          "title": "Empty slot (3)",
+          "aria": "Item slot 3",
+          "icon": "",
+          "rect": {
+            "x": 576,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 3,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "4",
+          "title": "Empty slot (4)",
+          "aria": "Item slot 4",
+          "icon": "",
+          "rect": {
+            "x": 616,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 4,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "5",
+          "title": "Empty slot (5)",
+          "aria": "Item slot 5",
+          "icon": "",
+          "rect": {
+            "x": 656,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        },
+        {
+          "index": 5,
+          "visible": true,
+          "className": "cr-item-slot",
+          "text": "6",
+          "title": "Empty slot (6)",
+          "aria": "Item slot 6",
+          "icon": "",
+          "rect": {
+            "x": 696,
+            "y": 661,
+            "w": 36,
+            "h": 36
+          }
+        }
+      ],
+      "purchases": [
+        {
+          "time": 1.6000000000000016,
+          "sourceId": "blue-0",
+          "amount": 700,
+          "itemId": "windstrider_boots"
+        },
+        {
+          "time": 1.8000000000000023,
+          "sourceId": "blue-0",
+          "amount": 50,
+          "itemId": "health_potion"
+        },
+        {
+          "time": 2.0000000000000027,
+          "sourceId": "blue-0",
+          "amount": 50,
+          "itemId": "health_potion"
+        }
+      ],
+      "used": []
+    },
+    "closed": true,
+    "potion": {
+      "key": 2,
+      "before": {
+        "hp": 272,
+        "inventory": [
+          {
+            "slotIndex": 0,
+            "itemId": "windstrider_boots",
+            "quantity": 1
+          },
+          {
+            "slotIndex": 1,
+            "itemId": "health_potion",
+            "quantity": 2
+          }
+        ]
+      },
+      "immediate": {
+        "hp": 372,
+        "inventory": [
+          {
+            "slotIndex": 0,
+            "itemId": "windstrider_boots",
+            "quantity": 1
+          },
+          {
+            "slotIndex": 1,
+            "itemId": "health_potion",
+            "quantity": 1
+          }
+        ],
+        "effects": [
+          {
+            "itemId": "health_potion",
+            "kind": "health",
+            "remaining": 4,
+            "remainingAmount": 150,
+            "duration": 4
+          }
+        ]
+      },
+      "after": {
+        "hp": 680,
+        "maxHp": 680,
+        "inventory": [
+          {
+            "slotIndex": 0,
+            "itemId": "windstrider_boots",
+            "quantity": 1
+          },
+          {
+            "slotIndex": 1,
+            "itemId": "health_potion",
+            "quantity": 1
+          }
+        ],
+        "effects": [],
+        "slots": [
+          "👢 1",
+          "🧪 1 2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      },
+      "used": [
+        {
+          "time": 2.200000000000002,
+          "sourceId": "blue-0",
+          "itemId": "health_potion",
+          "remaining": 1
+        }
+      ]
+    }
+  },
+  "lane": {
+    "time": 54.53,
+    "waves": [
+      {
+        "time": 3.0333333333333323,
+        "wave": 1
+      },
+      {
+        "time": 28.00000000000055,
+        "wave": 2
+      },
+      {
+        "time": 53.033333333332884,
+        "wave": 3
+      }
+    ],
+    "natural": [
+      {
+        "id": "minion-633",
+        "kind": "minion",
+        "team": "blue",
+        "type": "melee",
+        "lane": "top",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -59.7,
+        "z": 45.35,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-634",
+        "kind": "minion",
+        "team": "blue",
+        "type": "melee",
+        "lane": "top",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -58.95,
+        "z": 45.41,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-635",
+        "kind": "minion",
+        "team": "blue",
+        "type": "melee",
+        "lane": "top",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -58.19,
+        "z": 45.47,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-636",
+        "kind": "minion",
+        "team": "blue",
+        "type": "caster",
+        "lane": "top",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": -59.64,
+        "z": 46.54,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-637",
+        "kind": "minion",
+        "team": "blue",
+        "type": "caster",
+        "lane": "top",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": -58.88,
+        "z": 46.6,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-638",
+        "kind": "minion",
+        "team": "blue",
+        "type": "caster",
+        "lane": "top",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": -58.11,
+        "z": 46.66,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-639",
+        "kind": "minion",
+        "team": "blue",
+        "type": "siege",
+        "lane": "top",
+        "archetype": "lane_elite",
+        "modelKey": "lane_elite",
+        "scale": 1.45,
+        "x": -59.48,
+        "z": 48.59,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_elite.glb",
+        "resolved": "lane_elite",
+        "visualScale": 1.45,
+        "meshes": 1,
+        "triangles": 7067,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-640",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "top",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": 46.96,
+        "z": -58.35,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-641",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "top",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": 45.86,
+        "z": -58.36,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-642",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "top",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": 44.76,
+        "z": -58.37,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-643",
+        "kind": "minion",
+        "team": "red",
+        "type": "caster",
+        "lane": "top",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": 46.97,
+        "z": -57.31,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-644",
+        "kind": "minion",
+        "team": "red",
+        "type": "caster",
+        "lane": "top",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": 45.88,
+        "z": -57.32,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-645",
+        "kind": "minion",
+        "team": "red",
+        "type": "caster",
+        "lane": "top",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": 44.78,
+        "z": -57.34,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-646",
+        "kind": "minion",
+        "team": "red",
+        "type": "siege",
+        "lane": "top",
+        "archetype": "lane_elite",
+        "modelKey": "lane_elite",
+        "scale": 1.45,
+        "x": 47.84,
+        "z": -56.19,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_elite.glb",
+        "resolved": "lane_elite",
+        "visualScale": 1.45,
+        "meshes": 1,
+        "triangles": 7067,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-647",
+        "kind": "minion",
+        "team": "blue",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -50.09,
+        "z": 48.62,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-648",
+        "kind": "minion",
+        "team": "blue",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -49.07,
+        "z": 48.55,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-649",
+        "kind": "minion",
+        "team": "blue",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -48.04,
+        "z": 48.47,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-650",
+        "kind": "minion",
+        "team": "blue",
+        "type": "caster",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": -50.17,
+        "z": 49.74,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-651",
+        "kind": "minion",
+        "team": "blue",
+        "type": "caster",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": -49.15,
+        "z": 49.67,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-652",
+        "kind": "minion",
+        "team": "blue",
+        "type": "caster",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": -48.13,
+        "z": 49.59,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-653",
+        "kind": "minion",
+        "team": "blue",
+        "type": "siege",
+        "lane": "mid",
+        "archetype": "lane_elite",
+        "modelKey": "lane_elite",
+        "scale": 1.45,
+        "x": -50.86,
+        "z": 51.47,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_elite.glb",
+        "resolved": "lane_elite",
+        "visualScale": 1.45,
+        "meshes": 1,
+        "triangles": 7067,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-654",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": 50.17,
+        "z": -49.74,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-655",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": 49.15,
+        "z": -49.67,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-656",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": 48.13,
+        "z": -49.59,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-657",
+        "kind": "minion",
+        "team": "red",
+        "type": "caster",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": 50.09,
+        "z": -48.62,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-658",
+        "kind": "minion",
+        "team": "red",
+        "type": "caster",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": 49.07,
+        "z": -48.55,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-659",
+        "kind": "minion",
+        "team": "red",
+        "type": "caster",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": 48.04,
+        "z": -48.47,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-660",
+        "kind": "minion",
+        "team": "red",
+        "type": "siege",
+        "lane": "mid",
+        "archetype": "lane_elite",
+        "modelKey": "lane_elite",
+        "scale": 1.45,
+        "x": 50.63,
+        "z": -48.1,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_elite.glb",
+        "resolved": "lane_elite",
+        "visualScale": 1.45,
+        "meshes": 1,
+        "triangles": 7067,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-661",
+        "kind": "minion",
+        "team": "blue",
+        "type": "melee",
+        "lane": "bot",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -47.12,
+        "z": 58.43,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-662",
+        "kind": "minion",
+        "team": "blue",
+        "type": "melee",
+        "lane": "bot",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -46.04,
+        "z": 58.5,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-663",
+        "kind": "minion",
+        "team": "blue",
+        "type": "melee",
+        "lane": "bot",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -44.95,
+        "z": 58.56,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-664",
+        "kind": "minion",
+        "team": "blue",
+        "type": "caster",
+        "lane": "bot",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": -47.06,
+        "z": 59.27,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-665",
+        "kind": "minion",
+        "team": "blue",
+        "type": "caster",
+        "lane": "bot",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": -45.97,
+        "z": 59.33,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-666",
+        "kind": "minion",
+        "team": "blue",
+        "type": "caster",
+        "lane": "bot",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": -44.88,
+        "z": 59.38,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-667",
+        "kind": "minion",
+        "team": "blue",
+        "type": "siege",
+        "lane": "bot",
+        "archetype": "lane_elite",
+        "modelKey": "lane_elite",
+        "scale": 1.45,
+        "x": -47.87,
+        "z": 60.01,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_elite.glb",
+        "resolved": "lane_elite",
+        "visualScale": 1.45,
+        "meshes": 1,
+        "triangles": 7067,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-668",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "bot",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": 59.64,
+        "z": -46.54,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-669",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "bot",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": 58.88,
+        "z": -46.6,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-670",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "bot",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": 58.11,
+        "z": -46.66,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-671",
+        "kind": "minion",
+        "team": "red",
+        "type": "caster",
+        "lane": "bot",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": 59.7,
+        "z": -45.35,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-672",
+        "kind": "minion",
+        "team": "red",
+        "type": "caster",
+        "lane": "bot",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": 58.95,
+        "z": -45.41,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-673",
+        "kind": "minion",
+        "team": "red",
+        "type": "caster",
+        "lane": "bot",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": 58.19,
+        "z": -45.47,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-674",
+        "kind": "minion",
+        "team": "red",
+        "type": "siege",
+        "lane": "bot",
+        "archetype": "lane_elite",
+        "modelKey": "lane_elite",
+        "scale": 1.45,
+        "x": 59.63,
+        "z": -45.01,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_elite.glb",
+        "resolved": "lane_elite",
+        "visualScale": 1.45,
+        "meshes": 1,
+        "triangles": 7067,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      }
+    ],
+    "screenshot": [
+      {
+        "id": "minion-21",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -7.82,
+        "z": 7.92,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-22",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -7.68,
+        "z": 7.78,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-24",
+        "kind": "minion",
+        "team": "red",
+        "type": "caster",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": 0.65,
+        "z": -0.61,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-25",
+        "kind": "minion",
+        "team": "red",
+        "type": "caster",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": 0.6,
+        "z": -0.58,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-218",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -7.82,
+        "z": 7.92,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-219",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -7.68,
+        "z": 7.78,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-220",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -7.71,
+        "z": 7.81,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-222",
+        "kind": "minion",
+        "team": "red",
+        "type": "caster",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion_caster",
+        "scale": 1,
+        "x": 0.6,
+        "z": -0.59,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-647",
+        "kind": "minion",
+        "team": "blue",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -6,
+        "z": 2.5,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-648",
+        "kind": "minion",
+        "team": "blue",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -2,
+        "z": 2.5,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-649",
+        "kind": "minion",
+        "team": "blue",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": 2,
+        "z": 2.5,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-653",
+        "kind": "minion",
+        "team": "blue",
+        "type": "siege",
+        "lane": "mid",
+        "archetype": "lane_elite",
+        "modelKey": "lane_elite",
+        "scale": 1.45,
+        "x": 6,
+        "z": 2.5,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_elite.glb",
+        "resolved": "lane_elite",
+        "visualScale": 1.45,
+        "meshes": 1,
+        "triangles": 7067,
+        "textured": 1,
+        "colors": [
+          "#cad5ff"
+        ],
+        "emissive": [
+          "#194ca0"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#2f7dff",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-654",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -6,
+        "z": -3.5,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-655",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": -2,
+        "z": -3.5,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-656",
+        "kind": "minion",
+        "team": "red",
+        "type": "melee",
+        "lane": "mid",
+        "archetype": "lane_minion",
+        "modelKey": "lane_minion",
+        "scale": 1,
+        "x": 2,
+        "z": -3.5,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_minion.glb",
+        "resolved": "lane_minion",
+        "visualScale": 1,
+        "meshes": 1,
+        "triangles": 7351,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      },
+      {
+        "id": "minion-660",
+        "kind": "minion",
+        "team": "red",
+        "type": "siege",
+        "lane": "mid",
+        "archetype": "lane_elite",
+        "modelKey": "lane_elite",
+        "scale": 1.45,
+        "x": 6,
+        "z": -3.5,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/lane_elite.glb",
+        "resolved": "lane_elite",
+        "visualScale": 1.45,
+        "meshes": 1,
+        "triangles": 7067,
+        "textured": 1,
+        "colors": [
+          "#f3cbcb"
+        ],
+        "emissive": [
+          "#8d2121"
+        ],
+        "height": 1.2,
+        "ring": {
+          "visible": true,
+          "color": "#e23b3b",
+          "y": 0.05
+        }
+      }
+    ],
+    "summary": {
+      "time": 54.53,
+      "waves": [
+        {
+          "time": 3.0333333333333323,
+          "wave": 1
+        },
+        {
+          "time": 28.00000000000055,
+          "wave": 2
+        },
+        {
+          "time": 53.033333333332884,
+          "wave": 3
+        }
+      ],
+      "regular": 36,
+      "elite": 6,
+      "blue": 21,
+      "red": 21,
+      "regularHeight": 1.2,
+      "eliteHeight": 1.2,
+      "heightRatio": 1,
+      "eliteScales": [
+        1.45
+      ],
+      "regularScales": [
+        1
+      ]
+    }
+  },
+  "forest": {
+    "time": 93.03,
+    "seen": {
+      "forest_stalker": 54.57,
+      "forest_shaman": 54.57,
+      "forest_golem": 93.03
+    },
+    "natural": [
+      {
+        "id": "monster-296",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "ne-forest",
+        "archetype": "forest_stalker",
+        "modelKey": "forest_stalker",
+        "scale": 1.5,
+        "x": -14.53,
+        "z": 14.67,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_stalker.glb",
+        "resolved": "forest_stalker",
+        "visualScale": 1.5,
+        "meshes": 1,
+        "triangles": 7241,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 4.8,
+        "ring": null
+      },
+      {
+        "id": "monster-304",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "se-forest",
+        "archetype": "forest_stalker",
+        "modelKey": "forest_stalker",
+        "scale": 1.5,
+        "x": -14.58,
+        "z": 14.72,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_stalker.glb",
+        "resolved": "forest_stalker",
+        "visualScale": 1.5,
+        "meshes": 1,
+        "triangles": 7241,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 4.8,
+        "ring": null
+      },
+      {
+        "id": "monster-305",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "se-forest",
+        "archetype": "forest_stalker",
+        "modelKey": "forest_stalker",
+        "scale": 1.5,
+        "x": -14.58,
+        "z": 14.72,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_stalker.glb",
+        "resolved": "forest_stalker",
+        "visualScale": 1.5,
+        "meshes": 1,
+        "triangles": 7241,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 4.8,
+        "ring": null
+      },
+      {
+        "id": "monster-1349",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "timber_golem",
+        "denId": "nw-forest",
+        "archetype": "forest_golem",
+        "modelKey": "forest_golem",
+        "scale": 1.95,
+        "x": -34.53,
+        "z": -14.9,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_golem.glb",
+        "resolved": "forest_golem",
+        "visualScale": 1.95,
+        "meshes": 1,
+        "triangles": 7362,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 6.04,
+        "ring": null
+      },
+      {
+        "id": "monster-1350",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "nw-forest",
+        "archetype": "forest_shaman",
+        "modelKey": "forest_shaman",
+        "scale": 1.65,
+        "x": -32.33,
+        "z": -13.79,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_shaman.glb",
+        "resolved": "forest_shaman",
+        "visualScale": 1.65,
+        "meshes": 1,
+        "triangles": 6691,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 5.28,
+        "ring": null
+      },
+      {
+        "id": "monster-1351",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "ne-forest",
+        "archetype": "forest_stalker",
+        "modelKey": "forest_stalker",
+        "scale": 1.5,
+        "x": 13.57,
+        "z": -35.37,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_stalker.glb",
+        "resolved": "forest_stalker",
+        "visualScale": 1.5,
+        "meshes": 1,
+        "triangles": 7241,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 4.8,
+        "ring": null
+      },
+      {
+        "id": "monster-1352",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "ne-forest",
+        "archetype": "forest_stalker",
+        "modelKey": "forest_stalker",
+        "scale": 1.5,
+        "x": 15.16,
+        "z": -34.58,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_stalker.glb",
+        "resolved": "forest_stalker",
+        "visualScale": 1.5,
+        "meshes": 1,
+        "triangles": 7241,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 4.8,
+        "ring": null
+      },
+      {
+        "id": "monster-1353",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "ne-forest",
+        "archetype": "forest_stalker",
+        "modelKey": "forest_stalker",
+        "scale": 1.5,
+        "x": 16.76,
+        "z": -33.78,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_stalker.glb",
+        "resolved": "forest_stalker",
+        "visualScale": 1.5,
+        "meshes": 1,
+        "triangles": 7241,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 4.8,
+        "ring": null
+      },
+      {
+        "id": "monster-1354",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "ne-forest",
+        "archetype": "forest_shaman",
+        "modelKey": "forest_shaman",
+        "scale": 1.65,
+        "x": 17.51,
+        "z": -33.36,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_shaman.glb",
+        "resolved": "forest_shaman",
+        "visualScale": 1.65,
+        "meshes": 1,
+        "triangles": 6691,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 5.28,
+        "ring": null
+      },
+      {
+        "id": "monster-1355",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "timber_golem",
+        "denId": "sw-forest",
+        "archetype": "forest_golem",
+        "modelKey": "forest_golem",
+        "scale": 1.95,
+        "x": -15.09,
+        "z": 34.54,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_golem.glb",
+        "resolved": "forest_golem",
+        "visualScale": 1.95,
+        "meshes": 1,
+        "triangles": 7362,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 6.04,
+        "ring": null
+      },
+      {
+        "id": "monster-1356",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "sw-forest",
+        "archetype": "forest_shaman",
+        "modelKey": "forest_shaman",
+        "scale": 1.65,
+        "x": -12.91,
+        "z": 35.65,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_shaman.glb",
+        "resolved": "forest_shaman",
+        "visualScale": 1.65,
+        "meshes": 1,
+        "triangles": 6691,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 5.28,
+        "ring": null
+      },
+      {
+        "id": "monster-1357",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "se-forest",
+        "archetype": "forest_stalker",
+        "modelKey": "forest_stalker",
+        "scale": 1.5,
+        "x": 32.95,
+        "z": 14.03,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_stalker.glb",
+        "resolved": "forest_stalker",
+        "visualScale": 1.5,
+        "meshes": 1,
+        "triangles": 7241,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 4.8,
+        "ring": null
+      },
+      {
+        "id": "monster-1358",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "se-forest",
+        "archetype": "forest_stalker",
+        "modelKey": "forest_stalker",
+        "scale": 1.5,
+        "x": 34.55,
+        "z": 14.83,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_stalker.glb",
+        "resolved": "forest_stalker",
+        "visualScale": 1.5,
+        "meshes": 1,
+        "triangles": 7241,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 4.8,
+        "ring": null
+      },
+      {
+        "id": "monster-1359",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "se-forest",
+        "archetype": "forest_stalker",
+        "modelKey": "forest_stalker",
+        "scale": 1.5,
+        "x": 36.14,
+        "z": 15.62,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_stalker.glb",
+        "resolved": "forest_stalker",
+        "visualScale": 1.5,
+        "meshes": 1,
+        "triangles": 7241,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 4.8,
+        "ring": null
+      },
+      {
+        "id": "monster-1360",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "se-forest",
+        "archetype": "forest_shaman",
+        "modelKey": "forest_shaman",
+        "scale": 1.65,
+        "x": 36.93,
+        "z": 16.08,
+        "visible": true,
+        "onScreen": false,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_shaman.glb",
+        "resolved": "forest_shaman",
+        "visualScale": 1.65,
+        "meshes": 1,
+        "triangles": 6691,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 5.28,
+        "ring": null
+      }
+    ],
+    "screenshot": [
+      {
+        "id": "monster-296",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "ne-forest",
+        "archetype": "forest_stalker",
+        "modelKey": "forest_stalker",
+        "scale": 1.5,
+        "x": -6,
+        "z": 0,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_stalker.glb",
+        "resolved": "forest_stalker",
+        "visualScale": 1.5,
+        "meshes": 1,
+        "triangles": 7241,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 4.8,
+        "ring": null
+      },
+      {
+        "id": "monster-1349",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "timber_golem",
+        "denId": "nw-forest",
+        "archetype": "forest_golem",
+        "modelKey": "forest_golem",
+        "scale": 1.95,
+        "x": 0,
+        "z": 0,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_golem.glb",
+        "resolved": "forest_golem",
+        "visualScale": 1.95,
+        "meshes": 1,
+        "triangles": 7362,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 6.04,
+        "ring": null
+      },
+      {
+        "id": "monster-1350",
+        "kind": "monster",
+        "team": "neutral",
+        "type": "briar_stalker",
+        "denId": "nw-forest",
+        "archetype": "forest_shaman",
+        "modelKey": "forest_shaman",
+        "scale": 1.65,
+        "x": 6,
+        "z": 0,
+        "visible": true,
+        "onScreen": true,
+        "source": "glb",
+        "url": "/assets/models/mobs/forest_shaman.glb",
+        "resolved": "forest_shaman",
+        "visualScale": 1.65,
+        "meshes": 1,
+        "triangles": 6691,
+        "textured": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emissive": [
+          "#000000"
+        ],
+        "height": 5.28,
+        "ring": null
+      }
+    ],
+    "summary": {
+      "forest_stalker": {
+        "count": 9,
+        "firstSeen": 54.57,
+        "scales": [
+          1.5
+        ],
+        "visualScales": [
+          1.5
+        ],
+        "heights": [
+          4.8
+        ],
+        "allGlb": true,
+        "expectedScale": 1.5,
+        "onScreen": true
+      },
+      "forest_golem": {
+        "count": 2,
+        "firstSeen": 93.03,
+        "scales": [
+          1.95
+        ],
+        "visualScales": [
+          1.95
+        ],
+        "heights": [
+          6.04
+        ],
+        "allGlb": true,
+        "expectedScale": 1.95,
+        "onScreen": true
+      },
+      "forest_shaman": {
+        "count": 4,
+        "firstSeen": 54.57,
+        "scales": [
+          1.65
+        ],
+        "visualScales": [
+          1.65
+        ],
+        "heights": [
+          5.28
+        ],
+        "allGlb": true,
+        "expectedScale": 1.65,
+        "onScreen": true
+      }
+    }
+  },
+  "mobPerformance": {
+    "fps": 1.4,
+    "renderedFps": 1.87,
+    "averageFrameMs": 713.37,
+    "p95FrameMs": 650,
+    "frames": 3,
+    "gameSeconds": 0,
+    "wallSeconds": 2.14,
+    "drawCalls": 511,
+    "maxDrawCalls": 511,
+    "triangles": 780903,
+    "geometries": 751,
+    "textures": 11,
+    "minions": 49,
+    "webgl2": true,
+    "contextLost": false,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "stealth": {
+    "bushes": [
+      {
+        "id": "bush-lane-top-30",
+        "x": -57.5,
+        "z": -14.705331265802577,
+        "radius": 4.125,
+        "zone": "lane"
+      },
+      {
+        "id": "bush-lane-top-70",
+        "x": -14.604450426012425,
+        "z": -67.919751161401,
+        "radius": 4.125,
+        "zone": "lane"
+      },
+      {
+        "id": "bush-lane-mid-30",
+        "x": -18.910912703473993,
+        "z": 26.689087296526015,
+        "radius": 4.125,
+        "zone": "lane"
+      },
+      {
+        "id": "bush-lane-mid-70",
+        "x": 18.91091270347398,
+        "z": -26.689087296526,
+        "radius": 4.125,
+        "zone": "lane"
+      },
+      {
+        "id": "bush-lane-bot-30",
+        "x": 14.792858964085504,
+        "z": 68.5,
+        "radius": 4.125,
+        "zone": "lane"
+      },
+      {
+        "id": "bush-lane-bot-70",
+        "x": 57.5,
+        "z": 14.792858964085497,
+        "radius": 4.125,
+        "zone": "lane"
+      },
+      {
+        "id": "bush-river-nw",
+        "x": -15,
+        "z": -15,
+        "radius": 4.125,
+        "zone": "river"
+      },
+      {
+        "id": "bush-river-se",
+        "x": 15,
+        "z": 15,
+        "radius": 4.125,
+        "zone": "river"
+      },
+      {
+        "id": "bush-river-n",
+        "x": 3.75,
+        "z": -27,
+        "radius": 4.125,
+        "zone": "river"
+      },
+      {
+        "id": "bush-river-s",
+        "x": -3.75,
+        "z": 27,
+        "radius": 4.125,
+        "zone": "river"
+      },
+      {
+        "id": "bush-forest-nw-forest-a",
+        "x": -27.9,
+        "z": -17.64,
+        "radius": 3.84,
+        "zone": "forest"
+      },
+      {
+        "id": "bush-forest-nw-forest-b",
+        "x": -39.78,
+        "z": -11.04,
+        "radius": 3.5999999999999996,
+        "zone": "forest"
+      },
+      {
+        "id": "bush-forest-ne-forest-a",
+        "x": 21.6,
+        "z": -37.14,
+        "radius": 3.84,
+        "zone": "forest"
+      },
+      {
+        "id": "bush-forest-sw-forest-a",
+        "x": -8.399999999999999,
+        "z": 31.86,
+        "radius": 3.84,
+        "zone": "forest"
+      },
+      {
+        "id": "bush-forest-sw-forest-b",
+        "x": -20.28,
+        "z": 38.46,
+        "radius": 3.5999999999999996,
+        "zone": "forest"
+      },
+      {
+        "id": "bush-forest-se-forest-a",
+        "x": 41.1,
+        "z": 12.36,
+        "radius": 3.84,
+        "zone": "forest"
+      }
+    ],
+    "bush": {
+      "id": "bush-river-se",
+      "x": 15,
+      "z": 15,
+      "radius": 4.125,
+      "zone": "river"
+    },
+    "initial": {
+      "time": 1.17,
+      "player": {
+        "id": "blue-0",
+        "team": "blue",
+        "alive": true,
+        "x": 22.13,
+        "z": 17,
+        "inBushId": null,
+        "stealthed": false,
+        "visibleToEnemy": true,
+        "visible": true,
+        "hpBarVisible": true,
+        "materials": [
+          {
+            "opacity": 1,
+            "transparent": false,
+            "textured": true
+          }
+        ]
+      },
+      "enemy": {
+        "id": "red-0",
+        "team": "red",
+        "alive": true,
+        "x": 64.5,
+        "z": -64.5,
+        "inBushId": null,
+        "stealthed": false,
+        "visibleToEnemy": true,
+        "visible": true,
+        "hpBarVisible": true,
+        "materials": [
+          {
+            "opacity": 1,
+            "transparent": false,
+            "textured": true
+          }
+        ]
+      },
+      "badge": false,
+      "badgeText": "◉ STEALTHED hidden in bush"
+    },
+    "walk": {
+      "target": {
+        "x": 15.000000149892367,
+        "z": 14.999999999999986
+      },
+      "steps": 37,
+      "distance": 0.1203800578078914
+    },
+    "playerInside": {
+      "time": 2.47,
+      "player": {
+        "id": "blue-0",
+        "team": "blue",
+        "alive": true,
+        "x": 15.12,
+        "z": 15.03,
+        "inBushId": "bush-river-se",
+        "stealthed": true,
+        "visibleToEnemy": false,
+        "visible": true,
+        "hpBarVisible": true,
+        "materials": [
+          {
+            "opacity": 0.48,
+            "transparent": true,
+            "textured": true
+          }
+        ]
+      },
+      "enemy": {
+        "id": "red-0",
+        "team": "red",
+        "alive": true,
+        "x": 64.5,
+        "z": -64.5,
+        "inBushId": null,
+        "stealthed": false,
+        "visibleToEnemy": true,
+        "visible": true,
+        "hpBarVisible": true,
+        "materials": [
+          {
+            "opacity": 1,
+            "transparent": false,
+            "textured": true
+          }
+        ]
+      },
+      "badge": true,
+      "badgeText": "◉ STEALTHED hidden in bush"
+    },
+    "enemyHidden": {
+      "time": 2.53,
+      "player": {
+        "id": "blue-0",
+        "team": "blue",
+        "alive": true,
+        "x": 22.13,
+        "z": 17,
+        "inBushId": null,
+        "stealthed": false,
+        "visibleToEnemy": true,
+        "visible": true,
+        "hpBarVisible": true,
+        "materials": [
+          {
+            "opacity": 1,
+            "transparent": false,
+            "textured": true
+          }
+        ]
+      },
+      "enemy": {
+        "id": "red-0",
+        "team": "red",
+        "alive": true,
+        "x": 15,
+        "z": 15,
+        "inBushId": "bush-river-se",
+        "stealthed": true,
+        "visibleToEnemy": false,
+        "visible": false,
+        "hpBarVisible": false,
+        "materials": [
+          {
+            "opacity": 1,
+            "transparent": false,
+            "textured": true
+          }
+        ]
+      },
+      "badge": false,
+      "badgeText": "◉ STEALTHED hidden in bush"
+    },
+    "enemyRevealed": {
+      "time": 2.6,
+      "player": {
+        "id": "blue-0",
+        "team": "blue",
+        "alive": true,
+        "x": 16,
+        "z": 16,
+        "inBushId": "bush-river-se",
+        "stealthed": false,
+        "visibleToEnemy": true,
+        "visible": true,
+        "hpBarVisible": true,
+        "materials": [
+          {
+            "opacity": 0.48,
+            "transparent": true,
+            "textured": true
+          }
+        ]
+      },
+      "enemy": {
+        "id": "red-0",
+        "team": "red",
+        "alive": true,
+        "x": 15,
+        "z": 15,
+        "inBushId": "bush-river-se",
+        "stealthed": false,
+        "visibleToEnemy": true,
+        "visible": true,
+        "hpBarVisible": true,
+        "materials": [
+          {
+            "opacity": 1,
+            "transparent": false,
+            "textured": true
+          }
+        ]
+      },
+      "badge": false,
+      "badgeText": "◉ STEALTHED hidden in bush"
+    },
+    "bothOutside": {
+      "time": 2.67,
+      "player": {
+        "id": "blue-0",
+        "team": "blue",
+        "alive": true,
+        "x": 22.13,
+        "z": 17,
+        "inBushId": null,
+        "stealthed": false,
+        "visibleToEnemy": true,
+        "visible": true,
+        "hpBarVisible": true,
+        "materials": [
+          {
+            "opacity": 1,
+            "transparent": false,
+            "textured": true
+          }
+        ]
+      },
+      "enemy": {
+        "id": "red-0",
+        "team": "red",
+        "alive": true,
+        "x": 7.88,
+        "z": 13,
+        "inBushId": null,
+        "stealthed": false,
+        "visibleToEnemy": true,
+        "visible": true,
+        "hpBarVisible": true,
+        "materials": [
+          {
+            "opacity": 1,
+            "transparent": false,
+            "textured": true
+          }
+        ]
+      },
+      "badge": false,
+      "badgeText": "◉ STEALTHED hidden in bush"
+    }
+  },
+  "finishedAt": "2026-12-26T12:05:53.989Z",
+  "newModels": {
+    "lane_minion": {
+      "http200": 2,
+      "completed": 2,
+      "statuses": [
+        200,
+        200
+      ]
+    },
+    "lane_elite": {
+      "http200": 1,
+      "completed": 1,
+      "statuses": [
+        200
+      ]
+    },
+    "forest_stalker": {
+      "http200": 1,
+      "completed": 1,
+      "statuses": [
+        200
+      ]
+    },
+    "forest_golem": {
+      "http200": 1,
+      "completed": 1,
+      "statuses": [
+        200
+      ]
+    },
+    "forest_shaman": {
+      "http200": 1,
+      "completed": 1,
+      "statuses": [
+        200
+      ]
+    }
+  },
+  "summary": {
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "browserLogErrors": 0,
+    "notFound": 0,
+    "httpErrors": 0,
+    "failedRequests": 0,
+    "glb200": 22,
+    "uniqueGlb200": 11
+  },
+  "screenshotRetake": {
+    "summary": {
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "browserLogErrors": 0,
+      "notFound": 0,
+      "httpErrors": 0,
+      "failedRequests": 0,
+      "glb200": 11,
+      "uniqueGlb200": 11
+    },
+    "screenshots": [
+      {
+        "file": "/workspace/MOBA/qa/10_lane_mobs_meshy.png",
+        "width": 1280,
+        "height": 720,
+        "models": [
+          {
+            "id": "blue-0",
+            "kind": "champion",
+            "type": "kaelen",
+            "team": "blue",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/champions/kaelen.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 8000,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              1.35,
+              1.9,
+              1.35
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "blue-1",
+            "kind": "champion",
+            "type": "bramwell",
+            "team": "blue",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/champions/bramwell.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7340,
+            "textured": 1,
+            "onScreen": true,
+            "size": [
+              1.23,
+              1.9,
+              1.23
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "blue-2",
+            "kind": "champion",
+            "type": "jettrix",
+            "team": "blue",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/champions/jettrix.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7302,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              0.8,
+              1.89,
+              1.08
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "red-0",
+            "kind": "champion",
+            "type": "jettrix",
+            "team": "red",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/champions/jettrix.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7302,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              0.95,
+              1.89,
+              1.11
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "red-1",
+            "kind": "champion",
+            "type": "nyxia",
+            "team": "red",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/champions/nyxia.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6973,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              0.82,
+              1.89,
+              0.82
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "red-2",
+            "kind": "champion",
+            "type": "taliah",
+            "team": "red",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/champions/taliah.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6118,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              1.94,
+              1.13,
+              2.19
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "monster-294",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": true,
+            "size": [
+              9.94,
+              4.8,
+              9.82
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-295",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": true,
+            "size": [
+              9.94,
+              4.8,
+              9.82
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-297",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              9.92,
+              4.8,
+              9.85
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-298",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              9.92,
+              4.8,
+              9.85
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-300",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6691,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              3.9,
+              5.28,
+              3.9
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-302",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": true,
+            "size": [
+              9.94,
+              4.8,
+              9.82
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-303",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": true,
+            "size": [
+              9.94,
+              4.8,
+              9.83
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-304",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              9.92,
+              4.8,
+              9.85
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-305",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              9.92,
+              4.8,
+              9.85
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-306",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              9.92,
+              4.8,
+              9.85
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-307",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6691,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              3.9,
+              5.28,
+              3.9
+            ],
+            "expectedGlb": false
+          }
+        ],
+        "pendingGlb": 0,
+        "modelWaitMs": 1958
+      },
+      {
+        "file": "/workspace/MOBA/qa/11_forest_mobs_meshy.png",
+        "width": 1280,
+        "height": 720,
+        "models": [
+          {
+            "id": "blue-0",
+            "kind": "champion",
+            "type": "kaelen",
+            "team": "blue",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/champions/kaelen.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 8000,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              1.35,
+              1.9,
+              1.35
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "blue-1",
+            "kind": "champion",
+            "type": "bramwell",
+            "team": "blue",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/champions/bramwell.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7340,
+            "textured": 1,
+            "onScreen": true,
+            "size": [
+              1.23,
+              1.91,
+              1.23
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "blue-2",
+            "kind": "champion",
+            "type": "jettrix",
+            "team": "blue",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/champions/jettrix.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7302,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              1,
+              1.91,
+              1.11
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "red-0",
+            "kind": "champion",
+            "type": "jettrix",
+            "team": "red",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/champions/jettrix.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7302,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              0.95,
+              1.92,
+              1.11
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "red-1",
+            "kind": "champion",
+            "type": "nyxia",
+            "team": "red",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/champions/nyxia.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6973,
+            "textured": 1,
+            "onScreen": true,
+            "size": [
+              0.82,
+              1.91,
+              0.82
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "red-2",
+            "kind": "champion",
+            "type": "taliah",
+            "team": "red",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/champions/taliah.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6118,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              1.94,
+              1.13,
+              2.19
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "monster-300",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6691,
+            "textured": 1,
+            "onScreen": true,
+            "size": [
+              2.98,
+              5.28,
+              2.53
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-304",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": true,
+            "size": [
+              5.74,
+              4.8,
+              8.25
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-305",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": true,
+            "size": [
+              9.93,
+              4.8,
+              9.85
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-306",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": true,
+            "size": [
+              9.93,
+              4.8,
+              9.85
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-1414",
+            "kind": "monster",
+            "type": "timber_golem",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_golem.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7362,
+            "textured": 1,
+            "onScreen": true,
+            "size": [
+              4.53,
+              6.04,
+              3.53
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-1415",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6691,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              3.59,
+              5.28,
+              3.29
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-1416",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              9.85,
+              4.8,
+              8.55
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-1417",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              9.91,
+              4.8,
+              8.72
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-1418",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              9.96,
+              4.8,
+              8.89
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-1419",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6691,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              3.65,
+              5.28,
+              3.83
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-1420",
+            "kind": "monster",
+            "type": "timber_golem",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_golem.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7362,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              5.13,
+              6.04,
+              5.6
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-1421",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6691,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              3.49,
+              5.28,
+              3.73
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-1422",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              7.81,
+              4.8,
+              9.52
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-1423",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              7.64,
+              4.8,
+              9.43
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-1424",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_stalker.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 7241,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              7.48,
+              4.8,
+              9.34
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "monster-1425",
+            "kind": "monster",
+            "type": "briar_stalker",
+            "team": "neutral",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/mobs/forest_shaman.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6691,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              3.46,
+              5.28,
+              3.12
+            ],
+            "expectedGlb": false
+          },
+          {
+            "id": "convoy-1352",
+            "kind": "convoy",
+            "type": "tanker",
+            "team": "blue",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/vehicles/supply_truck.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6500,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              7.45,
+              4.21,
+              7.45
+            ],
+            "expectedGlb": true
+          },
+          {
+            "id": "convoy-1353",
+            "kind": "convoy",
+            "type": "tanker",
+            "team": "red",
+            "alive": true,
+            "url": "http://127.0.0.1:37397/assets/models/vehicles/supply_truck.glb",
+            "glb": true,
+            "meshes": 1,
+            "triangles": 6500,
+            "textured": 1,
+            "onScreen": false,
+            "size": [
+              7.45,
+              4.21,
+              7.45
+            ],
+            "expectedGlb": true
+          }
+        ],
+        "pendingGlb": 0,
+        "modelWaitMs": 1948
+      }
+    ],
+    "lane": {
+      "time": 54.53,
+      "waves": [
+        {
+          "time": 3.0333333333333323,
+          "wave": 1
+        },
+        {
+          "time": 28.00000000000055,
+          "wave": 2
+        },
+        {
+          "time": 53.033333333332884,
+          "wave": 3
+        }
+      ],
+      "regular": 36,
+      "elite": 6,
+      "blue": 21,
+      "red": 21,
+      "regularHeight": 1.2,
+      "eliteHeight": 1.2,
+      "heightRatio": 1,
+      "eliteScales": [
+        1.45
+      ],
+      "regularScales": [
+        1
+      ]
+    },
+    "forest": {
+      "forest_stalker": {
+        "count": 9,
+        "firstSeen": 54.57,
+        "scales": [
+          1.5
+        ],
+        "visualScales": [
+          1.5
+        ],
+        "heights": [
+          4.8
+        ],
+        "allGlb": true,
+        "expectedScale": 1.5,
+        "onScreen": true
+      },
+      "forest_golem": {
+        "count": 2,
+        "firstSeen": 93.03,
+        "scales": [
+          1.95
+        ],
+        "visualScales": [
+          1.95
+        ],
+        "heights": [
+          6.04
+        ],
+        "allGlb": true,
+        "expectedScale": 1.95,
+        "onScreen": true
+      },
+      "forest_shaman": {
+        "count": 5,
+        "firstSeen": 54.57,
+        "scales": [
+          1.65
+        ],
+        "visualScales": [
+          1.65
+        ],
+        "heights": [
+          5.28
+        ],
+        "allGlb": true,
+        "expectedScale": 1.65,
+        "onScreen": true
+      }
+    }
+  }
+}

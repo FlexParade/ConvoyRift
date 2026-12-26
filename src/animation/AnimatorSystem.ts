@@ -218,6 +218,30 @@ interface Wheel {
   angle: number;
 }
 
+interface LocomotionClips {
+  idle: THREE.AnimationClip | null;
+  walk: THREE.AnimationClip | null;
+  run: THREE.AnimationClip | null;
+  crouchIdle: THREE.AnimationClip | null;
+  crouchWalk: THREE.AnimationClip | null;
+  attack: THREE.AnimationClip | null;
+  cast: THREE.AnimationClip | null;
+}
+
+function findNamedClip(clips: readonly THREE.AnimationClip[], names: readonly string[]): THREE.AnimationClip | null {
+  for (const want of names) {
+    const w = normalize(want);
+    const exact = clips.find(c => normalize(c.name) === w);
+    if (exact) return exact;
+  }
+  for (const want of names) {
+    const w = normalize(want);
+    const part = clips.find(c => normalize(c.name).includes(w));
+    if (part) return part;
+  }
+  return null;
+}
+
 interface Layer {
   action: THREE.AnimationAction;
   clip: THREE.AnimationClip;
@@ -291,6 +315,13 @@ interface Entity {
   state: AnimationState;
   time: number;
   clock: number;
+  /** Stealth crouch blend 0..1 (visual only; never affects movement speed). */
+  crouch: number;
+  crouchTarget: number;
+  /** Named Meshy/Blender locomotion clips (Idle/Walk/Run/CrouchIdle/CrouchWalk/Attack/Cast). */
+  loco: LocomotionClips | null;
+  activeClip: THREE.AnimationClip | null;
+  sprinting: boolean;
   duration: number;
   impactAt: number;
   impacted: boolean;
@@ -653,6 +684,24 @@ export class AnimatorSystem {
     for (const state of STATES) clips[state] = matchClip(usable, state, options.clipMap?.[state]);
 
     const mixer = usable.length > 0 ? new THREE.AnimationMixer(root) : null;
+    let loco: LocomotionClips | null = null;
+    if (mixer) {
+      const found: LocomotionClips = {
+        idle: findNamedClip(usable, ['idle']),
+        walk: findNamedClip(usable, ['walk']),
+        run: findNamedClip(usable, ['run', 'sprint']),
+        crouchIdle: findNamedClip(usable, ['crouchidle', 'crouch_idle', 'stealthidle']),
+        crouchWalk: findNamedClip(usable, ['crouchwalk', 'crouch_walk', 'stealthwalk']),
+        attack: findNamedClip(usable, ['attack']),
+        cast: findNamedClip(usable, ['cast']),
+      };
+      if (found.walk || found.run || found.crouchIdle || found.crouchWalk || found.idle) loco = found;
+      // Prefer explicit Walk for the generic 'move' slot when both exist (Run is chosen by speed).
+      if (found.walk) clips.move = found.walk;
+      if (found.idle) clips.idle = found.idle;
+      if (found.attack) clips.attack = found.attack;
+      if (found.cast) for (const st of ['cast_q', 'cast_w', 'cast_e', 'cast_r'] as AnimationState[]) clips[st] = found.cast;
+    }
     const layers: Layer[] = [];
     const clipLayers = new Map<THREE.AnimationClip, Layer[]>();
     if (mixer) {
@@ -668,6 +717,19 @@ export class AnimatorSystem {
           layers.push(layer);
         }
         clipLayers.set(clip, pair);
+      }
+      if (loco) {
+        for (const clip of Object.values(loco)) {
+          if (!clip || clipLayers.has(clip)) continue;
+          const pair: Layer[] = [];
+          for (let i = 0; i < 2; i++) {
+            const c = i === 0 ? clip : clip.clone();
+            const layer: Layer = { action: mixer.clipAction(c), clip: c, weight: 0, from: 0, active: false };
+            pair.push(layer);
+            layers.push(layer);
+          }
+          clipLayers.set(clip, pair);
+        }
       }
     }
 
@@ -685,8 +747,9 @@ export class AnimatorSystem {
       id, root, kind, options, profile, forward, size, height,
       nodes, visualNodes: nodes.filter(n => n.visual), wheels, skinned,
       mixer, layers, clipLayers, clips, currentLayer: null,
+      loco, activeClip: null, sprinting: false,
       fadeTime: 0, fadeDuration: .12, fading: false, clipWeight: 0,
-      state: 'idle', time: 0, clock: (seed % 1000) / 1000 * TAU,
+      state: 'idle', time: 0, clock: (seed % 1000) / 1000 * TAU, crouch: 0, crouchTarget: 0,
       duration: 0, impactAt: 0, impacted: false, combo: 0, speedMultiplier: 1,
       vx: 0, vz: 0, yaw: rootYaw(root, forward), hasExplicitYaw: false, hasVelocity: false,
       turn: 0, lastPosition: root.position.clone(), phase: 0,
@@ -924,6 +987,20 @@ export class AnimatorSystem {
     return true;
   }
 
+  /** Crouch / crouch-walk while stealthed in a bush. Visual only. */
+  setCrouch(id: EntityId, crouched: boolean): void {
+    const e = this.entities.get(id);
+    if (e) e.crouchTarget = crouched ? 1 : 0;
+  }
+
+  getCrouch(id: EntityId): number {
+    return this.entities.get(id)?.crouch ?? 0;
+  }
+
+  getProfileId(id: EntityId): string | null {
+    return this.entities.get(id)?.profile.id ?? null;
+  }
+
   setVelocity(id: EntityId, vx: number, vz: number, yaw?: number): void {
     const e = this.entities.get(id);
     if (!e) return;
@@ -1033,10 +1110,59 @@ export class AnimatorSystem {
     this.notify(e, previous);
   }
 
+  /** Pick the skeletal clip for a state, honouring walk/run speed and stealth crouch. */
+  private resolveClip(e: Entity, state: AnimationState): THREE.AnimationClip | null {
+    const L = e.loco;
+    if (!L) return e.clips[state];
+    const speed = Math.hypot(e.vx, e.vz);
+    const moving = speed > .05;
+    const crouched = e.crouchTarget > 0.5 || e.crouch > 0.5;
+    const ref = Math.max(.1, finite(e.options.referenceSpeed ?? 2.8, 2.8));
+    const running = e.sprinting || speed > ref * 1.35;
+    if (state === 'attack') return L.attack ?? e.clips.attack;
+    if (state === 'cast_q' || state === 'cast_w' || state === 'cast_e' || state === 'cast_r') return L.cast ?? e.clips[state];
+    if (state === 'idle' || state === 'move' || state === 'stunned') {
+      if (crouched) {
+        if (state === 'move' || moving) return L.crouchWalk ?? L.crouchIdle ?? L.walk ?? e.clips[state];
+        return L.crouchIdle ?? L.crouchWalk ?? L.idle ?? e.clips[state];
+      }
+      if (state === 'move' || (state === 'stunned' && moving)) {
+        if (running) return L.run ?? L.walk ?? e.clips.move;
+        return L.walk ?? L.run ?? e.clips.move;
+      }
+      return L.idle ?? e.clips.idle;
+    }
+    if (state === 'dash') return L.run ?? L.walk ?? e.clips.dash;
+    return e.clips[state];
+  }
+
+  /** Re-evaluate locomotion clip when crouch / sprint / speed band changes without a state change. */
+  private syncLocomotionClip(e: Entity): void {
+    if (!e.mixer || !e.loco) return;
+    if (e.state !== 'idle' && e.state !== 'move') return;
+    const want = this.resolveClip(e, e.state);
+    if (want && want !== e.activeClip) this.playClip(e, e.state, true, .16);
+  }
+
+  /** Mark opening-sprint / haste so locomotion uses the Run clip. */
+  setSprinting(id: EntityId, sprinting: boolean): void {
+    const e = this.entities.get(id);
+    if (e) e.sprinting = sprinting;
+  }
+
+  /** Debug/QA: names of clips bound to this entity and the currently active clip. */
+  getClipInfo(id: EntityId): { mode: string; active: string | null; clips: string[]; crouch: number } | null {
+    const e = this.entities.get(id);
+    if (!e) return null;
+    const clips = [...e.clipLayers.keys()].map(c => c.name);
+    return { mode: e.mixer ? 'skeletal' : e.skinned ? 'rigged' : 'procedural', active: e.activeClip?.name ?? null, clips, crouch: e.crouch };
+  }
+
   private playClip(e: Entity, state: AnimationState, restart: boolean, fade: number): void {
     if (!e.mixer) return;
-    const clip = e.clips[state];
-    if (!restart && e.currentLayer && clip && e.clipLayers.get(clip)?.includes(e.currentLayer)) return;
+    const clip = this.resolveClip(e, state);
+    if (!restart && e.currentLayer && clip && e.clipLayers.get(clip)?.includes(e.currentLayer)) { e.activeClip = clip; return; }
+    e.activeClip = clip;
 
     let next: Layer | null = null;
     if (clip) {
@@ -1108,9 +1234,10 @@ export class AnimatorSystem {
       if (layer.active) total += layer.weight;
     }
     e.clipWeight = clamp(total, 0, 1);
+    this.syncLocomotionClip(e);
     if (e.currentLayer && e.state === 'move') {
       const speed = Math.hypot(e.vx, e.vz);
-      const ref = Math.max(.1, finite(e.options.referenceSpeed ?? (e.kind === 'monster' ? 3 : 5), 5));
+      const ref = Math.max(.1, finite(e.options.referenceSpeed ?? (e.kind === 'monster' ? 3 : e.loco ? 2.8 : 5), e.loco ? 2.8 : 5));
       e.currentLayer.action.setEffectiveTimeScale(
         (speed > .05 ? clamp(speed / ref, .5, 1.8) : 1) * e.speedMultiplier,
       );
@@ -1190,6 +1317,25 @@ export class AnimatorSystem {
     }
 
     this.computePose(e, moveAmount);
+    e.crouch += (e.crouchTarget - e.crouch) * Math.min(1, dt * 8);
+    if (e.crouch > 0.001 && e.state !== 'death' && !(e.loco && (e.loco.crouchIdle || e.loco.crouchWalk))) {
+      const k = e.crouch;
+      const t = e.target;
+      const moving = moveAmount > 0;
+      const breath = Math.sin(e.clock * 2.4) * .012;
+      // Lowered posture + forward stealth hunch; crouch-walk keeps a shorter, quicker stride.
+      t[C.Y] = t[C.Y]! - (.30 + breath) * e.size * k;
+      t[C.Pitch] = t[C.Pitch]! + .30 * k;
+      t[C.SpinePitch] = t[C.SpinePitch]! + .26 * k;
+      t[C.Head] = t[C.Head]! - .18 * k;
+      t[C.KneeL] = t[C.KneeL]! - (.75 + (moving ? .15 : 0)) * k;
+      t[C.KneeR] = t[C.KneeR]! - (.75 + (moving ? .15 : 0)) * k;
+      t[C.LegL] = t[C.LegL]! * (1 - .35 * k) + .30 * k;
+      t[C.LegR] = t[C.LegR]! * (1 - .35 * k) + .22 * k;
+      t[C.ArmL] = t[C.ArmL]! + .25 * k;
+      t[C.ArmR] = t[C.ArmR]! + .25 * k;
+      t[C.SY] = t[C.SY]! - .06 * k;
+    }
     const omega = e.state === 'death' ? 13 :
       e.state === 'attack' || e.state === 'dash' ? 38 :
       isAction(e.state) ? 32 : e.kind === 'monster' ? 17 : 22;
@@ -1633,7 +1779,7 @@ export class AnimatorSystem {
     const f = e.forward;
     const cw = e.clipWeight;
     // Authored clips retain their motion; procedural accents sit on top.
-    const limb = 1 - cw * .78;
+    const limb = e.loco && cw > 0.01 ? 0 : 1 - cw * .78;
     const deathClip = e.state === 'death' && e.clips.death !== null;
     const body = deathClip ? 1 - cw : 1;
 

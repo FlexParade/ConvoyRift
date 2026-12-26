@@ -5,7 +5,9 @@
  *  - 5v5: 4 lanes (top, upper-mid, lower-mid, bot), 200m x 200m, deep forests
  * Blue base SW (-half, +half), Red base NE (+half, -half). XZ plane.
  */
-import type { ConvoyType, GameMode, LaneId, TeamId, TurretTier, Vec2 } from './types';
+import type { BushZone, ConvoyType, GameMode, LaneId, TeamId, TurretTier, Vec2 } from './types';
+
+export type { BushZone };
 
 export interface LaneConfig {
   id: LaneId;
@@ -34,6 +36,14 @@ export interface ForestDen {
   radius: number;
 }
 
+export interface LaneGuardianSpawn {
+  id: string;
+  team: TeamId;
+  lane: LaneId;
+  tier: 'outer' | 'inner' | 'citadel';
+  position: Vec2;
+}
+
 export interface ConvoyRoute {
   lane: LaneId;
   /** Blue depot -> Red side. Red convoys traverse it reversed. */
@@ -58,6 +68,12 @@ export interface MapConfig {
   forestDens: ForestDen[];
   convoyRoutes: ConvoyRoute[];
   fountainRadius: number;
+  /** Stealth bushes along lanes, river and forest flanks. */
+  bushes: BushZone[];
+  /** Jungle boss pit (apex behemoth spawns here every 90s). */
+  bossPit: Vec2;
+  /** 3 lane guardian bosses per lane per side. */
+  laneGuardians: LaneGuardianSpawn[];
 }
 
 export const MODE_TEAM_SIZE: Record<GameMode, number> = { '2v2': 2, '3v3': 3, '5v5': 5 };
@@ -87,7 +103,8 @@ export function pointAlongPath(path: Vec2[], t: number): Vec2 {
 }
 
 export function getMapConfig(mode: GameMode): MapConfig {
-  const mapSize = mode === '2v2' ? 120 : mode === '3v3' ? 150 : 200;
+  // Expanded ~1.35x so the jungle quadrants between lanes are generous and roomy.
+  const mapSize = mode === '2v2' ? 162 : mode === '3v3' ? 202 : 270;
   const h = mapSize / 2;
   const blueBase = v(-h * 0.76, h * 0.76);
   const redBase = v(h * 0.76, -h * 0.76);
@@ -161,10 +178,66 @@ export function getMapConfig(mode: GameMode): MapConfig {
     addDen('south-grove', 'South Grove', v(h * 0.05, h * 0.42), 'lower-mid', 0.5);
   }
 
+  // Stealth bushes: lane-side brush, river crossings, and forest flanks around each den.
+  const bushes: BushZone[] = [];
+  const addBush = (id: string, x: number, z: number, zone: BushZone['zone'], radius = h * 0.055) => {
+    bushes.push({ id, x, z, radius: Math.max(3.2, radius), zone });
+  };
+  for (const lane of lanes) {
+    for (const t of [0.3, 0.7]) {
+      const p = pointAlongPath(lane.waypoints, t);
+      const a = pointAlongPath(lane.waypoints, Math.max(0, t - 0.02));
+      const b = pointAlongPath(lane.waypoints, Math.min(1, t + 0.02));
+      let dx = b.x - a.x, dz = b.z - a.z;
+      const dl = Math.hypot(dx, dz) || 1;
+      dx /= dl; dz /= dl;
+      const side = t < 0.5 ? 1 : -1;
+      addBush('bush-lane-' + lane.id + '-' + Math.round(t * 100), p.x + (-dz * 5.5 * side), p.z + (dx * 5.5 * side), 'lane');
+    }
+  }
+  addBush('bush-river-nw', -h * 0.2, -h * 0.2, 'river');
+  addBush('bush-river-se', h * 0.2, h * 0.2, 'river');
+  if (mode !== '2v2') {
+    addBush('bush-river-n', h * 0.05, -h * 0.36, 'river');
+    addBush('bush-river-s', -h * 0.05, h * 0.36, 'river');
+  }
+  dens.forEach((den, i) => {
+    const k = den.radius * 0.55;
+    addBush('bush-forest-' + den.id + '-a', den.position.x + k, den.position.z - k * 0.4, 'forest', den.radius * 0.32);
+    if (mode === '5v5' || i % 2 === 0) addBush('bush-forest-' + den.id + '-b', den.position.x - k * 0.8, den.position.z + k * 0.6, 'forest', den.radius * 0.3);
+  });
+
   const convoyRoutes: ConvoyRoute[] = middleLanes.map((lane) => ({
     lane,
     waypoints: lanes.find((l) => l.id === lane)!.waypoints.map((p) => ({ ...p })),
   }));
+
+  // Lane guardians: outer / inner / citadel boss beside each lane on both sides, offset off the lane.
+  const laneGuardians: LaneGuardianSpawn[] = [];
+  const guardianTiers: { tier: LaneGuardianSpawn['tier']; blueT: number }[] = [
+    { tier: 'outer', blueT: 0.33 }, { tier: 'inner', blueT: 0.21 }, { tier: 'citadel', blueT: 0.1 },
+  ];
+  for (const lane of lanes) {
+    for (const g of guardianTiers) {
+      for (const team of ['blue', 'red'] as TeamId[]) {
+        const t = team === 'blue' ? g.blueT : 1 - g.blueT;
+        const p = pointAlongPath(lane.waypoints, t);
+        const a = pointAlongPath(lane.waypoints, Math.max(0, t - 0.01));
+        const b = pointAlongPath(lane.waypoints, Math.min(1, t + 0.01));
+        let dx = b.x - a.x, dz = b.z - a.z;
+        const dl = Math.hypot(dx, dz) || 1;
+        dx /= dl; dz /= dl;
+        let nx = -dz, nz = dx;
+        const off = 6.5;
+        let gx = p.x + nx * off, gz = p.z + nz * off;
+        if (Math.max(Math.abs(gx), Math.abs(gz)) > h - 4) { gx = p.x - nx * off; gz = p.z - nz * off; }
+        laneGuardians.push({ id: 'guardian-' + team + '-' + lane.id + '-' + g.tier, team, lane: lane.id, tier: g.tier, position: v(gx, gz) });
+      }
+    }
+  }
+
+  // Jungle boss pit: roomy jungle quadrant on the anti-diagonal.
+  const bossPit = mode === '5v5' ? v(-h * 0.5, -h * 0.55) : v(-h * 0.44, -h * 0.44);
 
   return {
     mode,
@@ -183,13 +256,17 @@ export function getMapConfig(mode: GameMode): MapConfig {
     forestDens: dens,
     convoyRoutes,
     fountainRadius: 9,
+    bushes,
+    bossPit,
+    laneGuardians,
   };
 }
 
-export const CONVOY_STATS: Record<ConvoyType, { hp: number; speed: number; name: string }> = {
-  supply: { hp: 1400, speed: 2.6, name: 'Armored Supply Truck' },
-  tanker: { hp: 1800, speed: 2.3, name: 'Fuel Tanker Rig' },
-  siege: { hp: 2400, speed: 2.1, name: 'Heavy Siege Convoy' },
+/** Heavy armored convoys: ~3x the original HP so bringing one down takes sustained team effort. */
+export const CONVOY_STATS: Record<ConvoyType, { hp: number; speed: number; armor: number; name: string }> = {
+  supply: { hp: 4500, speed: 2.2, armor: 45, name: 'Armored Supply Truck' },
+  tanker: { hp: 5400, speed: 2.0, armor: 52, name: 'Fuel Tanker Rig' },
+  siege: { hp: 6500, speed: 1.8, armor: 60, name: 'Heavy Siege Convoy' },
 };
 
 export function fountainOf(map: MapConfig, team: TeamId): Vec2 {

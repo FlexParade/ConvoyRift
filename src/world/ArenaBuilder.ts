@@ -10,6 +10,7 @@
  * or an existing MapConfig from gameplay, so visuals always line up with simulation coordinates.
  */
 import * as THREE from 'three';
+import { sharpenTexture } from '../engine/renderer';
 import { getMapConfig, pointAlongPath, type MapConfig, type ForestDen } from '../game/MapConfig';
 import type { GameMode, LaneId, TeamId, TurretTier, Vec2 } from '../game/types';
 import {
@@ -784,6 +785,43 @@ function buildGround(layout: ArenaLayout): THREE.Mesh {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
+  // High-resolution detail texture (2048) multiplied over the vertex colours: crisp grain, pebbles, cracks.
+  if (typeof document !== 'undefined') {
+    const TS = 2048;
+    const canvas = document.createElement('canvas');
+    canvas.width = TS; canvas.height = TS;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const img = ctx.createImageData(TS, TS);
+      const d = img.data;
+      const tr = makeRng(777);
+      for (let i = 0; i < TS * TS; i++) {
+        const n = tr();
+        const v = 214 + Math.floor(n * 41);
+        d[i * 4] = v; d[i * 4 + 1] = v; d[i * 4 + 2] = v; d[i * 4 + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      // Pebbles / clumps
+      for (let i = 0; i < 9000; i++) {
+        const x = tr() * TS, y = tr() * TS, r = 1.5 + tr() * 5;
+        const shade = tr() > 0.5 ? 255 : 170;
+        ctx.fillStyle = 'rgba(' + shade + ',' + shade + ',' + shade + ',' + (0.12 + tr() * 0.2).toFixed(3) + ')';
+        ctx.beginPath(); ctx.ellipse(x, y, r, r * (0.6 + tr() * 0.6), tr() * Math.PI, 0, Math.PI * 2); ctx.fill();
+      }
+      // Fine cracks / grass strokes
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 5000; i++) {
+        const x = tr() * TS, y = tr() * TS, a = tr() * Math.PI * 2, l = 4 + tr() * 14;
+        ctx.strokeStyle = tr() > 0.5 ? 'rgba(255,255,255,0.16)' : 'rgba(120,120,120,0.18)';
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(size / 6, size / 6);
+      sharpenTexture(tex, true);
+      mat.map = tex;
+    }
+  }
   const ground = new THREE.Mesh(geo, mat);
   ground.name = 'Terrain';
   ground.receiveShadow = true;
@@ -1004,6 +1042,7 @@ export function buildArena(scene: THREE.Scene | null, options: ArenaBuildOptions
     { p: layout.fountains.blue, r: layout.fountainRadius + 1 },
     { p: layout.fountains.red, r: layout.fountainRadius + 1 },
   ];
+  const cfg0 = layout.source;
   const isValid = (x: number, z: number): boolean => {
     if (Math.max(Math.abs(x), Math.abs(z)) > h - 1.2) return false;
     for (const lane of layout.lanes) {
@@ -1017,6 +1056,8 @@ export function buildArena(scene: THREE.Scene | null, options: ArenaBuildOptions
     }
     for (const t of layout.turrets) if (Math.hypot(x - t.position.x, z - t.position.z) < 3.5) return false;
     for (const b of layout.brushPatches) if (Math.hypot(x - b.x, z - b.z) < b.radius + 0.5) return false;
+    for (const g of cfg0.laneGuardians ?? []) if (Math.hypot(x - g.position.x, z - g.position.z) < 7) return false;
+    if (cfg0.bossPit && Math.hypot(x - cfg0.bossPit.x, z - cfg0.bossPit.z) < 10) return false;
     return true;
   };
   const jungle = buildJungleScatter({
