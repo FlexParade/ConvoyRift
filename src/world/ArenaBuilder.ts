@@ -10,8 +10,7 @@
  * or an existing MapConfig from gameplay, so visuals always line up with simulation coordinates.
  */
 import * as THREE from 'three';
-import { sharpenTexture } from '../engine/renderer';
-import { getMapConfig, getGroundHeight, pointAlongPath, type MapConfig, type ForestDen } from '../game/MapConfig';
+import { getMapConfig, pointAlongPath, type MapConfig, type ForestDen } from '../game/MapConfig';
 import type { GameMode, LaneId, TeamId, TurretTier, Vec2 } from '../game/types';
 import {
   buildJungleScatter,
@@ -775,12 +774,12 @@ function buildGround(layout: ArenaLayout): THREE.Mesh {
 
   const cJungleA = new THREE.Color(0x163822);
   const cJungleB = new THREE.Color(0x214a2a);
-  const cLane = new THREE.Color(0xd7c7a0);
+  const cLane = new THREE.Color(0xc4b48a);
   const cLaneEdge = new THREE.Color(0x6e5b3e);
-  const cLaneStripe = new THREE.Color(0xf4efe2);
+  const cLaneStripe = new THREE.Color(0xa89068);
   const cHigh = new THREE.Color(0x2a3038);
-  const cHighEdge = new THREE.Color(0x6a5530);
-  const cHighStripe = new THREE.Color(0xe7c56a);
+  const cHighEdge = new THREE.Color(0x5c5344);
+  const cHighStripe = new THREE.Color(0x8d7344);
   const cRiver = new THREE.Color(0x1d6078);
   const cTrail = new THREE.Color(0x8a6840);
   const cBorder = new THREE.Color(0x0e1c14);
@@ -793,7 +792,6 @@ function buildGround(layout: ArenaLayout): THREE.Mesh {
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
-    pos.setY(i, getGroundHeight(layout.source, x, z));
     tmp.copy(cJungleA).lerp(cJungleB, jitter[i]);
     if (Math.max(Math.abs(x), Math.abs(z)) > h - 1.5) tmp.copy(cBorder);
 
@@ -806,7 +804,7 @@ function buildGround(layout: ArenaLayout): THREE.Mesh {
     const redBase = Math.hypot(x - layout.nexuses.red.x, z - layout.nexuses.red.z);
     if (blueBase < layout.baseRadius) tmp.copy(cBluePlaza);
     if (redBase < layout.baseRadius) tmp.copy(cRedPlaza);
-    if (bluePad < layout.fountainRadius + 1.2 || redPad < layout.fountainRadius + 1.2) tmp.copy(cPad);
+    if (bluePad < layout.fountainRadius || redPad < layout.fountainRadius) tmp.lerp(cPad, 0.45);
 
     for (const camp of layout.camps) {
       if (distToPath(x, z, camp.trail) < 1.6) tmp.copy(cTrail);
@@ -830,48 +828,14 @@ function buildGround(layout: ArenaLayout): THREE.Mesh {
     colors[i * 3 + 2] = tmp.b;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  geo.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
-  // High-resolution detail texture (2048) multiplied over the vertex colours: crisp grain, pebbles, cracks.
-  if (typeof document !== 'undefined') {
-    const TS = 2048;
-    const canvas = document.createElement('canvas');
-    canvas.width = TS; canvas.height = TS;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      const img = ctx.createImageData(TS, TS);
-      const d = img.data;
-      const tr = makeRng(777);
-      for (let i = 0; i < TS * TS; i++) {
-        const n = tr();
-        const v = 214 + Math.floor(n * 41);
-        d[i * 4] = v; d[i * 4 + 1] = v; d[i * 4 + 2] = v; d[i * 4 + 3] = 255;
-      }
-      ctx.putImageData(img, 0, 0);
-      // Pebbles / clumps
-      for (let i = 0; i < 9000; i++) {
-        const x = tr() * TS, y = tr() * TS, r = 1.5 + tr() * 5;
-        const shade = tr() > 0.5 ? 255 : 170;
-        ctx.fillStyle = 'rgba(' + shade + ',' + shade + ',' + shade + ',' + (0.12 + tr() * 0.2).toFixed(3) + ')';
-        ctx.beginPath(); ctx.ellipse(x, y, r, r * (0.6 + tr() * 0.6), tr() * Math.PI, 0, Math.PI * 2); ctx.fill();
-      }
-      // Fine cracks / grass strokes
-      ctx.lineWidth = 1.2;
-      for (let i = 0; i < 5000; i++) {
-        const x = tr() * TS, y = tr() * TS, a = tr() * Math.PI * 2, l = 4 + tr() * 14;
-        ctx.strokeStyle = tr() > 0.5 ? 'rgba(255,255,255,0.16)' : 'rgba(120,120,120,0.18)';
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
-      }
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(size / 6, size / 6);
-      sharpenTexture(tex, true);
-      mat.map = tex;
-    }
-  }
+  const mat = new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.92, metalness: 0,
+    polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2,
+  });
   const ground = new THREE.Mesh(geo, mat);
   ground.name = 'Terrain';
   ground.receiveShadow = true;
+  ground.position.y = -0.04;
   return ground;
 }
 
@@ -903,10 +867,10 @@ function buildLaneTrim(layout: ArenaLayout): THREE.Group {
     const hw = lane.width / 2;
     for (const s of [-1, 1]) {
       const offset = offsetPath(lane.waypoints, s * (hw + 0.25));
-      const color = lane.isHighway ? 0xffb13b : 0xd8c89a;
+      const color = lane.isHighway ? 0x8a7048 : 0x6d624c;
       const m = new THREE.Mesh(
-        ribbonGeometry(offset, 0.35, 0.035),
-        new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: lane.isHighway ? 0.9 : 0.25, roughness: 0.6 }),
+        ribbonGeometry(offset, 0.22, 0.06),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.05 }),
       );
       m.receiveShadow = true;
       g.add(m);
@@ -981,7 +945,7 @@ function buildRiver(layout: ArenaLayout): THREE.Group {
   g.name = 'River';
   const water = new THREE.Mesh(
     ribbonGeometry(layout.river.points, layout.river.width * 0.92, 0.02),
-    new THREE.MeshStandardMaterial({ color: 0x3d9fc0, emissive: 0x1d5f7a, emissiveIntensity: 0.35, transparent: true, opacity: 0.82, roughness: 0.15, metalness: 0.2 }),
+    new THREE.MeshStandardMaterial({ color: 0x1a4d62, roughness: 0.35, metalness: 0.05, transparent: true, opacity: 0.9 }),
   );
   g.add(water);
   return g;

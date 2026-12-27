@@ -112,6 +112,61 @@ export const GAIT_TUNINGS: Readonly<Record<GaitStyle, GaitTuning>> = {
   forest_golem: gaitTuning('forest_golem'), forest_shaman: gaitTuning('forest_shaman'), monster: gaitTuning('monster'),
 };
 
+/** How a body carries itself on top of the shared walk clip. */
+interface MoveSignature {
+  /** Step rate. Tanks drag, assassins dart. */
+  cadence: number;
+  /** Forward torso pitch while moving, radians. */
+  lean: number;
+  /** Vertical step bob, metres. */
+  bob: number;
+  /** Side-to-side hip sway, radians. */
+  sway: number;
+  /** Extra arm motion blended over the clip. 0 keeps the clip's arms. */
+  arm: number;
+  /** Idle hover height, metres. Mages only. */
+  hover: number;
+}
+
+const GAIT_SIGNATURE: Record<GaitStyle, MoveSignature> = {
+  tank:           { cadence: 0.70, lean: 0.06, bob: 0.09, sway: 0.14, arm: 0.30, hover: 0 },
+  bruiser:        { cadence: 0.96, lean: 0.30, bob: 0.06, sway: 0.08, arm: 0.70, hover: 0 },
+  fighter:        { cadence: 1.06, lean: 0.22, bob: 0.04, sway: 0.05, arm: 0.55, hover: 0 },
+  assassin:       { cadence: 1.38, lean: 0.48, bob: 0.02, sway: 0.03, arm: 0.22, hover: 0 },
+  marksman:       { cadence: 1.04, lean: 0.12, bob: 0.02, sway: 0.02, arm: 0.10, hover: 0 },
+  mage:           { cadence: 0.92, lean: 0.08, bob: 0.02, sway: 0.04, arm: 0.40, hover: 0.08 },
+  support:        { cadence: 0.90, lean: 0.10, bob: 0.035, sway: 0.04, arm: 0.48, hover: 0.02 },
+  lane_minion:    { cadence: 1.28, lean: 0.08, bob: 0.05, sway: 0.07, arm: 0.75, hover: 0 },
+  lane_elite:     { cadence: 0.82, lean: 0.12, bob: 0.07, sway: 0.12, arm: 0.40, hover: 0 },
+  forest_stalker: { cadence: 1.32, lean: 0.46, bob: 0.02, sway: 0.05, arm: 0.20, hover: 0 },
+  forest_golem:   { cadence: 0.60, lean: 0.10, bob: 0.12, sway: 0.16, arm: 0.28, hover: 0 },
+  forest_shaman:  { cadence: 0.84, lean: 0.04, bob: 0.03, sway: 0.06, arm: 0.55, hover: 0.10 },
+  monster:        { cadence: 0.88, lean: 0.16, bob: 0.07, sway: 0.10, arm: 0.45, hover: 0 },
+};
+
+/** Per-champion read so three assassins do not share one dart. */
+const CHAMPION_SIGNATURE: Record<string, MoveSignature> = {
+  kaelen:   { cadence: 1.05, lean: 0.24, bob: 0.045, sway: 0.05, arm: 0.70, hover: 0 },
+  vespera:  { cadence: 1.18, lean: 0.42, bob: 0.02,  sway: 0.04, arm: 0.62, hover: 0 },
+  bramwell: { cadence: 0.66, lean: 0.05, bob: 0.10,  sway: 0.16, arm: 0.18, hover: 0 },
+  sera:     { cadence: 0.88, lean: 0.04, bob: 0.015, sway: 0.03, arm: 0.48, hover: 0.11 },
+  jettrix:  { cadence: 1.22, lean: 0.20, bob: 0.018, sway: 0.02, arm: 0.08, hover: 0 },
+  mordekai: { cadence: 0.76, lean: 0.14, bob: 0.08,  sway: 0.10, arm: 0.85, hover: 0 },
+  nyxia:    { cadence: 1.48, lean: 0.55, bob: 0.015, sway: 0.08, arm: 0.16, hover: 0 },
+  orin:     { cadence: 1.00, lean: 0.18, bob: 0.03,  sway: 0.04, arm: 0.68, hover: 0.03 },
+  taliah:   { cadence: 0.90, lean: 0.08, bob: 0.04,  sway: 0.05, arm: 0.58, hover: 0.035 },
+  garrick:  { cadence: 1.02, lean: 0.34, bob: 0.07,  sway: 0.09, arm: 0.82, hover: 0 },
+  lyra:     { cadence: 0.94, lean: 0.08, bob: 0.02,  sway: 0.015, arm: 0.12, hover: 0 },
+  zephyr:   { cadence: 1.12, lean: 0.06, bob: 0.02,  sway: 0.10, arm: 0.36, hover: 0.14 },
+  korr:     { cadence: 0.58, lean: 0.16, bob: 0.12,  sway: 0.13, arm: 0.34, hover: 0 },
+  vexel:    { cadence: 1.52, lean: 0.30, bob: 0.012, sway: 0.03, arm: 0.10, hover: 0 },
+  solstice: { cadence: 0.84, lean: 0.16, bob: 0.03,  sway: 0.07, arm: 0.42, hover: 0 },
+};
+
+function moveSignature(id: string, gait: GaitStyle): MoveSignature {
+  return CHAMPION_SIGNATURE[id] ?? GAIT_SIGNATURE[gait] ?? GAIT_SIGNATURE.fighter;
+}
+
 
 const TRUCK_PROFILE = champion('truck', 'Transport Truck', 'tank', 'None', 'thrust', .5, .2, 1, 0, 1, 0, 1, ['projectile', 'slam', 'raise', 'ultimate'], 1);
 
@@ -1804,7 +1859,8 @@ export class AnimatorSystem {
       if (!locoLayer) continue;
       const ref = Math.max(.1, finite(e.options.referenceSpeed ?? meta?.refSpeed ?? (e.kind === 'monster' ? 3 : 5), 3));
       const scale = speed > .05 ? clamp(speed / ref, .35, 3.2) : (meta?.locomotion ? .35 : 1);
-      layer.action.setEffectiveTimeScale(scale * e.speedMultiplier * layer.dir);
+      const cadence = moveSignature(e.profile.id, e.gaitStyle).cadence;
+      layer.action.setEffectiveTimeScale(scale * e.speedMultiplier * layer.dir * cadence);
     }
     e.mixer.update(dt);
   }
@@ -2428,23 +2484,23 @@ export class AnimatorSystem {
     const p = e.pose;
     const f = e.forward;
     const cw = e.clipWeight;
-    // Authored clips retain their motion; procedural accents sit on top.
-    const limb = e.loco && cw > 0.01 ? 0 : 1 - cw * .78;
+    const sig = moveSignature(e.profile.id, e.gaitStyle);
+    const clipLoco = !!(e.loco && cw > 0.01 && e.state !== 'death');
+    // The walk clip owns the legs. Arms, spine and the root still carry this body's signature.
+    const limb = clipLoco ? 0 : 1 - cw * .78;
+    const armLimb = clipLoco ? sig.arm : limb;
     const deathClip = e.state === 'death' && e.clips.death !== null;
-    const body = deathClip ? 1 - cw : (e.loco && cw > 0.01 ? 0.08 : 1);
+    const body = deathClip ? 1 - cw : (clipLoco ? 0.08 : 1);
 
     let pitch = p[C.Pitch]! * body + e.hitPitch;
-    if (e.loco && cw > 0.01 && e.state !== 'death') {
-      // Authored clips carry the stride; add only camera-readable class accents.
-      const mv = e.moveBlend;
-      const g = e.gait;
-      pitch += (g.style === 'assassin' ? .07 : g.style === 'forest_stalker' ? .08 : .02) * mv + .06 * e.runBlend * mv;
-      if (g.hover >= 1) {
-        pitch += .03 * mv;
-      }
-    }
     let yaw = p[C.Yaw]! * body;
     let roll = p[C.Roll]! * body + e.hitRoll;
+    if (e.loco && cw > 0.01 && e.state !== 'death') {
+      const mv = e.moveBlend;
+      pitch += sig.lean * mv;
+      roll += Math.sin(e.phase * TAU) * sig.sway * mv;
+      if (sig.hover > 0) pitch += 0.04 * mv;
+    }
     if (e.state === 'death' && !deathClip) {
       pitch = p[C.Pitch]!;
       roll = p[C.Roll]!;
@@ -2453,6 +2509,10 @@ export class AnimatorSystem {
     this.euler.set(pitch * f, yaw * f, roll, 'YXZ');
     this.bodyQ.setFromEuler(this.euler);
     this.bodyPosition.set(p[C.X]! * body, p[C.Y]! * body, p[C.Z]! * f * body);
+    if (clipLoco) {
+      const mv = Math.min(1.2, e.moveBlend);
+      this.bodyPosition.y += (Math.sin(e.phase * TAU * 2) * sig.bob + Math.sin(e.clock * 2.2) * sig.hover) * e.size * mv;
+    }
     // Recoil opposite the character's forward direction.
     this.bodyPosition.z -= e.hitX * .10 * e.size * f;
     this.bodyScale.set(
@@ -2492,23 +2552,23 @@ export class AnimatorSystem {
           case 'spine':
           case 'chest': {
             const k = n.part === 'chest' ? .4 : .6;
-            this.rotatePart(n, p[C.SpinePitch]! * f * k * limb, p[C.SpineYaw]! * f * k * limb, p[C.SpineRoll]! * k * limb);
+            this.rotatePart(n, p[C.SpinePitch]! * f * k * armLimb, p[C.SpineYaw]! * f * k * armLimb, p[C.SpineRoll]! * k * armLimb);
             break;
           }
           case 'head':
-            this.rotatePart(n, p[C.Head]! * f * limb, 0, 0);
+            this.rotatePart(n, p[C.Head]! * f * armLimb, 0, 0);
             break;
           case 'armL':
-            this.rotatePart(n, -p[C.ArmL]! * f * limb, p[C.ArmYawL]! * f * limb, p[C.SpreadL]! * f * limb);
+            this.rotatePart(n, -p[C.ArmL]! * f * armLimb, p[C.ArmYawL]! * f * armLimb, p[C.SpreadL]! * f * armLimb);
             break;
           case 'armR':
-            this.rotatePart(n, -p[C.ArmR]! * f * limb, p[C.ArmYawR]! * f * limb, -p[C.SpreadR]! * f * limb);
+            this.rotatePart(n, -p[C.ArmR]! * f * armLimb, p[C.ArmYawR]! * f * armLimb, -p[C.SpreadR]! * f * armLimb);
             break;
           case 'forearmL':
-            this.rotatePart(n, -p[C.ForeL]! * f * limb, 0, 0);
+            this.rotatePart(n, -p[C.ForeL]! * f * armLimb, 0, 0);
             break;
           case 'forearmR':
-            this.rotatePart(n, -p[C.ForeR]! * f * limb, 0, 0);
+            this.rotatePart(n, -p[C.ForeR]! * f * armLimb, 0, 0);
             break;
           case 'weapon':
           case 'weaponL': {
