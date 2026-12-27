@@ -530,9 +530,15 @@ func _die(source: Node) -> void:
 	has_move_order = false
 	attack_target = null
 	respawn_timer = 6.0 + 2.0 * float(level)
-	play_action("Death", 999.0)
-	if anim == null and model:
-		model.rotation.x = -PI / 2.0
+	var played_clip := false
+	if anim and anim.has_animation("Death"):
+		play_action("Death", 999.0)
+		played_clip = true
+	if not played_clip and model:
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(model, "rotation:x", -1.25, 0.62).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(model, "position:y", -0.28, 0.62)
 	died.emit(self)
 	if match_ref and match_ref.has_method("on_champion_died"):
 		match_ref.on_champion_died(self, source)
@@ -550,6 +556,7 @@ func respawn() -> void:
 	current_anim = ""
 	if model:
 		model.rotation.x = 0.0
+		model.position.y = 0.0
 	var p := spawn_point
 	if collision:
 		p = collision.resolve(p, RADIUS)

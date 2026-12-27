@@ -11,7 +11,7 @@
  */
 import * as THREE from 'three';
 import { sharpenTexture } from '../engine/renderer';
-import { getMapConfig, pointAlongPath, type MapConfig, type ForestDen } from '../game/MapConfig';
+import { getMapConfig, getGroundHeight, pointAlongPath, type MapConfig, type ForestDen } from '../game/MapConfig';
 import type { GameMode, LaneId, TeamId, TurretTier, Vec2 } from '../game/types';
 import {
   buildJungleScatter,
@@ -773,26 +773,40 @@ function buildGround(layout: ArenaLayout): THREE.Mesh {
   const jitter = new Float32Array(pos.count);
   for (let i = 0; i < pos.count; i++) jitter[i] = rng();
 
-  const cJungleA = new THREE.Color(0x244a2c);
-  const cJungleB = new THREE.Color(0x2f5a33);
-  const cLane = new THREE.Color(0xb9a77e);
-  const cLaneEdge = new THREE.Color(0x8f8060);
-  const cHigh = new THREE.Color(0x3b424c);
-  const cHighEdge = new THREE.Color(0x555e6a);
-  const cRiver = new THREE.Color(0x2b6f86);
-  const cTrail = new THREE.Color(0x6b5638);
-  const cBorder = new THREE.Color(0x1a2e1e);
+  const cJungleA = new THREE.Color(0x163822);
+  const cJungleB = new THREE.Color(0x214a2a);
+  const cLane = new THREE.Color(0xd7c7a0);
+  const cLaneEdge = new THREE.Color(0x6e5b3e);
+  const cLaneStripe = new THREE.Color(0xf4efe2);
+  const cHigh = new THREE.Color(0x2a3038);
+  const cHighEdge = new THREE.Color(0x6a5530);
+  const cHighStripe = new THREE.Color(0xe7c56a);
+  const cRiver = new THREE.Color(0x1d6078);
+  const cTrail = new THREE.Color(0x8a6840);
+  const cBorder = new THREE.Color(0x0e1c14);
+  const cBluePlaza = new THREE.Color(0x2c4f86);
+  const cRedPlaza = new THREE.Color(0x8a3030);
+  const cPad = new THREE.Color(0xe8e0cc);
   const tmp = new THREE.Color();
   const h = layout.halfSize;
 
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
+    pos.setY(i, getGroundHeight(layout.source, x, z));
     tmp.copy(cJungleA).lerp(cJungleB, jitter[i]);
     if (Math.max(Math.abs(x), Math.abs(z)) > h - 1.5) tmp.copy(cBorder);
 
     const dRiver = distToPath(x, z, layout.river.points);
     if (dRiver < layout.river.width / 2) tmp.copy(cRiver).offsetHSL(0, 0, (jitter[i] - 0.5) * 0.05);
+
+    const bluePad = Math.hypot(x - layout.fountains.blue.x, z - layout.fountains.blue.z);
+    const redPad = Math.hypot(x - layout.fountains.red.x, z - layout.fountains.red.z);
+    const blueBase = Math.hypot(x - layout.nexuses.blue.x, z - layout.nexuses.blue.z);
+    const redBase = Math.hypot(x - layout.nexuses.red.x, z - layout.nexuses.red.z);
+    if (blueBase < layout.baseRadius) tmp.copy(cBluePlaza);
+    if (redBase < layout.baseRadius) tmp.copy(cRedPlaza);
+    if (bluePad < layout.fountainRadius + 1.2 || redPad < layout.fountainRadius + 1.2) tmp.copy(cPad);
 
     for (const camp of layout.camps) {
       if (distToPath(x, z, camp.trail) < 1.6) tmp.copy(cTrail);
@@ -802,11 +816,13 @@ function buildGround(layout: ArenaLayout): THREE.Mesh {
       const d = distToPath(x, z, lane.waypoints);
       const hw = lane.width / 2;
       if (lane.isHighway) {
-        if (d < hw) tmp.copy(cHigh).offsetHSL(0, 0, (jitter[i] - 0.5) * 0.04);
-        else if (d < hw + 0.9) tmp.copy(cHighEdge);
+        if (d < 0.22) tmp.copy(cHighStripe);
+        else if (d < hw) tmp.copy(cHigh).offsetHSL(0, 0, (jitter[i] - 0.5) * 0.04);
+        else if (d < hw + 1.15) tmp.copy(cHighEdge);
       } else {
-        if (d < hw) tmp.copy(cLane).offsetHSL(0, 0, (jitter[i] - 0.5) * 0.05);
-        else if (d < hw + 0.8) tmp.copy(cLaneEdge);
+        if (d < 0.16) tmp.copy(cLaneStripe);
+        else if (d < hw) tmp.copy(cLane).offsetHSL(0, 0, (jitter[i] - 0.5) * 0.05);
+        else if (d < hw + 0.95) tmp.copy(cLaneEdge);
       }
     }
     colors[i * 3] = tmp.r;
@@ -814,6 +830,7 @@ function buildGround(layout: ArenaLayout): THREE.Mesh {
     colors[i * 3 + 2] = tmp.b;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
   // High-resolution detail texture (2048) multiplied over the vertex colours: crisp grain, pebbles, cracks.
   if (typeof document !== 'undefined') {

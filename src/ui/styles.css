@@ -209,7 +209,15 @@
 .cr-level { position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); min-width: 25px; height: 23px; padding: 0 4px; display: grid; place-items: center; background: #091428; border: 1px solid var(--cr-gold); color: var(--cr-text); font-weight: 700; font-size: 12px; }
 .cr-bottom-center { display: flex; flex-direction: column; gap: 7px; }
 .cr-skills { display: flex; align-items: flex-start; gap: 7px; }
-.cr-slot { position: relative; width: 54px; }
+.cr-slot { position: relative; width: 54px; display: flex; flex-direction: column; align-items: center; }
+.cr-emeralds { display: flex; justify-content: center; gap: 3px; height: 12px; margin-bottom: 3px; pointer-events: none; }
+.cr-emeralds i {
+  width: 8px; height: 11px; background: #fff;
+  clip-path: polygon(50% 0, 100% 34%, 76% 100%, 24% 100%, 0 34%);
+  opacity: 0; transform: translateY(3px) scale(0.35);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.cr-emeralds i.on { opacity: 1; transform: translateY(0) scale(1); }
 .cr-ui .cr-skill { position: relative; display: grid; place-items: center; width: 54px; height: 54px; padding: 0; overflow: hidden; border: 1px solid #8d7950; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 48%, #102039), #091428 78%); color: var(--cr-text); font-size: 25px; box-shadow: inset 0 0 10px rgba(0,0,0,.5); transition: border-color .12s, filter .12s; }
 .cr-ui .cr-skill:hover { border-color: #f0e6d2; filter: brightness(1.2); }
 .cr-skill-icon { display: grid; place-items: center; width: 100%; height: 100%; text-shadow: 0 0 10px var(--accent); }
@@ -218,9 +226,6 @@
 .cr-cooldown-text { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 17px; font-weight: 700; text-shadow: 0 1px 3px #000; font-variant-numeric: tabular-nums; pointer-events: none; }
 .cr-hotkey { position: absolute; left: 0; top: 0; min-width: 15px; padding: 1px 3px; background: rgba(5,11,22,.88); color: var(--cr-text); font-size: 10px; font-weight: 700; line-height: 13px; }
 .cr-skill-cost { position: absolute; right: 0; bottom: 0; padding: 0 3px; background: rgba(5,11,22,.85); color: #65e5dc; font-size: 9px; line-height: 13px; }
-.cr-pips { display: flex; gap: 2px; margin-top: 3px; }
-.cr-pips i { flex: 1; height: 3px; background: #293344; }
-.cr-pips i.filled { background: var(--cr-gold); }
 .cr-slot.is-no-mana .cr-skill-icon { filter: grayscale(1) brightness(.55); }
 .cr-slot.is-no-mana .cr-skill { background: #10213d; }
 .cr-slot.is-locked .cr-skill-icon { filter: grayscale(1); opacity: .3; }
@@ -484,6 +489,14 @@ html, body {
 }
 .cr-tb.is-pressed { transform: scale(.93); filter: brightness(1.25); }
 .cr-tb-wrap { position: relative; width: 56px; height: 56px; flex: none; }
+.cr-tb-emeralds { position: absolute; top: -13px; left: 0; right: 0; display: flex; justify-content: center; gap: 2px; height: 10px; pointer-events: none; }
+.cr-tb-emeralds i {
+  width: 7px; height: 10px; background: #fff;
+  clip-path: polygon(50% 0, 100% 34%, 76% 100%, 24% 100%, 0 34%);
+  opacity: 0; transform: translateY(3px) scale(0.35);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.cr-tb-emeralds i.on { opacity: 1; transform: translateY(0) scale(1); }
 .cr-tb-ability { width: 56px; height: 56px; }
 .cr-tb-letter { font: 800 22px/1 Georgia, serif; color: #fff4d6; text-shadow: 0 2px 4px #000; }
 .cr-tb-r .cr-tb-ability { border-color: #e0c58e; box-shadow: 0 0 12px rgba(224,197,142,.35), 0 3px 10px rgba(0,0,0,.5); }
@@ -503,7 +516,7 @@ html, body {
 .cr-tb.is-locked { filter: grayscale(.9) brightness(.6); }
 .cr-tb.is-dead { opacity: .55; }
 .cr-tb-plus {
-  position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%;
+  position: absolute; top: -28px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%;
   pointer-events: auto; padding: 0; font: 800 17px/20px sans-serif; color: #0b1a12;
   background: linear-gradient(180deg, #9dffb0, #3fcf6a); border: 2px solid #eafff0; box-shadow: 0 0 10px rgba(80,240,130,.7);
 }

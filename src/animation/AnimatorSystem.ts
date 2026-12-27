@@ -1612,8 +1612,8 @@ export class AnimatorSystem {
       duration = .32;
       impact = 2;
     } else if (next === 'death') {
-      duration = e.kind === 'monster' ? 1.05 : .8;
-      impact = .65;
+      duration = e.kind === 'monster' ? 1.35 : 1.15;
+      impact = .55;
     }
     if (opts.duration !== undefined && Number.isFinite(opts.duration) && opts.duration > 0) duration = opts.duration;
     e.duration = duration;
@@ -1983,25 +1983,31 @@ export class AnimatorSystem {
     }
 
     if (e.state === 'death') {
-      const fall = smooth((u - .08) / .62);
+      // Buckle, then tip. The pose holds on the last frame until respawn.
+      const buckle = smooth(Math.min(1, u / 0.32));
+      const fall = smooth(Math.max(0, (u - 0.2) / 0.72));
+      const side = p.deathSide;
       if (e.kind === 'monster') {
-        t[C.Roll] = p.deathSide * 1.48 * fall;
-        t[C.Pitch] = .22 * fall;
-        t[C.Y] = .10 * e.size * fall;
-        t[C.SX] = -.18 * fall;
+        t[C.Roll] = side * 1.55 * fall;
+        t[C.Pitch] = 0.35 * fall + 0.12 * buckle;
+        t[C.Y] = -0.22 * e.size * fall;
       } else {
-        t[C.Pitch] = -1.48 * fall;
-        t[C.Roll] = p.deathSide * .22 * fall;
-        t[C.Y] = .08 * e.size * fall;
-        t[C.SZ] = -.16 * fall;
+        t[C.Pitch] = -1.62 * fall;
+        t[C.Roll] = side * 0.42 * fall;
+        t[C.Y] = -0.28 * e.size * fall + 0.04 * e.size * buckle;
       }
-      t[C.ArmL] = .3 * fall;
-      t[C.ArmR] = .15 * fall;
-      t[C.SpreadL] = 1.0 * fall;
-      t[C.SpreadR] = .85 * fall;
-      t[C.LegL] = .12 * fall;
-      t[C.LegR] = -.08 * fall;
-      t[C.Head] = .25 * fall;
+      t[C.KneeL] = 1.05 * buckle * (1 - fall * 0.35);
+      t[C.KneeR] = 0.85 * buckle * (1 - fall * 0.35);
+      t[C.LegL] = 0.25 * fall;
+      t[C.LegR] = -0.18 * fall;
+      t[C.ArmL] = 1.15 * fall;
+      t[C.ArmR] = 0.95 * fall;
+      t[C.SpreadL] = 0.85 * fall;
+      t[C.SpreadR] = 0.7 * fall;
+      t[C.ForeL] = 0.35 * fall;
+      t[C.ForeR] = 0.28 * fall;
+      t[C.Head] = 0.55 * fall;
+      t[C.SpinePitch] = 0.4 * fall;
       return;
     }
 

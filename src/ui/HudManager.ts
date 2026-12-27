@@ -247,7 +247,7 @@ export class HudManager {
         sweep: root.querySelector<HTMLElement>('.cr-cooldown')!,
         timer: root.querySelector<HTMLElement>('.cr-cooldown-text')!,
         cost: root.querySelector<HTMLElement>('.cr-skill-cost')!,
-        pips: Array.from(root.querySelectorAll<HTMLElement>('.cr-pips i')),
+        pips: Array.from(root.querySelectorAll<HTMLElement>('.cr-emeralds i')),
         upgrade: root.querySelector<HTMLButtonElement>('.cr-upgrade')!,
         tooltip: root.querySelector<HTMLElement>('.cr-tooltip')!,
         tooltipSignature: ''
@@ -424,8 +424,8 @@ export class HudManager {
       else this.html(slot.icon, abilityIconMarkup(this.champion.id, key, this.champion.name) ?? iconMarkup(a?.icon ?? def.icon));
       for (let j = 0; j < slot.pips.length; j++) {
         const pip = slot.pips[j];
-        this.toggle(pip, 'filled', j < rank);
-        if (pip.hidden !== (j >= maxRank)) pip.hidden = j >= maxRank;
+        const show = j < rank && j < maxRank;
+        this.toggle(pip, 'on', show);
       }
       const upgrade = !dead && !!this.options.onUpgradeAbility && (a?.canUpgrade ?? ((p.skillPoints ?? 0) > 0 && rank < maxRank &&
         (key !== 'R' || level >= (rank >= 2 ? 15 : 6 + rank * 5))));
@@ -680,10 +680,12 @@ export class HudManager {
   }
 
   private template(): string {
+    const gems = '<span class="cr-emeralds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
     const skills = ABILITY_KEYS.map(k => '<div class="cr-slot ' + (k === 'R' ? 'cr-ultimate' : '') + '" data-ref="slot-' + k + '">' +
+      gems +
       '<button type="button" class="cr-upgrade" data-upgrade="' + k + '" aria-label="Upgrade ' + k + '" hidden>+</button>' +
       '<button type="button" class="cr-skill" data-action="' + k + '" aria-label="Ability ' + k + '"><span class="cr-skill-icon"></span><span class="cr-cooldown"></span><span class="cr-cooldown-text"></span><span class="cr-hotkey">' + k + '</span><span class="cr-skill-cost"></span></button>' +
-      '<div class="cr-pips"><i></i><i></i><i></i><i></i><i></i></div><div class="cr-tooltip" role="tooltip"></div></div>').join('');
+      '<div class="cr-tooltip" role="tooltip"></div></div>').join('');
     return '<div class="cr-vignette"></div><div data-ref="play">' +
       '<header class="cr-topbar"><div class="cr-team cr-blue"><span>BLUE</span><b data-ref="blue-score">0</b></div>' +
       '<div class="cr-match-clock"><b data-ref="timer">00:00</b><small data-ref="mode">3v3 · Clash</small></div>' +

@@ -63,7 +63,7 @@ export class TouchControls {
 
   private readonly classTarget: HTMLElement = document.body;
   private readonly cb: TouchControlsCallbacks;
-  private readonly abilityButtons = new Map<TouchAbility, { root: HTMLButtonElement; cd: HTMLElement; plus: HTMLButtonElement }>();
+  private readonly abilityButtons = new Map<TouchAbility, { root: HTMLButtonElement; cd: HTMLElement; plus: HTMLButtonElement; emeralds: HTMLElement[] }>();
   private potionButtons!: Record<PotionKind, HTMLButtonElement>;
   private shopButton!: HTMLButtonElement;
   private matchActive = false;
@@ -136,6 +136,7 @@ export class TouchControls {
         root,
         cd: root.querySelector('.cr-tb-cd') as HTMLElement,
         plus: root.parentElement!.querySelector('.cr-tb-plus') as HTMLButtonElement,
+        emeralds: Array.from(root.parentElement!.querySelectorAll<HTMLElement>('.cr-tb-emeralds i')),
       });
     }
     this.potionButtons = {
@@ -155,6 +156,7 @@ export class TouchControls {
   private markup(): string {
     const ability = (k: TouchAbility, pad: string) =>
       '<div class="cr-tb-wrap cr-tb-' + k.toLowerCase() + '">' +
+      '<span class="cr-tb-emeralds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' +
       '<button type="button" class="cr-tb cr-tb-ability" data-touch-ability="' + k + '" aria-label="Ability ' + k + '">' +
       '<span class="cr-tb-art" data-touch-art="' + k + '"></span><span class="cr-tb-sweep"></span><span class="cr-tb-cd"></span>' +
       '<span class="cr-tb-key">' + k + '</span>' +
@@ -261,6 +263,8 @@ export class TouchControls {
       if (b.cd.textContent !== txt) b.cd.textContent = txt;
       const showPlus = view.alive && a.canUpgrade;
       if (b.plus.hidden === showPlus) b.plus.hidden = !showPlus;
+      const cap = k === 'R' ? 3 : 5;
+      for (let i = 0; i < b.emeralds.length; i++) b.emeralds[i].classList.toggle('on', i < a.rank && i < cap);
     }
     this.setPotion(this.potionButtons.health, view.healthPotions);
     this.setPotion(this.potionButtons.mana, view.manaPotions);

@@ -62,6 +62,8 @@ interface UnitVisual {
   lastX: number;
   lastZ: number;
   alive: boolean;
+  /** World time until a death collapse should stay on screen. */
+  deathHold: number;
   animated: boolean;
   cloth?: ClothAccent | null;
   speed?: number;
@@ -514,7 +516,7 @@ async function boot(): Promise<void> {
     matchRoot.add(root);
     const v: UnitVisual = {
       id, kind, root, team, rig: null, monster: null, convoy: null,
-      hpBar: null, hpFill: null, lastX: 0, lastZ: 0, alive: true, animated: false,
+      hpBar: null, hpFill: null, lastX: 0, lastZ: 0, alive: true, deathHold: 0, animated: false,
     };
     visuals.set(id, v);
 
@@ -714,23 +716,32 @@ async function boot(): Promise<void> {
       v.root.rotation.x *= Math.exp(-8 * dt);
     }
     v.root.position.set(x, yOff, z);
-    if (rotation !== null) {
-      // Smooth shortest-arc facing interpolation (no instant snap on click/turn)
+    if (rotation !== null && alive) {
+      // Smooth shortest-arc facing interpolation (no instant snap on click/turn).
+      // A dying body keeps the facing it fell with.
       const cur = v.root.rotation.y;
       const diff = Math.atan2(Math.sin(rotation - cur), Math.cos(rotation - cur));
       const alpha = dt > 0 ? 1 - Math.exp(-14 * dt) : 1;
       v.root.rotation.y = Math.abs(diff) > 2.95 ? rotation : cur + diff * alpha;
     }
+    const now = tNow;
     if (v.animated) {
       animator.setVelocity(v.id, dt > 0 ? dx / dt : 0, dt > 0 ? dz / dt : 0, v.root.rotation.y);
-      if (alive && !v.alive) animator.triggerRespawn(v.id);
-      if (!alive && v.alive && v.kind !== 'convoy') animator.triggerDeath(v.id);
+      if (alive && !v.alive) {
+        animator.triggerRespawn(v.id);
+        v.deathHold = 0;
+      }
+      if (!alive && v.alive && v.kind !== 'convoy') {
+        animator.triggerDeath(v.id);
+        v.deathHold = now + (v.kind === 'monster' ? 1.45 : 1.35);
+      }
     }
     v.monster?.update(dt);
     v.convoy?.update(dt, speed);
     v.alive = alive;
-    v.root.visible = alive || v.kind === 'champion' || v.kind === 'convoy';
-    if (v.kind === 'champion' && !alive) v.root.visible = false;
+    // Champions stay down until they respawn. Minions and monsters play the fall, then vanish.
+    if (v.kind === 'champion' || v.kind === 'convoy') v.root.visible = true;
+    else v.root.visible = alive || now < v.deathHold;
     input.setTargetable(v.id, alive);
     if (v.hpFill && v.hpBar) {
       const frac = Math.max(0, Math.min(1, maxHp > 0 ? hp / maxHp : 0));

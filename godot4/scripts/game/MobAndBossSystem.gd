@@ -326,7 +326,14 @@ func damage_unit(u: Dictionary, amount: float, damage_type: String, source: Node
 	if float(u["hp"]) <= 0.0:
 		u["hp"] = 0.0
 		u["alive"] = false
-		(u["node"] as Node3D).visible = false
+		var body := u["node"] as Node3D
+		var tw := body.create_tween()
+		tw.tween_property(body, "rotation:x", -1.15, 0.48).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_interval(0.28)
+		tw.tween_callback(func() -> void:
+			if is_instance_valid(body) and not u["alive"]:
+				body.visible = false
+		)
 		if u["kind"] == "guardian":
 			u["respawn"] = GUARDIAN_RESPAWN
 		unit_died.emit(u, source)
