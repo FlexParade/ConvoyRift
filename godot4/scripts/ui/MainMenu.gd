@@ -7,6 +7,7 @@ var mode_buttons: Dictionary = {}
 var champ_buttons: Dictionary = {}
 var info_label: Label
 var mode_label: Label
+var champ_grid: GridContainer
 
 
 func _ready() -> void:
@@ -17,6 +18,8 @@ func _ready() -> void:
 		selected_champion = gs.get("champion")
 	_build()
 	_refresh()
+	get_viewport().size_changed.connect(_relayout)
+	_relayout()
 
 
 func _style(bg: Color, border: Color) -> StyleBoxFlat:
@@ -83,6 +86,7 @@ func _build() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_child(scroll)
 	var grid := GridContainer.new()
+	champ_grid = grid
 	grid.columns = 5
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 8)
@@ -132,6 +136,13 @@ func _build() -> void:
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_font_size_override("font_size", 12)
 	vb.add_child(help)
+
+
+func _relayout() -> void:
+	if champ_grid == null:
+		return
+	var w := get_viewport_rect().size.x
+	champ_grid.columns = 3 if w < 620.0 else (4 if w < 860.0 else 5)
 
 
 func _select_mode(m: String) -> void:
