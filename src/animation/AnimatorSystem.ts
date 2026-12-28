@@ -530,6 +530,18 @@ interface Entity {
   weaponLagV: number;
   prevArm: number;
   snapshotTurn: number | null;
+  /** Low-pass of ground speed. Clip choice and playback rate follow this, not the raw frame. */
+  speedSmooth: number;
+  /** Smoothed acceleration along the ground, m/s². Drives the balance lean. */
+  accel: number;
+  /** Critically damped playback rate so a clip never pops from a walk to a sprint in one frame. */
+  rateSmooth: number;
+  /** Torso pitch from acceleration: lean in, sit back on the brake. */
+  balancePitch: number;
+  balancePitchV: number;
+  /** Hip bank into a turn, countered by the head so the gaze stays level. */
+  balanceRoll: number;
+  balanceRollV: number;
 }
 
 const STATES: readonly AnimationState[] = [
@@ -995,6 +1007,8 @@ export class AnimatorSystem {
       gait: GAIT_TUNINGS.fighter, gaitStyle: 'fighter', known: new Set(nodes.map(n => n.obj)), nodeCount: nodes.length,
       clipMeta: new Map(), hasLegs: false, moveBlend: 0, runBlend: 0,
       weaponLag: 0, weaponLagV: 0, prevArm: 0, snapshotTurn: null,
+      speedSmooth: 0, accel: 0, rateSmooth: 1,
+      balancePitch: 0, balancePitchV: 0, balanceRoll: 0, balanceRollV: 0,
     };
     entity.hasLegs = nodes.some(n => n.part === 'thighL' || n.part === 'thighR');
     this.assignGait(entity);
@@ -1256,8 +1270,9 @@ export class AnimatorSystem {
       this.pendingYaw(e, yaw);
     }
     if (!isDead(e) && e.options.autoLocomotion !== false && (e.state === 'idle' || e.state === 'move')) {
-      const next: AnimationState = Math.hypot(e.vx, e.vz) > .05 ? 'move' : 'idle';
-      if (next !== e.state) this.changeState(e, next, {});
+      const spd = Math.hypot(e.vx, e.vz);
+      const moving = e.state === 'move' ? spd > 0.18 : spd > 0.45;
+      if (moving !== (e.state === 'move')) this.changeState(e, moving ? 'move' : 'idle', {});
     }
   }
 
@@ -1333,9 +1348,11 @@ export class AnimatorSystem {
     const mob = snapshot.mobType ?? snapshot.archetype ?? snapshot.modelKey;
     if (typeof mob === 'string' && mob && e.kind !== 'truck') this.applyMobType(e, mob);
     if (!isDead(e) && e.options.autoLocomotion !== false && (e.state === 'idle' || e.state === 'move')) {
-      const moving = snapshot.isMoving ?? (Math.hypot(e.vx, e.vz) > .05);
-      const next: AnimationState = moving ? 'move' : 'idle';
-      if (next !== e.state) this.changeState(e, next, {});
+      const spd = Math.hypot(e.vx, e.vz);
+      let moving = e.state === 'move' ? spd > 0.18 : spd > 0.45;
+      if (snapshot.isMoving === false && spd < 0.3) moving = false;
+      if (snapshot.isMoving === true && spd > 0.2) moving = true;
+      if (moving !== (e.state === 'move')) this.changeState(e, moving ? 'move' : 'idle', {});
     }
     return true;
   }
@@ -1681,8 +1698,8 @@ export class AnimatorSystem {
       e.dashX = this.dir.x * cos - this.dir.y * sin;
     }
 
-    const fade = opts.crossfade ?? (next === 'attack' || next === 'dash' ? .08 : next === 'death' ? .18 : .12);
-    this.playClip(e, next, true, clamp(finite(fade, .12), .08, .18));
+    const fade = opts.crossfade ?? (next === 'attack' || next === 'dash' ? .1 : next === 'death' ? .22 : next === 'idle' || next === 'move' ? .28 : .16);
+    this.playClip(e, next, true, clamp(finite(fade, .16), .08, .34));
     this.notify(e, previous);
   }
 
@@ -1690,12 +1707,12 @@ export class AnimatorSystem {
   private resolveClip(e: Entity, state: AnimationState): THREE.AnimationClip | null {
     const L = e.loco;
     if (!L) return e.clips[state];
-    const speed = Math.hypot(e.vx, e.vz);
-    const moving = speed > .05;
+    const speed = e.speedSmooth;
+    const moving = e.state === 'move' ? speed > 0.1 : speed > 0.35;
     const crouched = e.crouchTarget > 0.5 || e.crouch > 0.5;
     const ref = Math.max(.1, finite(e.options.referenceSpeed ?? 2.8, 2.8));
-    // Normal travel uses Walk; Run is reserved for the opening sprint / haste (or extreme speed).
-    const running = e.sprinting || speed > Math.max(ref * 2.6, 9.5);
+    // Run eases in above a jog. The old gate (2.6x reference or 9.5 m/s) never left the walk clip.
+    const running = e.sprinting || speed > Math.max(ref * 1.15, 4.4);
     if (state === 'attack') return L.attack ?? e.clips.attack;
     if (state === 'cast_q' || state === 'cast_w' || state === 'cast_e' || state === 'cast_r') return L.cast ?? e.clips[state];
     if (state === 'idle' || state === 'move' || state === 'stunned') {
@@ -1718,7 +1735,7 @@ export class AnimatorSystem {
     if (!e.mixer || !e.loco) return;
     if (e.state !== 'idle' && e.state !== 'move') return;
     const want = this.resolveClip(e, e.state);
-    if (want && want !== e.activeClip) this.playClip(e, e.state, true, .16);
+    if (want && want !== e.activeClip) this.playClip(e, e.state, true, .28);
   }
 
   /** Mark opening-sprint / haste so locomotion uses the Run clip. */
@@ -1817,10 +1834,8 @@ export class AnimatorSystem {
     if (e.fading) {
       e.fadeTime += dt;
       const t = clamp(e.fadeTime / e.fadeDuration, 0, 1);
-      // Cubic blend with a small exponential correction, normalized to exact endpoints.
-      const cubic = t * t * (3 - 2 * t);
-      const exp = (1 - Math.exp(-3 * t)) / (1 - Math.exp(-3));
-      const alpha = t >= 1 ? 1 : .8 * cubic + .2 * exp;
+      // Smootherstep: zero velocity at both ends, so a crossfade does not kick or stop dead.
+      const alpha = t >= 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10);
       for (let i = 0; i < e.layers.length; i++) {
         const layer = e.layers[i]!;
         if (!layer.active) continue;
@@ -1848,21 +1863,54 @@ export class AnimatorSystem {
     }
     e.clipWeight = clamp(total, 0, 1);
     this.syncLocomotionClip(e);
-    // Ground-speed sync: every active locomotion layer plays at groundSpeed / clip natural speed,
-    // so stance feet stay planted at walk, sprint, crouch-walk and haste speeds.
-    const speed = Math.hypot(e.vx, e.vz);
+    // Stride rate follows the smoothed ground speed, damped once per frame so a
+    // crossfade cannot step on the rate twice. Idle clips are not locomotion.
+    const speed = e.speedSmooth;
+    const cadence = moveSignature(e.profile.id, e.gaitStyle).cadence;
+    let rated = false;
     for (let i = 0; i < e.layers.length; i++) {
       const layer = e.layers[i]!;
       if (!layer.active) continue;
       const meta = this.metaForLayer(e, layer);
       const locoLayer = meta?.locomotion || (layer.clip === e.clips.move && (e.state === 'move' || e.state === 'idle'));
       if (!locoLayer) continue;
-      const ref = Math.max(.1, finite(e.options.referenceSpeed ?? meta?.refSpeed ?? (e.kind === 'monster' ? 3 : 5), 3));
-      const scale = speed > .05 ? clamp(speed / ref, .35, 3.2) : (meta?.locomotion ? .35 : 1);
-      const cadence = moveSignature(e.profile.id, e.gaitStyle).cadence;
-      layer.action.setEffectiveTimeScale(scale * e.speedMultiplier * layer.dir * cadence);
+      if (!rated) {
+        const ref = Math.max(.1, finite(meta?.refSpeed ?? e.options.referenceSpeed ?? (e.kind === 'monster' ? 3 : 1.8), 1.8));
+        const raw = speed > 0.25 ? clamp(speed / ref, 0.55, 2.15) : 1;
+        const target = raw * e.speedMultiplier * cadence;
+        e.rateSmooth += (target - e.rateSmooth) * (1 - Math.exp(-dt / 0.16));
+        rated = true;
+      }
+      layer.action.setEffectiveTimeScale(e.rateSmooth * layer.dir);
     }
     e.mixer.update(dt);
+  }
+
+  /** Critically damped spring. Low omega is a heavy follow-through; high omega is a snappy strike. */
+  private springChannel(e: Entity, which: 'pitch' | 'roll', target: number, dt: number, omega: number): void {
+    const cur = which === 'pitch' ? e.balancePitch : e.balanceRoll;
+    const vel = which === 'pitch' ? e.balancePitchV : e.balanceRollV;
+    const decay = Math.exp(-omega * dt);
+    const x = cur - target;
+    const temp = (vel + omega * x) * dt;
+    const nv = (vel - omega * temp) * decay;
+    const np = target + (x + temp) * decay;
+    if (which === 'pitch') { e.balancePitch = finite(np); e.balancePitchV = finite(nv); }
+    else { e.balanceRoll = finite(np); e.balanceRollV = finite(nv); }
+  }
+
+  /**
+   * Overlapping action: the head and spine lag the legs, attacks stay fast,
+   * and a death fall is heavy enough to finish inside the clip.
+   */
+  private poseOmega(e: Entity, channel: number): number {
+    if (e.state === 'death') return 14;
+    if (e.state === 'attack' || e.state === 'dash') return 30;
+    if (isAction(e.state)) return 22;
+    if (channel >= C.LegL) return e.kind === 'monster' ? 13 : 15;
+    if (channel === C.Head || channel === C.SpinePitch || channel === C.SpineYaw || channel === C.SpineRoll) return 6.5;
+    if (channel >= C.ArmL && channel <= C.ForeR) return 8.5;
+    return e.kind === 'monster' ? 11 : 12;
   }
 
   private updateEntity(e: Entity, dt: number): void {
@@ -1883,9 +1931,10 @@ export class AnimatorSystem {
     }
     const yawDelta = wrapAngle(yaw - e.yaw);
     e.yaw = yaw;
-    const turnRate = e.snapshotTurn !== null ? e.snapshotTurn : clamp(yawDelta / dt, -12, 12);
+    const turnRate = e.snapshotTurn !== null ? e.snapshotTurn : clamp(yawDelta / dt, -8, 8);
     e.snapshotTurn = null;
-    e.turn += (turnRate - e.turn) * (1 - Math.exp(-12 * dt));
+    // Angular velocity, half-life 0.12s. Banking uses this, not the raw frame delta.
+    e.turn += (turnRate - e.turn) * (1 - Math.exp(-dt / 0.12));
 
     if (!e.hasVelocity) {
       let dx = root.position.x - e.lastPosition.x;
@@ -1894,8 +1943,21 @@ export class AnimatorSystem {
       if (dx * dx + dz * dz > 100) { dx = 0; dz = 0; }
       e.vx = finite(dx / dt);
       e.vz = finite(dz / dt);
+    }
+    const groundSpeed = Math.hypot(e.vx, e.vz);
+    const lag = groundSpeed - e.speedSmooth;
+    e.speedSmooth += lag * (1 - Math.exp(-dt / 0.1));
+    // The low-pass lag is the acceleration the body can actually respond to.
+    e.accel += (clamp(lag / 0.1, -12, 12) - e.accel) * (1 - Math.exp(-dt / 0.14));
+    // Balance: pitch follows acceleration (lean in, sit back), roll follows the turn.
+    const wantPitch = clamp(e.accel * 0.045, -0.32, 0.38);
+    const wantRoll = clamp(-e.turn * 0.05, -0.26, 0.26);
+    this.springChannel(e, 'pitch', wantPitch, dt, 6.5);
+    this.springChannel(e, 'roll', wantRoll, dt, 7.5);
+    if (!e.hasVelocity) {
       if (!isDead(e) && e.options.autoLocomotion !== false && (e.state === 'idle' || e.state === 'move')) {
-        const moving = Math.hypot(e.vx, e.vz) > .05;
+        // Hysteresis. Enter the walk above 0.4 m/s, leave it under 0.12, so the clip does not strobe.
+        const moving = e.state === 'move' ? e.speedSmooth > 0.12 : e.speedSmooth > 0.4;
         if (moving && e.state === 'idle') this.changeState(e, 'move', {});
         else if (!moving && e.state === 'move' && this.autoMoved.has(e)) this.changeState(e, 'idle', {});
         if (moving) this.autoMoved.add(e);
@@ -1915,9 +1977,9 @@ export class AnimatorSystem {
     // Smooth locomotion blends (no snapping when starting, stopping, sprinting or crouching).
     const wantMove = e.kind === 'truck' || e.state === 'death' ? 0 : clamp(speed / 0.6, 0, 1) * (e.state === 'stunned' ? 0 : 1);
     const locoActive = e.state === 'move' || e.state === 'idle' || isAction(e.state);
-    e.moveBlend += ((locoActive ? wantMove : 0) - e.moveBlend) * (1 - Math.exp(-dt / 0.07));
-    const runWanted = (e.sprinting || speed > 3.7) && e.crouch < 0.5 ? 1 : 0;
-    e.runBlend += (runWanted - e.runBlend) * (1 - Math.exp(-dt / 0.09));
+    e.moveBlend += ((locoActive ? wantMove : 0) - e.moveBlend) * (1 - Math.exp(-dt / 0.16));
+    const runWanted = (e.sprinting || e.speedSmooth > 4.2) && e.crouch < 0.5 ? 1 : 0;
+    e.runBlend += (runWanted - e.runBlend) * (1 - Math.exp(-dt / 0.2));
 
     if (e.kind !== 'truck' && (speed > .02 || e.moveBlend > .01)) {
       const previousPhase = e.phase;
@@ -1967,17 +2029,15 @@ export class AnimatorSystem {
       t[C.ArmR] = t[C.ArmR]! + .25 * k;
       t[C.SY] = t[C.SY]! - .06 * k;
     }
-    const omega = e.state === 'death' ? 13 :
-      e.state === 'attack' || e.state === 'dash' ? 38 :
-      isAction(e.state) ? 32 : e.kind === 'monster' ? 17 : 22;
-    const decay = Math.exp(-omega * dt);
     for (let i = 0; i < C.Count; i++) {
+      const w = this.poseOmega(e, i);
+      const decay = Math.exp(-w * dt);
       const current = e.pose[i]!;
       const target = finite(e.target[i]!);
       const x = current - target;
       const vel = e.velocity[i]!;
-      const temp = (vel + omega * x) * dt;
-      const nv = (vel - omega * temp) * decay;
+      const temp = (vel + w * x) * dt;
+      const nv = (vel - w * temp) * decay;
       const np = target + (x + temp) * decay;
       e.pose[i] = finite(np);
       e.velocity[i] = finite(nv);
@@ -2005,7 +2065,7 @@ export class AnimatorSystem {
       const arm = e.pose[C.ArmR]!;
       const drive = clamp((arm - e.prevArm) / Math.max(dt, 1e-4), -8, 8);
       e.prevArm = arm;
-      const k = 90, c = 12;
+      const k = 42, c = 8;
       e.weaponLagV += (-k * e.weaponLag - c * e.weaponLagV - drive * 1.6) * dt;
       e.weaponLag = clamp(finite(e.weaponLag + e.weaponLagV * dt), -.35, .35);
     }
@@ -2486,9 +2546,10 @@ export class AnimatorSystem {
     const cw = e.clipWeight;
     const sig = moveSignature(e.profile.id, e.gaitStyle);
     const clipLoco = !!(e.loco && cw > 0.01 && e.state !== 'death');
-    // The walk clip owns the legs. Arms, spine and the root still carry this body's signature.
+    // The walk clip owns the legs and most of the arms. A small additive keeps each body readable
+    // without fighting the clip (that fight is what reads as stiffness).
     const limb = clipLoco ? 0 : 1 - cw * .78;
-    const armLimb = clipLoco ? sig.arm : limb;
+    const armLimb = clipLoco ? sig.arm * 0.35 : limb;
     const deathClip = e.state === 'death' && e.clips.death !== null;
     const body = deathClip ? 1 - cw : (clipLoco ? 0.08 : 1);
 
@@ -2497,9 +2558,14 @@ export class AnimatorSystem {
     let roll = p[C.Roll]! * body + e.hitRoll;
     if (e.loco && cw > 0.01 && e.state !== 'death') {
       const mv = e.moveBlend;
-      pitch += sig.lean * mv;
-      roll += Math.sin(e.phase * TAU) * sig.sway * mv;
+      // The authored clip already leans. Keep a little of the signature and let
+      // acceleration own the rest, so a cruise is not locked in a forward rake.
+      pitch += sig.lean * mv * 0.35 + e.balancePitch * 0.28;
+      roll += Math.sin(e.phase * TAU) * sig.sway * mv * 0.55 + e.balanceRoll * 0.32;
       if (sig.hover > 0) pitch += 0.04 * mv;
+    } else if (e.state !== 'death') {
+      pitch += e.balancePitch * 0.4;
+      roll += e.balanceRoll * 0.4;
     }
     if (e.state === 'death' && !deathClip) {
       pitch = p[C.Pitch]!;
@@ -2511,7 +2577,7 @@ export class AnimatorSystem {
     this.bodyPosition.set(p[C.X]! * body, p[C.Y]! * body, p[C.Z]! * f * body);
     if (clipLoco) {
       const mv = Math.min(1.2, e.moveBlend);
-      this.bodyPosition.y += (Math.sin(e.phase * TAU * 2) * sig.bob + Math.sin(e.clock * 2.2) * sig.hover) * e.size * mv;
+      this.bodyPosition.y += (Math.sin(e.phase * TAU * 2) * sig.bob * 0.45 + Math.sin(e.clock * 2.2) * sig.hover) * e.size * mv;
     }
     // Recoil opposite the character's forward direction.
     this.bodyPosition.z -= e.hitX * .10 * e.size * f;
@@ -2540,11 +2606,17 @@ export class AnimatorSystem {
       if (e.kind !== 'truck') {
         switch (n.part) {
           case 'hips': {
-            // Pelvis yaw / roll in the bone's own rest frame; lateral sway along model X.
+            // Pelvis yaws with the stride. Weight shifts opposite the bank so a turn has a stance.
             const hipK = e.loco && cw > 0.01 ? .35 : 1;
-            this.rotatePart(n, 0, p[C.Yaw]! * f * .6 * hipK, p[C.Roll]! * .45 * hipK);
-            if (Math.abs(p[C.X]!) > 1e-5) {
-              this.v.set(p[C.X]! * hipK, 0, 0).applyQuaternion(n.restInverse);
+            this.rotatePart(
+              n,
+              e.balancePitch * 0.15 * f,
+              p[C.Yaw]! * f * .6 * hipK,
+              p[C.Roll]! * .45 * hipK - e.balanceRoll * 0.25,
+            );
+            const shift = p[C.X]! * hipK - e.balanceRoll * 0.05 * e.size;
+            if (Math.abs(shift) > 1e-5) {
+              this.v.set(shift, 0, 0).applyQuaternion(n.restInverse);
               n.obj.position.add(this.v);
             }
             break;
@@ -2552,11 +2624,18 @@ export class AnimatorSystem {
           case 'spine':
           case 'chest': {
             const k = n.part === 'chest' ? .4 : .6;
-            this.rotatePart(n, p[C.SpinePitch]! * f * k * armLimb, p[C.SpineYaw]! * f * k * armLimb, p[C.SpineRoll]! * k * armLimb);
+            const bal = n.part === 'chest' ? 0.32 : 0.5;
+            this.rotatePart(
+              n,
+              p[C.SpinePitch]! * f * k * armLimb + e.balancePitch * bal * f,
+              p[C.SpineYaw]! * f * k * armLimb,
+              p[C.SpineRoll]! * k * armLimb + e.balanceRoll * 0.4,
+            );
             break;
           }
           case 'head':
-            this.rotatePart(n, p[C.Head]! * f * armLimb, 0, 0);
+            // Vestibular righting: the gaze counters the bank and the brake.
+            this.rotatePart(n, p[C.Head]! * f * armLimb - e.balancePitch * 0.45 * f, 0, -e.balanceRoll * 0.8);
             break;
           case 'armL':
             this.rotatePart(n, -p[C.ArmL]! * f * armLimb, p[C.ArmYawL]! * f * armLimb, p[C.SpreadL]! * f * armLimb);
