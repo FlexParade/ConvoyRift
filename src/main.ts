@@ -4,6 +4,7 @@ import {
   MobaCamera,
   MobaInput,
   MobaModelLoader,
+  isTyping,
   type EngineContext,
   type Team,
 } from './engine';
@@ -198,6 +199,10 @@ async function boot(): Promise<void> {
       camera.focusPosition(player.x, player.z);
     }
     camera.setToggleLock(true);
+    camera.setFreeLook(false);
+    input.commandsSuspended = false;
+    viewTools.hidden = false;
+    setFreeCam(false);
   }
 
   function teardownMatch(): void {
@@ -215,6 +220,9 @@ async function boot(): Promise<void> {
     hud?.destroy();
     hud = null;
     match = null;
+    camera.setFreeLook(false);
+    input.commandsSuspended = false;
+    viewTools.hidden = true;
     vfx.clear();
     animator.dispose();
   }
@@ -760,13 +768,15 @@ async function boot(): Promise<void> {
     for (const c of match.champions) {
       const v = ensureVisual(c.id, 'champion', c.team, { championId: c.championId });
       seen.add(c.id);
-      placeVisual(v, c.x, c.z, c.rotation, c.alive, c.hp, c.maxHp, dt);
+      const pose = match.visualPose(c.id, c.x, c.z, c.rotation);
+      placeVisual(v, pose.x, pose.z, pose.rotation, c.alive, c.hp, c.maxHp, dt);
       if (v.animated) animator.syncLocomotion(c.id, c);
     }
     for (const m of match.minions) {
       const v = ensureVisual(m.id, 'minion', m.team, { modelKey: m.modelKey, archetype: m.archetype, scale: m.scale });
       seen.add(m.id);
-      placeVisual(v, m.x, m.z, m.rotation, m.alive, m.hp, m.maxHp, dt);
+      const pose = match.visualPose(m.id, m.x, m.z, m.rotation);
+      placeVisual(v, pose.x, pose.z, pose.rotation, m.alive, m.hp, m.maxHp, dt);
       if (v.animated) animator.syncLocomotion(m.id, m);
     }
     for (const c of match.convoys) {
@@ -774,7 +784,8 @@ async function boot(): Promise<void> {
       seen.add(c.id);
       v.convoy?.setState(convoyStateForHp(c.hp, c.maxHp, c.alive));
       v.convoy?.setGunner(c.gunnerExtend ?? 0, (c.gunnerYaw ?? c.rotation) - c.rotation, c.gunnerRecoil ?? 0, !!c.alert);
-      placeVisual(v, c.x, c.z, c.rotation, c.alive, c.hp, c.maxHp, dt);
+      const pose = match.visualPose(c.id, c.x, c.z, c.rotation);
+      placeVisual(v, pose.x, pose.z, pose.rotation, c.alive, c.hp, c.maxHp, dt);
     }
     for (const m of match.monsters) {
       const v = ensureVisual(m.id, 'monster', (m.team === 'blue' || m.team === 'red') ? m.team : 'neutral', { monsterType: m.type, modelKey: m.modelKey, archetype: m.archetype, scale: m.scale, isJungleBoss: m.isJungleBoss, isLaneGuardian: m.isLaneGuardian });
@@ -787,7 +798,8 @@ async function boot(): Promise<void> {
         v.root.userData.boss = m.isJungleBoss ? 'jungle' : 'lane';
       }
       seen.add(m.id);
-      placeVisual(v, m.x, m.z, m.rotation, m.alive, m.hp, m.maxHp, dt);
+      const pose = match.visualPose(m.id, m.x, m.z, m.rotation);
+      placeVisual(v, pose.x, pose.z, pose.rotation, m.alive, m.hp, m.maxHp, dt);
       if (v.animated) animator.syncLocomotion(m.id, m);
     }
     for (const t of match.turrets) {
@@ -870,7 +882,8 @@ async function boot(): Promise<void> {
         projectileMeshes.set(p.id, mesh);
       }
       const py = p.source === 'turret' ? 2.6 : p.source === 'convoy' ? 2.35 : 1.1;
-      mesh.position.set(p.x, py, p.z);
+      const pose = match.visualPose(p.id, p.x, p.z, 0);
+      mesh.position.set(pose.x, py, pose.z);
       if (p.source === 'convoy') {
         const pulse = 1.95 + Math.sin(performance.now() * 0.025) * 0.22;
         mesh.scale.setScalar(pulse);
@@ -986,15 +999,98 @@ async function boot(): Promise<void> {
   };
 
   // ------------------------------------------------------------------ loop
-  const clock = new THREE.Timer();
-  clock.connect(document);
+  const viewTools = document.createElement('div');
+  viewTools.className = 'cr-viewtools';
+  viewTools.hidden = true;
+  viewTools.innerHTML = '<button type="button" class="cr-view-btn" data-view="fps">FPS</button>' +
+    '<button type="button" class="cr-view-btn" data-view="free">FREE</button>' +
+    '<div class="cr-fps-readout" hidden></div>' +
+    '<div class="cr-view-hint" hidden>Drag to look. Pinch or scroll to zoom.</div>';
+  hudRoot.appendChild(viewTools);
+  const fpsBtn = viewTools.querySelector<HTMLButtonElement>('[data-view="fps"]')!;
+  const freeBtn = viewTools.querySelector<HTMLButtonElement>('[data-view="free"]')!;
+  const fpsReadout = viewTools.querySelector<HTMLElement>('.cr-fps-readout')!;
+  const freeHint = viewTools.querySelector<HTMLElement>('.cr-view-hint')!;
+  let fpsVisible = false;
+  const fpsSamples: number[] = [];
+  let fpsSmooth = 60;
+
+  function toggleFps(): void {
+    fpsVisible = !fpsVisible;
+    fpsReadout.hidden = !fpsVisible;
+    fpsBtn.classList.toggle('is-on', fpsVisible);
+  }
+
+  function setFreeCam(on: boolean): void {
+    camera.setFreeLook(on);
+    input.commandsSuspended = on;
+    freeBtn.classList.toggle('is-on', on);
+    freeBtn.textContent = on ? 'PLAY' : 'FREE';
+    freeHint.hidden = !on;
+    const fog = scene.fog as THREE.Fog | null;
+    if (fog) {
+      fog.near = on ? 900 : 110;
+      fog.far = on ? 6000 : 360;
+    }
+    const span = Math.max(camera.bounds.maxX - camera.bounds.minX, camera.bounds.maxZ - camera.bounds.minZ);
+    renderer.setShadowExtent(on ? Math.max(90, span * 0.55) : 90);
+    if (!on) {
+      const p = match?.getPlayer();
+      if (p) {
+        const pose = match!.visualPose(p.id, p.x, p.z, p.rotation);
+        camera.focusPosition(pose.x, pose.z);
+        camera.setToggleLock(true);
+      }
+    }
+  }
+
+  viewTools.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-view]');
+    if (!btn || !match) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (btn.dataset.view === 'fps') toggleFps();
+    else setFreeCam(!camera.freeLook);
+  });
+  window.addEventListener('keydown', (e) => {
+    if (isTyping(e) || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!match || viewTools.hidden) return;
+    if (e.code === 'F3') { e.preventDefault(); toggleFps(); }
+    else if (e.code === 'KeyC') { e.preventDefault(); setFreeCam(!camera.freeLook); }
+  });
+
+  let lastPresent = performance.now();
   let elapsed = 0;
   let lastW = 0;
   let lastH = 0;
-
   renderer.renderer.setAnimationLoop(() => {
-    clock.update();
-    const dt = Math.min(clock.getDelta(), 0.1);
+    const now = performance.now();
+    let dt = (now - lastPresent) / 1000;
+    lastPresent = now;
+    if (!Number.isFinite(dt) || dt < 0) dt = 0;
+    dt = Math.min(dt, 0.1);
+    if (dt > 0) {
+      fpsSamples.push(dt);
+      if (fpsSamples.length > 30) fpsSamples.shift();
+      const inst = 1 / Math.max(dt, 1e-4);
+      fpsSmooth += (inst - fpsSmooth) * 0.12;
+      if (fpsVisible) {
+        const sorted = [...fpsSamples].sort((a, b) => a - b);
+        const mid = sorted[sorted.length >> 1] || dt;
+        const hz = 1 / mid;
+        const modes = [30, 60, 90, 120, 144, 165, 240];
+        let refresh = modes[0];
+        let err = Infinity;
+        for (const m of modes) {
+          const d = Math.abs(hz - m);
+          if (d < err) { err = d; refresh = m; }
+        }
+        if (err > 4) refresh = Math.round(hz);
+        const fps = Math.round(fpsSmooth);
+        const line = fps + ' FPS\nvsync ' + refresh + ' Hz';
+        if (fpsReadout.textContent !== line) fpsReadout.textContent = line;
+      }
+    }
     elapsed += dt;
     (ctx as { elapsed: number }).elapsed = elapsed;
 
@@ -1023,9 +1119,8 @@ async function boot(): Promise<void> {
       tickFallbackInventory(match.getPlayer(), dt);
       const p = match.getPlayer();
       if (p) {
-        if (!camera.target) camera.setFollowTarget(null);
-        // Follow the player while locked by tracking its position through a proxy object.
-        followProxy.position.set(p.x, 0, p.z);
+        const pose = match.visualPose(p.id, p.x, p.z, p.rotation);
+        followProxy.position.set(pose.x, 0, pose.z);
         if (camera.target !== followProxy) camera.setFollowTarget(followProxy);
       }
       syncHud(dt);
@@ -1469,6 +1564,7 @@ async function boot(): Promise<void> {
   let touchOnEnemy: string | null = null;
   const canvas = renderer.canvas;
   canvas.addEventListener('pointerdown', (e: PointerEvent) => {
+    if (camera.freeLook) return;
     if (e.pointerType === 'mouse' && !touch.enabled) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (!match || ended) return;
@@ -1481,6 +1577,7 @@ async function boot(): Promise<void> {
     e.preventDefault();
   }, { passive: false });
   canvas.addEventListener('pointermove', (e: PointerEvent) => {
+    if (camera.freeLook) return;
     if (touchPointer !== e.pointerId || !match) return;
     if (!touchDragged && Math.hypot(e.clientX - touchStart.x, e.clientY - touchStart.y) < 10) return;
     touchDragged = true;
@@ -1493,6 +1590,7 @@ async function boot(): Promise<void> {
     e.preventDefault();
   }, { passive: false });
   const endTouch = (e: PointerEvent) => {
+    if (camera.freeLook) { if (touchPointer === e.pointerId) touchPointer = null; return; }
     if (touchPointer !== e.pointerId || !match) return;
     touchPointer = null;
     const p = match.getPlayer();

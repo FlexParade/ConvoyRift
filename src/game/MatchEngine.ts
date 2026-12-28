@@ -72,6 +72,12 @@ export interface MatchSnapshot {
 
 const FIXED_DT = 1 / 30;
 
+interface PoseSample {
+  x: number;
+  z: number;
+  rotation: number;
+}
+
 export class MatchEngine implements World {
   map: MapConfig;
   time = 0;
@@ -103,6 +109,8 @@ export class MatchEngine implements World {
   private convoyRt: ConvoyMonsterRuntime = createConvoyMonsterRuntime();
   private brains: BotBrain[] = [];
   private accumulator = 0;
+  /** Pose at the start of the last completed tick, for vsync interpolation. */
+  private posePrev = new Map<string, PoseSample>();
   private dataReady: Promise<boolean>;
 
   constructor(config: MatchEngineConfig = {}) {
@@ -124,6 +132,7 @@ export class MatchEngine implements World {
     setChampionMatchTime(0);
     this.winner = null;
     this.accumulator = 0;
+    this.posePrev.clear();
     this.nextId = 1;
     this.champions = [];
     this.minions = [];
@@ -197,7 +206,42 @@ export class MatchEngine implements World {
     if (steps === 8) this.accumulator = 0;
   }
 
+  /** 0 right after a tick, 1 just before the next. The picture is drawn between those. */
+  get renderAlpha(): number {
+    return Math.min(1, Math.max(0, this.accumulator / FIXED_DT));
+  }
+
+  /**
+   * Where a unit should be drawn this frame. The match steps at 30 Hz; the
+   * screen paints at its refresh rate. Blending the two keeps motion on vsync
+   * instead of hitching every other frame.
+   */
+  visualPose(id: string, x: number, z: number, rotation: number): PoseSample {
+    const prev = this.posePrev.get(id);
+    if (!prev) return { x, z, rotation };
+    if (Math.hypot(x - prev.x, z - prev.z) > 12) return { x, z, rotation };
+    const a = this.renderAlpha;
+    const turn = Math.atan2(Math.sin(rotation - prev.rotation), Math.cos(rotation - prev.rotation));
+    return {
+      x: prev.x + (x - prev.x) * a,
+      z: prev.z + (z - prev.z) * a,
+      rotation: prev.rotation + turn * a,
+    };
+  }
+
+  private rememberPoses(): void {
+    const put = (id: string, x: number, z: number, rotation = 0): void => {
+      this.posePrev.set(id, { x, z, rotation });
+    };
+    for (const c of this.champions) put(c.id, c.x, c.z, c.rotation);
+    for (const m of this.minions) put(m.id, m.x, m.z, m.rotation);
+    for (const m of this.monsters) put(m.id, m.x, m.z, m.rotation);
+    for (const c of this.convoys) put(c.id, c.x, c.z, c.rotation);
+    for (const p of this.projectiles) put(p.id, p.x, p.z, 0);
+  }
+
   private step(dt: number): void {
+    this.rememberPoses();
     this.time += dt;
     beginMotionFrame(this);
     setChampionMatchTime(this.time);

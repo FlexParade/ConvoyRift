@@ -52,6 +52,8 @@ export class MobaCamera {
   followLerp: number;
   minZoom: number;
   maxZoom: number;
+  /** Detached overview. Pan and zoom the whole map; follow is suspended. */
+  freeLook = false;
 
   /** Point on the ground the camera looks at. */
   readonly focus = new THREE.Vector3();
@@ -74,6 +76,10 @@ export class MobaCamera {
   private readonly rightDir = new THREE.Vector3();
   private readonly forwardDir = new THREE.Vector3();
   private readonly tmp = new THREE.Vector3();
+  private readonly playMaxZoom: number;
+  private readonly playFar: number;
+  private readonly pointers = new Map<number, { x: number; y: number }>();
+  private pinchDist = 0;
 
   constructor(dom: HTMLElement, aspect: number, options: MobaCameraOptions = {}) {
     this.dom = dom;
@@ -82,6 +88,7 @@ export class MobaCamera {
     this.baseDistance = options.distance ?? 48;
     this.minZoom = options.minZoom ?? 0.65;
     this.maxZoom = options.maxZoom ?? 1.8;
+    this.playMaxZoom = this.maxZoom;
     this.zoomLevel = this.targetZoom = THREE.MathUtils.clamp(options.zoom ?? 1, this.minZoom, this.maxZoom);
     this.bounds = options.bounds ?? { minX: -120, maxX: 120, minZ: -120, maxZ: 120 };
     this.edgePan = options.edgePan ?? true;
@@ -91,6 +98,7 @@ export class MobaCamera {
     this.followLerp = options.followLerp ?? 9;
 
     this.camera = new THREE.PerspectiveCamera(options.fov ?? 40, aspect, 0.5, 1200);
+    this.playFar = this.camera.far;
     this.camera.name = 'engine.camera';
 
     // Offset direction from focus to camera.
@@ -112,6 +120,7 @@ export class MobaCamera {
   }
 
   get locked(): boolean {
+    if (this.freeLook) return false;
     return (this.holdLock || this.toggleLock) && this.followTarget !== null;
   }
 
@@ -135,7 +144,7 @@ export class MobaCamera {
 
   /** Instantly center the camera on a ground position (unlocks toggle lock). */
   focusPosition(x: number, z: number): void {
-    this.toggleLock = false;
+    if (!this.freeLook) this.toggleLock = false;
     this.focus.set(x, 0, z);
     this.clampFocus();
     this.applyTransform();
@@ -148,6 +157,54 @@ export class MobaCamera {
   setBounds(bounds: MapBounds): void {
     this.bounds = bounds;
     this.clampFocus();
+    if (this.freeLook) this.frameMap();
+  }
+
+  /**
+   * Free camera. On: pull back until the whole map is in frame and ignore the
+   * champion, alive or dead. Off: return to the follow camera.
+   */
+  setFreeLook(on: boolean): void {
+    if (this.freeLook === on) {
+      if (on) this.frameMap();
+      return;
+    }
+    this.freeLook = on;
+    this.pointers.clear();
+    this.dragging = false;
+    this.pinchDist = 0;
+    if (on) {
+      this.holdLock = false;
+      this.toggleLock = false;
+      this.camera.far = 8000;
+      this.camera.updateProjectionMatrix();
+      this.frameMap();
+      return;
+    }
+    this.maxZoom = this.playMaxZoom;
+    this.camera.far = this.playFar;
+    this.camera.updateProjectionMatrix();
+    this.setZoom(Math.min(this.zoomLevel, this.playMaxZoom));
+    this.toggleLock = this.followTarget !== null;
+  }
+
+  /** Zoom and center so both map axes fit the current view, including portrait phones. */
+  frameMap(): void {
+    const b = this.bounds;
+    const spanX = Math.max(1, b.maxX - b.minX);
+    const spanZ = Math.max(1, b.maxZ - b.minZ);
+    this.focus.set((b.minX + b.maxX) / 2, 0, (b.minZ + b.maxZ) / 2);
+    const aspect = Math.max(0.2, this.camera.aspect || 1);
+    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+    const distW = (spanX * 0.5) / Math.max(0.05, Math.tan(hFov / 2));
+    const distD = (spanZ * 0.5) * Math.sin(this.pitch) / Math.max(0.05, Math.tan(vFov / 2));
+    const dist = Math.max(distW, distD) * 1.14;
+    this.maxZoom = Math.max(this.playMaxZoom, dist / this.baseDistance + 1);
+    const zoom = THREE.MathUtils.clamp(dist / this.baseDistance, this.minZoom, this.maxZoom);
+    this.zoomLevel = this.targetZoom = zoom;
+    this.clampFocus();
+    this.applyTransform();
   }
 
   resize(aspect: number): void {
@@ -195,7 +252,7 @@ export class MobaCamera {
       this.focus.addScaledVector(this.forwardDir, (panZ / len) * speed);
     }
 
-    if (this.locked && this.followTarget) {
+    if (this.locked && this.followTarget && !this.freeLook) {
       this.followTarget.getWorldPosition(this.tmp);
       const k = 1 - Math.exp(-this.followLerp * step);
       this.focus.x += (this.tmp.x - this.focus.x) * k;
@@ -233,6 +290,12 @@ export class MobaCamera {
     this.clampFocus();
   }
 
+  private pointerSpan(): number {
+    const pts = [...this.pointers.values()];
+    if (pts.length < 2) return 0;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+
   private bindEvents(): void {
     const on = <K extends keyof HTMLElementEventMap>(
       el: HTMLElement | Window,
@@ -265,6 +328,21 @@ export class MobaCamera {
     });
 
     on(this.dom, 'pointermove', (e: PointerEvent) => {
+      if (this.freeLook && this.pointers.has(e.pointerId)) {
+        this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.pointers.size >= 2) {
+          const span = this.pointerSpan();
+          if (this.pinchDist > 10 && span > 10) this.setZoom(this.targetZoom * (this.pinchDist / span));
+          this.pinchDist = span;
+        } else if (this.dragging) {
+          this.dragPan(e.clientX - this.dragLastX, e.clientY - this.dragLastY);
+          this.dragLastX = e.clientX;
+          this.dragLastY = e.clientY;
+        }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
       // Touch fingers never drive desktop edge-pan.
       if (e.pointerType === 'touch') {
         this.pointerInside = false;
@@ -284,6 +362,17 @@ export class MobaCamera {
       this.pointerInside = false;
     });
     on(this.dom, 'pointerdown', (e: PointerEvent) => {
+      if (this.freeLook && (e.button === 0 || e.pointerType === 'touch')) {
+        this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        this.dragging = this.pointers.size === 1;
+        this.dragLastX = e.clientX;
+        this.dragLastY = e.clientY;
+        if (this.pointers.size >= 2) this.pinchDist = this.pointerSpan();
+        try { (e.target as Element).setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
       if (e.button === 1) {
         this.dragging = true;
         this.dragLastX = e.clientX;
@@ -292,7 +381,22 @@ export class MobaCamera {
       }
     });
     on(window, 'pointerup', (e: PointerEvent) => {
+      if (this.pointers.has(e.pointerId)) {
+        this.pointers.delete(e.pointerId);
+        this.dragging = this.pointers.size === 1;
+        if (this.pointers.size < 2) this.pinchDist = 0;
+        if (this.pointers.size === 1) {
+          const only = [...this.pointers.values()][0];
+          this.dragLastX = only.x;
+          this.dragLastY = only.y;
+        }
+        return;
+      }
       if (e.button === 1) this.dragging = false;
+    });
+    on(window, 'pointercancel', (e: PointerEvent) => {
+      this.pointers.delete(e.pointerId);
+      if (this.pointers.size === 0) this.dragging = false;
     });
     on(this.dom, 'auxclick', (e: MouseEvent) => {
       if (e.button === 1) e.preventDefault();

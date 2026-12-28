@@ -64,12 +64,35 @@ export class MobaRenderer {
   constructor(options: MobaRendererOptions = {}) {
     this.container = options.container ?? document.getElementById('app') ?? document.body;
 
-    this.renderer = new THREE.WebGLRenderer({
-      antialias: options.antialias ?? true,
-      powerPreference: 'high-performance',
+    const antialias = options.antialias ?? true;
+    // desynchronized must stay off. When it is on, the browser presents
+    // frames without waiting for the display and the picture tears.
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2', {
       alpha: false,
+      antialias,
+      depth: true,
       stencil: false,
+      desynchronized: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: false,
+      failIfMajorPerformanceCaveat: false,
     });
+    this.renderer = gl
+      ? new THREE.WebGLRenderer({
+        canvas,
+        context: gl,
+        antialias,
+        powerPreference: 'high-performance',
+        alpha: false,
+        stencil: false,
+      })
+      : new THREE.WebGLRenderer({
+        antialias,
+        powerPreference: 'high-performance',
+        alpha: false,
+        stencil: false,
+      });
     this.canvas = this.renderer.domElement;
     this.canvas.tabIndex = 0;
     this.container.appendChild(this.canvas);

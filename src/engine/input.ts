@@ -62,6 +62,8 @@ export class MobaInput {
   clickIndicator: boolean;
   /** Slot armed by normal-cast or attack-move, if any. */
   armedSlot: AbilitySlot | 'attackMove' | null = null;
+  /** Free-camera look ignores clicks so a drag does not also order a move. */
+  commandsSuspended = false;
 
   private readonly dom: HTMLElement;
   private readonly camera: THREE.Camera;
@@ -212,6 +214,7 @@ export class MobaInput {
   }
 
   private handleRightClick(e: MouseEvent): void {
+    if (this.commandsSuspended) return;
     this.armedSlot = null;
     this.setPointerFromEvent(e);
     const { ground, targetId } = this.pick(this.pointerX, this.pointerY);
@@ -229,6 +232,7 @@ export class MobaInput {
   }
 
   private handleLeftClick(e: MouseEvent): void {
+    if (this.commandsSuspended) return;
     this.setPointerFromEvent(e);
     const { ground, targetId } = this.pick(this.pointerX, this.pointerY);
     if (!ground || !this.armedSlot) return;
@@ -309,7 +313,7 @@ export class MobaInput {
     // Holding right-click keeps moving toward the cursor, like LoL.
     let lastHold = 0;
     on(this.dom, 'pointermove', (e: PointerEvent) => {
-      if ((e.buttons & 2) === 0 || this.armedSlot) return;
+      if (this.commandsSuspended || (e.buttons & 2) === 0 || this.armedSlot) return;
       const now = performance.now();
       if (now - lastHold < 90) return;
       lastHold = now;
